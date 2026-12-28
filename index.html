@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HBM 财务账本（按视频层级重构原型）</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-alt: #edf0f5;
+      --text: #141923;
+      --text-muted: #4b5563;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-text: #ffffff;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --ok-bg: #eff6ff;
+      --radius: 14px;
+      --focus: #1d4ed8;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f141c;
+        --surface: #18202c;
+        --surface-alt: #212c3c;
+        --text: #f3f6fa;
+        --text-muted: #b6c2d2;
+        --border: #334155;
+        --accent: #60a5fa;
+        --accent-text: #0b1220;
+        --danger: #fca5a5;
+        --danger-bg: #2f171a;
+        --ok-bg: #15253d;
+        --focus: #93c5fd;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .app-header {
+      flex-shrink: 0;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .app-main {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .notice-bar {
+      background: var(--ok-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notice-bar p { margin: 0; font-size: 15px; }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .row-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      min-height: 52px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .row-btn:hover { border-color: var(--accent); }
+
+    .row-btn.indent {
+      padding-left: 26px;
+      font-weight: 500;
+    }
+
+    .row-meta {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    label { font-size: 15px; font-weight: 600; }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    textarea { min-height: 112px; resize: vertical; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      flex: 1 1 auto;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 52px;
+      cursor: pointer;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .parse-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--ok-bg);
+      border: 1px solid var(--border);
+      font-size: 15px;
+    }
+
+    .parse-box p { margin: 4px 0; }
+
+    .record-item {
+      padding: 13px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .record-title { font-size: 16px; font-weight: 600; margin: 0; }
+    .record-meta { font-size: 14px; color: var(--text-muted); margin: 0; }
+
+    .bottom-nav {
+      flex-shrink: 0;
+      width: 100%;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 30;
+    }
+
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .nav-btn {
+      min-height: 52px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .nav-btn[aria-current="page"] {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 92vw;
+      width: 520px;
+      padding: 12px 16px;
+      background: var(--text);
+      color: var(--surface);
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      z-index: 50;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 22, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-card h2 { margin: 0; font-size: 19px; }
+    .modal-card p { margin: 0; font-size: 15px; }
+
+    .hidden { display: none !important; }
+
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sticky-bar .btn {
+      min-height: 46px;
+      padding: 8px 12px;
+      font-size: 15px;
+    }
+  </style>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="HBM财务">
+</head>
+<body>
+  <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <div class="app-header">
+      <h1 id="page-heading" tabindex="-1">HBM 账本目录</h1>
+      <p class="subtitle">本地演示数据</p>
+    </div>
+
+    <div class="app-main">
+      <div id="view-home">
+        <div id="backup-reminder" class="notice-bar hidden">
+          <p id="backup-reminder-text"></p>
+          <div class="btn-row">
+            <button type="button" id="btn-quick-backup" class="btn btn-primary">一键导出备份</button>
+          </div>
+        </div>
+        <div class="panel">
+          <ul id="home-ledger-list" class="list-stack"></ul>
+        </div>
+      </div>
+
+      <div id="view-workload" class="hidden">
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" id="btn-workload-home" class="btn">返回账本首页</button>
+          <button type="button" id="btn-workload-massage" class="btn">查看按摩记录</button>
+        </div>
+        <div class="panel">
+          <h2 id="workload-heading">工作量总记录</h2>
+          <p id="workload-date-text" class="subtitle" style="margin-bottom: 10px;"></p>
+          <ul id="workload-staff-list" class="list-stack"></ul>
+        </div>
+      </div>
+
+      <div id="view-staff-detail" class="hidden">
+        <div id="staff-action-bar" class="sticky-bar">
+          <button type="button" id="btn-staff-back" class="btn">返回</button>
+          <button type="button" id="btn-staff-category" class="btn">分类：全部</button>
+          <button type="button" id="btn-staff-edit" class="btn">编辑</button>
+          <button type="button" id="btn-staff-edit-done" class="btn hidden">完成</button>
+          <button type="button" id="btn-staff-delete" class="btn btn-danger hidden" disabled>删除</button>
+        </div>
+        <div class="panel">
+          <h2 id="staff-detail-heading" tabindex="-1">个人工作量记录</h2>
+          <div id="staff-detail-list" class="list-stack"></div>
+        </div>
+      </div>
+
+      <div id="view-more-menu" class="hidden">
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" id="btn-more-home" class="btn">返回账本首页</button>
+        </div>
+        <div class="panel">
+          <h2>更多记录菜单</h2>
+          <ul id="more-menu-list" class="list-stack"></ul>
+        </div>
+      </div>
+
+      <div id="view-records" class="hidden">
+        <div id="records-action-bar" class="sticky-bar">
+          <button type="button" id="btn-records-home" class="btn">返回首页</button>
+          <button type="button" id="btn-records-category" class="btn">分类：全部</button>
+          <button type="button" id="btn-records-edit" class="btn">编辑</button>
+          <button type="button" id="btn-records-edit-done" class="btn hidden">完成</button>
+          <button type="button" id="btn-records-delete" class="btn btn-danger hidden" disabled>删除</button>
+        </div>
+        <div class="panel">
+          <h2 id="records-heading" tabindex="-1">记录</h2>
+          <ul id="records-list" class="list-stack"></ul>
+        </div>
+      </div>
+
+      <div id="view-category-picker" class="hidden">
+        <div class="panel">
+          <h2 id="category-picker-heading" tabindex="-1">选择分类</h2>
+          <ul id="category-picker-list" class="list-stack" style="margin-top: 12px;"></ul>
+          <div class="btn-row" style="margin-top: 16px;">
+            <button type="button" id="btn-category-picker-cancel" class="btn">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-reports" class="hidden">
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" id="btn-reports-home" class="btn">返回账本首页</button>
+          <button type="button" id="btn-reports-back-menu" class="btn hidden">返回报表文档菜单</button>
+        </div>
+        <div id="reports-menu-panel" class="panel">
+          <h2>报表与文档菜单</h2>
+          <ul id="reports-menu-list" class="list-stack"></ul>
+        </div>
+        <div id="reports-output-panel" class="panel hidden">
+          <h2 id="reports-output-title" tabindex="-1">报表预览</h2>
+          <div class="btn-row">
+            <button type="button" id="btn-generate-report" class="btn btn-primary">生成月度报表</button>
+            <button type="button" id="btn-copy-report" class="btn">复制报表文字</button>
+            <button type="button" id="btn-send-wa" class="btn btn-primary">发送到 WhatsApp</button>
+          </div>
+          <div class="field-group" style="margin-top: 12px;">
+            <label for="report-output">报表内容预览</label>
+            <textarea id="report-output" readonly placeholder="点击对应报表按钮后在此显示"></textarea>
+          </div>
+          <p id="net-asset-detail" class="subtitle" style="margin-top: 8px;"></p>
+        </div>
+      </div>
+
+      <div id="view-write" class="hidden">
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" id="btn-write-home" class="btn">返回账本首页</button>
+          <button type="button" id="btn-write-back-menu" class="btn hidden">返回写记录菜单</button>
+        </div>
+        <div id="write-menu-panel" class="panel">
+          <h2>写记录菜单</h2>
+          <ul id="write-menu-list" class="list-stack"></ul>
+        </div>
+        <div id="write-panel-daily" class="panel hidden">
+          <h2 tabindex="-1">速记工量按摩收入（粘贴识别日报）</h2>
+          <div class="field-group">
+            <label for="clipboard-input">粘贴日报文字</label>
+            <textarea id="clipboard-input" placeholder="粘贴你的真实日报，例如：&#10;27 Dec 2026&#10;In&#10;M-3.5&#10;S-7&#10;Ttl-12.5G-6R-1.5P=20&#10;1025+588=1,613&#10;E-1179&#10;C-434"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-fill-sample-27" class="btn">填入 27 日示例</button>
+            <button type="button" id="btn-fill-sample" class="btn">填入 26 日示例</button>
+            <button type="button" id="btn-fill-sample-25" class="btn">填入 25 日示例</button>
+            <button type="button" id="btn-parse-daily" class="btn btn-primary">识别日报</button>
+          </div>
+          <div id="parse-result" class="parse-box hidden" aria-live="polite"></div>
+          <div id="parse-confirm-wrap" class="btn-row hidden">
+            <button type="button" id="btn-commit-daily" class="btn btn-primary">确认写入 3 本账</button>
+          </div>
+        </div>
+
+        <div id="write-panel-payroll" class="panel hidden">
+          <h2 tabindex="-1">老板薪会计支出（默认全选）</h2>
+          <div class="field-group">
+            <label for="payroll-date">发薪日期</label>
+            <input type="date" id="payroll-date" value="2026-12-27">
+          </div>
+          <div id="boss-checkbox-list" class="list-stack"></div>
+          <div class="btn-row">
+            <button type="button" id="btn-commit-payroll" class="btn btn-primary">批量写入所选工资</button>
+          </div>
+        </div>
+
+        <div id="write-panel-manual" class="panel hidden">
+          <h2 id="manual-panel-heading" tabindex="-1">手动记一笔</h2>
+          <form id="manual-form">
+            <div class="field-group">
+              <label for="entry-ledger">所属账本</label>
+              <select id="entry-ledger">
+                <option value="月账本 A 收入">月账本 A 收入</option>
+                <option value="月账本 A 支出">月账本 A 支出</option>
+                <option value="周现金 B">周现金 B</option>
+                <option value="会计支出">会计支出</option>
+                <option value="员工台数">员工台数</option>
+                <option value="按摩类">按摩类</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="entry-category">渠道或类别</label>
+              <select id="entry-category"></select>
+            </div>
+            <div class="field-group">
+              <label for="entry-target">员工或商家（选填）</label>
+              <input type="text" id="entry-target" placeholder="例如：员工姓名 或 电费">
+            </div>
+            <div class="field-group">
+              <label id="entry-amount-label" for="entry-amount">金额（马币）</label>
+              <input type="number" id="entry-amount" step="0.01" inputmode="decimal" placeholder="例如：120.00">
+            </div>
+            <div class="field-group">
+              <label for="entry-date">业务日期</label>
+              <input type="date" id="entry-date" value="2026-12-27">
+            </div>
+            <div class="field-group">
+              <label for="entry-note">原始备注（选填）</label>
+              <input type="text" id="entry-note" placeholder="补充说明">
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">保存这一笔</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="view-settings" class="hidden">
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" id="btn-settings-home" class="btn">返回账本首页</button>
+        </div>
+        <div class="panel">
+          <h2>本机隐私配置</h2>
+          <p id="local-config-status" class="subtitle"></p>
+          <div class="field-group">
+            <label for="wa-phone-input">WhatsApp 接收号码（仅保存在本机）</label>
+            <input id="wa-phone-input" type="tel" inputmode="numeric" placeholder="例如 0123456789 或 60123456789">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-save-wa-phone" class="btn btn-primary">保存号码到本机</button>
+          </div>
+          <div class="field-group" style="margin-top: 12px;">
+            <label for="config-file-input">导入私人基础配置文件（JSON）</label>
+            <input id="config-file-input" type="file" accept=".json,application/json">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-export-config" class="btn">导出当前基础配置</button>
+            <button type="button" id="btn-clear-config" class="btn">清空本机基础配置</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>本地备份与恢复</h2>
+          <p id="last-backup-status" class="subtitle"></p>
+          <div class="btn-row">
+            <button type="button" id="btn-export-json" class="btn btn-primary">导出备份文件</button>
+            <button type="button" id="btn-reset-demo" class="btn">清空本地账本记录</button>
+          </div>
+          <div class="field-group" style="margin-top: 12px;">
+            <label for="import-json-input">导入恢复（粘贴备份文本）</label>
+            <textarea id="import-json-input" placeholder="把之前导出的备份 JSON 文字粘贴到这里"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-import-json" class="btn">从文本恢复数据</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>30 天回收站</h2>
+          
+          <ul id="trash-list" class="list-stack"></ul>
+        </div>
+        <div class="panel">
+          <h2>基础员工名单</h2>
+          <div class="field-group">
+            <label for="staff-input">每行 1 位员工姓名</label>
+            <textarea id="staff-input"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-save-staff" class="btn btn-primary">保存名单</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-confirm" class="hidden">
+        <div class="panel">
+          <h2 id="modal-title" tabindex="-1">确认操作</h2>
+          <p id="modal-desc" class="hidden"></p>
+          <div class="btn-row" style="margin-top: 16px;">
+            <button type="button" id="modal-cancel" class="btn">取消</button>
+            <button type="button" id="modal-confirm" class="btn btn-danger">好</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-daily-step" class="hidden">
+        <div class="panel">
+          <h2 id="daily-step-title" tabindex="-1">工作量</h2>
+          <p id="daily-step-meta" class="subtitle"></p>
+          <ul id="daily-step-list" class="list-stack" style="margin-top: 12px;" aria-live="polite"></ul>
+          <div class="btn-row" style="margin-top: 16px;">
+            <button type="button" id="btn-daily-step-cancel" class="btn">取消</button>
+            <button type="button" id="btn-daily-step-next" class="btn btn-primary">完成</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-btn" data-tab="records">更多记录</button>
+        <button type="button" class="nav-btn" data-tab="reports">报表文档</button>
+        <button type="button" class="nav-btn" data-tab="write">写记录</button>
+        <button type="button" class="nav-btn" data-tab="settings">设置</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'hbm_finance_vo_video_v3';
+      const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
+      let DEFAULT_WA_PHONE = '';
+      let waQueue = [];
+      let waStepIndex = 0;
+
+      const LEDGER_CATEGORIES = {
+        '月账本 A 收入': ['现金', '银行', '电子支付', '代金券', '业绩'],
+        '月账本 A 支出': ['普通开销', '员工工资补贴', '其他支出'],
+        '周现金 B': ['周收入', '周支出', '员工预支工资'],
+        '会计支出': ['现金支出', '银行支出', '老板薪'],
+        '员工台数': ['小时', '脚底', '身体'],
+        '按摩类': ['配套', '精油', '身体', '脚底', '其他']
+      };
+
+      // 所有基础配置均从本机 localStorage 加载，网页源码内不含任何真实姓名、电话号码、时薪或账本数据
+      let BOSS_PAYROLL_LIST = [];
+      let SALARY_STAFF_LIST = [];
+      let SALARY_BOSS_LIST = [];
+      let SALARY_COUPLE_LIST = [];
+      let SALARY_EMP_LIST = [];
+      let SALARY_MONTHLY_TARGET = {};
+      let SALARY_FEB_TARGET = {};
+      let SALARY_NORMAL_BASE_RATE = {};
+      let SALARY_NORMAL_OVER_RATE = {};
+      let SALARY_FOOT_BODY_BASE_RATE = {};
+      let SALARY_FOOT_BODY_OVER_RATE = {};
+      let SALARY_DEDUCT_MAP = {};
+      let SALARY_EMP_MIN = 0;
+      let STAFF_MAP = {};
+      const MASSAGE_GROUP = { G: '其他', K: '其他', R: '精油', Z: '精油', B: '身体', F: '脚底', H: '其他', V: '其他', P: '配套' };
+      const MASSAGE_UNIT = { G: 1, K: 1, R: 1, Z: 1, B: 1, F: 1, H: 0.5, V: 0.5, P: 1 };
+      let MASSAGE_PRICE = { G: 0, K: 0, R: 0, Z: 0, B: 0, F: 0, H: 0, V: 0, P: 0 };
+      const PAYMENT_GROUP = { B: '银行', C: '业绩', E: '电子支付', V: '代金券' };
+      const MONTH_EN = {
+        JAN: '01', FEB: '02', MAR: '03', APR: '04', MAY: '05', JUN: '06',
+        JUL: '07', AUG: '08', SEP: '09', SEPT: '09', OCT: '10', NOV: '11', DEC: '12'
+      };
+
+      function normalizeWaPhone(raw) {
+        const digits = String(raw || '').replace(/\D+/g, '');
+        if (!digits) return '';
+        if (digits.startsWith('0')) return '60' + digits.slice(1);
+        return digits;
+      }
+
+      function applyLocalConfig(cfg) {
+        if (!cfg || typeof cfg !== 'object') return;
+        DEFAULT_WA_PHONE = normalizeWaPhone(cfg.waPhone || '');
+        SALARY_STAFF_LIST = Array.isArray(cfg.staffList) ? cfg.staffList.slice() : [];
+        SALARY_BOSS_LIST = Array.isArray(cfg.bossList) ? cfg.bossList.slice() : [];
+        SALARY_COUPLE_LIST = Array.isArray(cfg.coupleList) ? cfg.coupleList.slice() : [];
+        SALARY_EMP_LIST = Array.isArray(cfg.empList) ? cfg.empList.slice() : [];
+        SALARY_MONTHLY_TARGET = (cfg.monthlyTarget && typeof cfg.monthlyTarget === 'object') ? Object.assign({}, cfg.monthlyTarget) : {};
+        SALARY_FEB_TARGET = (cfg.febTarget && typeof cfg.febTarget === 'object') ? Object.assign({}, cfg.febTarget) : {};
+        SALARY_NORMAL_BASE_RATE = (cfg.normalBaseRate && typeof cfg.normalBaseRate === 'object') ? Object.assign({}, cfg.normalBaseRate) : {};
+        SALARY_NORMAL_OVER_RATE = (cfg.normalOverRate && typeof cfg.normalOverRate === 'object') ? Object.assign({}, cfg.normalOverRate) : {};
+        SALARY_FOOT_BODY_BASE_RATE = (cfg.footBodyBaseRate && typeof cfg.footBodyBaseRate === 'object') ? Object.assign({}, cfg.footBodyBaseRate) : {};
+        SALARY_FOOT_BODY_OVER_RATE = (cfg.footBodyOverRate && typeof cfg.footBodyOverRate === 'object') ? Object.assign({}, cfg.footBodyOverRate) : {};
+        SALARY_DEDUCT_MAP = (cfg.deductMap && typeof cfg.deductMap === 'object') ? Object.assign({}, cfg.deductMap) : {};
+        SALARY_EMP_MIN = Number.isFinite(Number(cfg.empMinSalary)) ? Number(cfg.empMinSalary) : 0;
+        STAFF_MAP = (cfg.staffMap && typeof cfg.staffMap === 'object') ? Object.assign({}, cfg.staffMap) : {};
+        MASSAGE_PRICE = (cfg.massagePrice && typeof cfg.massagePrice === 'object') ? Object.assign({}, cfg.massagePrice) : { G: 0, K: 0, R: 0, Z: 0, B: 0, F: 0, H: 0, V: 0, P: 0 };
+        BOSS_PAYROLL_LIST = Array.isArray(cfg.bossPayrollList) ? cfg.bossPayrollList.slice() : [];
+      }
+
+      function loadLocalConfig() {
+        try {
+          const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            applyLocalConfig(parsed);
+            return parsed;
+          }
+        } catch (err) {}
+        return null;
+      }
+
+      function saveLocalConfig(cfg) {
+        try {
+          localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(cfg));
+        } catch (err) {}
+        applyLocalConfig(cfg);
+      }
+
+      function getCurrentConfigSnapshot() {
+        return {
+          configVersion: 1,
+          waPhone: DEFAULT_WA_PHONE,
+          empMinSalary: SALARY_EMP_MIN,
+          netAssetBase: state ? state.netAssetBase : 0,
+          staffList: SALARY_STAFF_LIST,
+          displayStaffList: state ? state.staff : [],
+          bossList: SALARY_BOSS_LIST,
+          coupleList: SALARY_COUPLE_LIST,
+          empList: SALARY_EMP_LIST,
+          monthlyTarget: SALARY_MONTHLY_TARGET,
+          febTarget: SALARY_FEB_TARGET,
+          normalBaseRate: SALARY_NORMAL_BASE_RATE,
+          normalOverRate: SALARY_NORMAL_OVER_RATE,
+          footBodyBaseRate: SALARY_FOOT_BODY_BASE_RATE,
+          footBodyOverRate: SALARY_FOOT_BODY_OVER_RATE,
+          deductMap: SALARY_DEDUCT_MAP,
+          staffMap: STAFF_MAP,
+          massagePrice: MASSAGE_PRICE,
+          bossPayrollList: BOSS_PAYROLL_LIST
+        };
+      }
+
+      function updateLocalConfigStatus() {
+        const el = document.getElementById('local-config-status');
+        if (!el) return;
+        const phoneState = DEFAULT_WA_PHONE ? ('已设置 WhatsApp 号码') : '未设置 WhatsApp 号码';
+        el.textContent = '本机已载入员工规则：' + SALARY_STAFF_LIST.length + ' 位，' + phoneState + '。';
+        const phoneInput = document.getElementById('wa-phone-input');
+        if (phoneInput && !phoneInput.value && DEFAULT_WA_PHONE) {
+          phoneInput.value = DEFAULT_WA_PHONE;
+        }
+      }
+
+      function createInitialState() {
+        const cfg = loadLocalConfig();
+        const staffNames = (cfg && Array.isArray(cfg.displayStaffList) && cfg.displayStaffList.length)
+          ? cfg.displayStaffList.slice()
+          : (SALARY_STAFF_LIST.length ? SALARY_STAFF_LIST.slice() : []);
+        return {
+          lastBackupDate: '',
+          netAssetBase: (cfg && Number.isFinite(Number(cfg.netAssetBase))) ? Number(cfg.netAssetBase) : 0,
+          staff: staffNames,
+          records: []
+        };
+      }
+
+      loadLocalConfig();
+      let state = loadState();
+      let currentStaffDetail = (state.staff && state.staff[0]) || '';
+      let currentStaffTab = '全部';
+      let staffEditMode = false;
+      let selectedStaffIds = new Set();
+      let currentRecordsLedger = '全部';
+      let currentRecordsCategory = '全部';
+      let currentRecordsSubFilter = '全部';
+      let currentRecordsReturnView = 'home';
+      let currentRecordsReturnTab = null;
+      let categoryPickerContext = 'records';
+      let recordsEditMode = false;
+      let selectedRecordIds = new Set();
+      let pendingDailyParse = null;
+      let modalConfirmCallback = null;
+      let currentViewName = 'home';
+      let currentNavTab = null;
+      let returnViewAfterConfirm = 'home';
+      let returnTabAfterConfirm = null;
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.records)) return parsed;
+          }
+        } catch (err) {}
+        return createInitialState();
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+      }
+
+      function formatChineseDate(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '未知日期';
+        const parts = isoDate.split('-');
+        return Number(parts[0]) + ' 年 ' + Number(parts[1]) + ' 月 ' + Number(parts[2]) + ' 日';
+      }
+
+      function formatRM(num) {
+        const safe = Number.isFinite(Number(num)) ? Number(num) : 0;
+        return 'RM' + safe.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function formatNum(num) {
+        const safe = Number.isFinite(Number(num)) ? Number(num) : 0;
+        return String(Math.round(safe * 10) / 10);
+      }
+
+      function formatHours(num) { return formatNum(num) + ' 小时'; }
+
+      function daysSince(isoDate) {
+        const then = new Date(isoDate + 'T00:00:00');
+        const now = new Date('2026-12-27T00:00:00');
+        return Math.max(0, Math.round((now.getTime() - then.getTime()) / (1000 * 60 * 60 * 24)));
+      }
+
+      function announce(message) {
+        const live = document.getElementById('live-announcer');
+        live.textContent = '';
+        setTimeout(function () { live.textContent = message; }, 40);
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.add('hidden'); }, 2800);
+        try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(35); } catch (err) {}
+      }
+
+      function getActiveRecords() { return state.records.filter(function (r) { return !r.deletedAt; }); }
+      function getTrashRecords() { return state.records.filter(function (r) { return Boolean(r.deletedAt); }); }
+
+      function sumLedger(records, ledger, category) {
+        return records
+          .filter(function (r) {
+            if (r.ledger !== ledger) return false;
+            if (category && r.category !== category) return false;
+            return true;
+          })
+          .reduce(function (acc, r) { return acc + (Number(r.value) || 0); }, 0);
+      }
+
+      function getLatestDate(records) {
+        if (!records.length) return '2026-12-26';
+        return records.reduce(function (latest, r) { return r.date > latest ? r.date : latest; }, records[0].date);
+      }
+
+      function showView(viewName, navTab) {
+        currentViewName = viewName;
+        currentNavTab = navTab;
+        const bottomNav = document.querySelector('.bottom-nav');
+        if (bottomNav) {
+          if (viewName === 'confirm' || viewName === 'daily-step' || viewName === 'category-picker') bottomNav.classList.add('hidden');
+          else bottomNav.classList.remove('hidden');
+        }
+        ['home', 'workload', 'staff-detail', 'more-menu', 'records', 'category-picker', 'reports', 'write', 'settings', 'confirm', 'daily-step'].forEach(function (v) {
+          const el = document.getElementById('view-' + v);
+          if (v === viewName) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        });
+        document.querySelectorAll('.tab-btn[data-staff-tab]').forEach(function (tb) {
+        tb.addEventListener('click', function () {
+          currentStaffTab = tb.getAttribute('data-staff-tab');
+          renderStaffDetail();
+          announce('已切换到' + currentStaffTab + '标签。');
+        });
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          if (navTab && btn.getAttribute('data-tab') === navTab) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
+        });
+        const titleMap = {
+          home: 'HBM 账本目录',
+          workload: '工作量菜单',
+          'staff-detail': currentStaffDetail + ' 工作量记录',
+          'more-menu': '更多记录菜单',
+          records: '记录',
+          'category-picker': '选择分类',
+          reports: '报表与文档菜单',
+          write: '写记录菜单',
+          settings: '设置与本地备份',
+          confirm: '确认',
+          'daily-step': '速记工量按摩收入'
+        };
+        const appMain = document.querySelector('.app-main');
+        if (appMain) appMain.scrollTop = 0;
+        const h = document.getElementById('page-heading');
+        h.textContent = titleMap[viewName] || 'HBM 账本目录';
+        h.focus();
+      }
+
+      function openFilteredRecords(ledger, category, returnView, returnTab) {
+        currentRecordsLedger = ledger || '全部';
+        currentRecordsCategory = category || '全部';
+        currentRecordsSubFilter = '全部';
+        currentRecordsReturnView = returnView || 'home';
+        currentRecordsReturnTab = returnTab !== undefined ? returnTab : null;
+        recordsEditMode = false;
+        selectedRecordIds.clear();
+        renderRecords();
+        showView('records', 'records');
+      }
+
+      function openModal(title, desc, confirmLabel, onConfirm) {
+        returnViewAfterConfirm = currentViewName === 'confirm' ? 'home' : currentViewName;
+        returnTabAfterConfirm = currentNavTab;
+        document.getElementById('modal-title').textContent = title;
+        const descEl = document.getElementById('modal-desc');
+        if (desc) {
+          descEl.textContent = desc;
+          descEl.classList.remove('hidden');
+        } else {
+          descEl.textContent = '';
+          descEl.classList.add('hidden');
+        }
+        document.getElementById('modal-confirm').textContent = confirmLabel || '好';
+        modalConfirmCallback = onConfirm;
+        showView('confirm', null);
+        document.getElementById('modal-title').focus();
+      }
+
+      function closeModal() {
+        modalConfirmCallback = null;
+        showView(returnViewAfterConfirm, returnTabAfterConfirm);
+      }
+
+      function renderHome() {
+        const active = getActiveRecords();
+        const latestDate = getLatestDate(active);
+        const workloadTotal = sumLedger(active, '员工台数');
+        const massageTotal = sumLedger(active, '按摩类');
+        const incomeTotal = sumLedger(active, '月账本 A 收入');
+        const expenseA = sumLedger(active, '月账本 A 支出');
+        const salaryB = sumLedger(active, '周现金 B', '员工预支工资');
+        const cashOut = sumLedger(active, '会计支出', '现金支出');
+        const bankOut = sumLedger(active, '会计支出', '银行支出') + sumLedger(active, '会计支出', '老板薪');
+
+        const daysAgo = daysSince(state.lastBackupDate);
+        const rem = document.getElementById('backup-reminder');
+        if (daysAgo > 7) {
+          rem.classList.remove('hidden');
+          document.getElementById('backup-reminder-text').textContent = '距离上次备份已过 ' + daysAgo + ' 天，建议点击一键导出备份。';
+        } else {
+          rem.classList.add('hidden');
+        }
+
+        const list = document.getElementById('home-ledger-list');
+        list.innerHTML = '';
+
+        const items = [
+          { label: '最后的记录，' + formatChineseDate(latestDate), onClick: function () { openFilteredRecords('全部', '全部'); } },
+          { label: '工作量，' + formatHours(workloadTotal), onClick: function () { renderWorkload(); showView('workload', null); } },
+          { label: '按摩记录，' + formatHours(massageTotal), onClick: function () { openFilteredRecords('按摩类', '全部'); } },
+          { label: '净资产，' + formatRM(state.netAssetBase), onClick: function () { showView('reports', 'reports'); } },
+          { label: '月收入，一共 ' + formatRM(incomeTotal), onClick: function () { openFilteredRecords('月账本 A 收入', '全部'); } },
+          { label: '现金 ' + formatRM(sumLedger(active, '月账本 A 收入', '现金')), indent: true, onClick: function () { openFilteredRecords('月账本 A 收入', '现金'); } },
+          { label: '银行 ' + formatRM(sumLedger(active, '月账本 A 收入', '银行')), indent: true, onClick: function () { openFilteredRecords('月账本 A 收入', '银行'); } },
+          { label: '电子支付 ' + formatRM(sumLedger(active, '月账本 A 收入', '电子支付')), indent: true, onClick: function () { openFilteredRecords('月账本 A 收入', '电子支付'); } },
+          { label: '代金券 ' + formatRM(sumLedger(active, '月账本 A 收入', '代金券')), indent: true, onClick: function () { openFilteredRecords('月账本 A 收入', '代金券'); } },
+          { label: '业绩 ' + formatRM(sumLedger(active, '月账本 A 收入', '业绩')), indent: true, onClick: function () { openFilteredRecords('月账本 A 收入', '业绩'); } },
+          { label: '普通开销，' + formatRM(expenseA), onClick: function () { openFilteredRecords('月账本 A 支出', '全部'); } },
+          { label: '员工工资，' + formatRM(salaryB), onClick: function () { openFilteredRecords('周现金 B', '员工预支工资'); } },
+          { label: '会计现金支出，' + formatRM(cashOut), onClick: function () { openFilteredRecords('会计支出', '现金支出'); } },
+          { label: '会计银行支出，' + formatRM(bankOut), onClick: function () { openFilteredRecords('会计支出', '全部'); } }
+        ];
+
+        items.forEach(function (item) {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'row-btn' + (item.indent ? ' indent' : '');
+          b.innerHTML = '<span>' + item.label + '</span>' + (item.meta ? '<span class="row-meta">' + item.meta + '</span>' : '');
+          b.addEventListener('click', item.onClick);
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+      }
+
+      function renderWorkload() {
+        const active = getActiveRecords();
+        const allW = active.filter(function (r) { return r.ledger === '员工台数'; });
+        const totalHr = allW.filter(function (r) { return r.category === '小时' || r.category === '其他'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
+        const totalF = allW.filter(function (r) { return r.category === '脚底'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
+        const totalB = allW.filter(function (r) { return r.category === '身体'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
+        document.getElementById('workload-heading').textContent = '总记录，' + formatNum(totalHr) + ' 小时，加 ' + formatNum(totalF) + ' 台脚底，加 ' + formatNum(totalB) + ' 台身体';
+        document.getElementById('workload-date-text').textContent = '最后的记录，' + formatChineseDate(getLatestDate(active));
+
+        const list = document.getElementById('workload-staff-list');
+        list.innerHTML = '';
+
+        state.staff.forEach(function (name) {
+          const staffRecs = active.filter(function (r) { return r.ledger === '员工台数' && r.target === name; });
+          const hr = staffRecs.filter(function (r) { return r.category === '小时' || r.category === '其他'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
+          const f = staffRecs.filter(function (r) { return r.category === '脚底'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
+          const b = staffRecs.filter(function (r) { return r.category === '身体'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
+          const staffSum = Math.round((hr + f + b) * 10) / 10;
+
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'row-btn';
+          btn.textContent = name + '  ' + formatNum(hr) + '加' + formatNum(f) + 'F' + formatNum(b) + 'B';
+          btn.addEventListener('click', function () {
+            currentStaffDetail = name;
+            currentStaffTab = '全部';
+            staffEditMode = false;
+            selectedStaffIds.clear();
+            renderStaffDetail();
+            showView('staff-detail', null);
+          });
+          li.appendChild(btn);
+          list.appendChild(li);
+        });
+      }
+
+      function updateStaffActionBar() {
+        const btnBack = document.getElementById('btn-staff-back');
+        const btnCat = document.getElementById('btn-staff-category');
+        const btnEdit = document.getElementById('btn-staff-edit');
+        const btnDone = document.getElementById('btn-staff-edit-done');
+        const btnDel = document.getElementById('btn-staff-delete');
+        btnCat.textContent = '分类：' + currentStaffTab;
+
+        if (staffEditMode) {
+          btnBack.classList.add('hidden');
+          btnCat.classList.add('hidden');
+          btnEdit.classList.add('hidden');
+          btnDone.classList.remove('hidden');
+          btnDel.classList.remove('hidden');
+          const count = selectedStaffIds.size;
+          btnDel.disabled = count === 0;
+          btnDel.textContent = count > 0 ? '删除（' + count + '）' : '删除';
+        } else {
+          btnBack.classList.remove('hidden');
+          btnCat.classList.remove('hidden');
+          btnEdit.classList.remove('hidden');
+          btnDone.classList.add('hidden');
+          btnDel.classList.add('hidden');
+        }
+      }
+
+      function renderStaffDetail() {
+        const allStaffRecs = getActiveRecords().filter(function (r) {
+          return r.ledger === '员工台数' && r.target === currentStaffDetail;
+        }).sort(function (a, b) {
+          return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0);
+        });
+
+        const hr = allStaffRecs.filter(function (r) { return r.category === '小时' || r.category === '其他'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
+        const f = allStaffRecs.filter(function (r) { return r.category === '脚底'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
+        const b = allStaffRecs.filter(function (r) { return r.category === '身体'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
+        document.getElementById('staff-detail-heading').textContent = currentStaffDetail + '，一共 ' + formatNum(hr) + ' 小时，加 ' + formatNum(f) + ' 台脚底，加 ' + formatNum(b) + ' 台身体';
+
+        const filtered = allStaffRecs.filter(function (r) {
+          if (currentStaffTab === '全部') return true;
+          if (currentStaffTab === '其他') return r.category === '小时' || r.category === '其他';
+          return r.category === currentStaffTab;
+        });
+
+        const visibleIds = new Set(filtered.map(function (r) { return r.id; }));
+        Array.from(selectedStaffIds).forEach(function (id) {
+          if (!visibleIds.has(id)) selectedStaffIds.delete(id);
+        });
+
+        updateStaffActionBar();
+
+        const container = document.getElementById('staff-detail-list');
+        container.innerHTML = '';
+
+        if (!filtered.length) {
+          const empty = document.createElement('div');
+          empty.className = 'row-btn';
+          empty.textContent = '当前分类下没有记录。';
+          container.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (rec) {
+          const unitStr = rec.category === '脚底' || rec.category === '身体' ? '台' : '小时';
+          const catLabel = rec.category === '小时' ? '其他' : rec.category;
+          const shortDate = formatShortDate(rec.date);
+          const relLabel = getRelativeDayLabel(rec.date);
+          const tailDate = relLabel || rec.date.replace(/-/g, '/');
+          const lineText = shortDate + '，' + rec.target + ' ' + catLabel + ' ' + formatNum(rec.value) + ' ' + unitStr + '，' + tailDate;
+
+          if (staffEditMode) {
+            const label = document.createElement('label');
+            label.className = 'checkbox-item';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = selectedStaffIds.has(rec.id);
+            cb.addEventListener('change', function () {
+              if (cb.checked) selectedStaffIds.add(rec.id);
+              else selectedStaffIds.delete(rec.id);
+              updateStaffActionBar();
+            });
+            const span = document.createElement('span');
+            span.textContent = lineText;
+            label.appendChild(cb);
+            label.appendChild(span);
+            container.appendChild(label);
+          } else {
+            const div = document.createElement('div');
+            div.className = 'row-btn';
+            div.textContent = lineText;
+            container.appendChild(div);
+          }
+        });
+      }
+
+      function updateStaffDeleteButtonState() {
+        updateStaffActionBar();
+      }
+
+      function renderFilterCategories() {
+        // Unified category button replaces the old dropdown; kept as safe no-op for renderAll callers.
+      }
+
+      function isSubFilteredRecordView() {
+        return currentRecordsLedger === '周现金 B' && (currentRecordsCategory === '周收入' || currentRecordsCategory === '周支出');
+      }
+
+      function getAvailableRecordCategories() {
+        const active = getActiveRecords();
+        const cats = new Set();
+        if (isSubFilteredRecordView()) {
+          active.forEach(function (r) {
+            if (r.ledger === currentRecordsLedger && r.category === currentRecordsCategory && r.target) {
+              cats.add(r.target);
+            }
+          });
+          return ['全部'].concat(Array.from(cats));
+        }
+        if (currentRecordsLedger === '全部') {
+          Object.keys(LEDGER_CATEGORIES).forEach(function (l) { cats.add(l); });
+        } else {
+          (LEDGER_CATEGORIES[currentRecordsLedger] || []).forEach(function (c) { cats.add(c); });
+        }
+        active.forEach(function (r) {
+          if (currentRecordsLedger === '全部') cats.add(r.ledger);
+          else if (r.ledger === currentRecordsLedger && r.category) cats.add(r.category);
+        });
+        return ['全部'].concat(Array.from(cats));
+      }
+
+      function updateRecordsActionBar() {
+        const btnHome = document.getElementById('btn-records-home');
+        const btnCat = document.getElementById('btn-records-category');
+        const btnEdit = document.getElementById('btn-records-edit');
+        const btnDone = document.getElementById('btn-records-edit-done');
+        const btnDel = document.getElementById('btn-records-delete');
+        const shownCat = isSubFilteredRecordView() ? currentRecordsSubFilter : currentRecordsCategory;
+        btnCat.textContent = '分类：' + shownCat;
+
+        if (recordsEditMode) {
+          btnHome.classList.add('hidden');
+          btnCat.classList.add('hidden');
+          btnEdit.classList.add('hidden');
+          btnDone.classList.remove('hidden');
+          btnDel.classList.remove('hidden');
+          const count = selectedRecordIds.size;
+          btnDel.disabled = count === 0;
+          btnDel.textContent = count > 0 ? '删除（' + count + '）' : '删除';
+        } else {
+          btnHome.classList.remove('hidden');
+          btnCat.classList.remove('hidden');
+          btnEdit.classList.remove('hidden');
+          btnDone.classList.add('hidden');
+          btnDel.classList.add('hidden');
+        }
+      }
+
+      function openStaffCategoryPicker() {
+        categoryPickerContext = 'staff';
+        const list = document.getElementById('category-picker-list');
+        list.innerHTML = '';
+        ['全部', '其他', '脚底', '身体'].forEach(function (cat) {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'row-btn';
+          btn.textContent = cat === currentStaffTab ? cat + '（当前）' : cat;
+          btn.addEventListener('click', function () {
+            currentStaffTab = cat;
+            staffEditMode = false;
+            selectedStaffIds.clear();
+            renderStaffDetail();
+            showView('staff-detail', null);
+            setTimeout(function () { document.getElementById('staff-detail-heading').focus(); }, 30);
+            announce('已切换到分类：' + cat + '。');
+          });
+          li.appendChild(btn);
+          list.appendChild(li);
+        });
+        showView('category-picker', null);
+        setTimeout(function () { document.getElementById('category-picker-heading').focus(); }, 30);
+      }
+
+      function openCategoryPicker() {
+        categoryPickerContext = 'records';
+        const list = document.getElementById('category-picker-list');
+        list.innerHTML = '';
+        const options = getAvailableRecordCategories();
+        const activeCat = isSubFilteredRecordView() ? currentRecordsSubFilter : currentRecordsCategory;
+        options.forEach(function (cat) {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'row-btn';
+          btn.textContent = cat === activeCat ? cat + '（当前）' : cat;
+          btn.addEventListener('click', function () {
+            if (isSubFilteredRecordView()) {
+              currentRecordsSubFilter = cat;
+            } else {
+              currentRecordsCategory = cat;
+            }
+            recordsEditMode = false;
+            selectedRecordIds.clear();
+            renderRecords();
+            showView('records', 'records');
+            setTimeout(function () { document.getElementById('records-heading').focus(); }, 30);
+            announce('已切换到分类：' + cat + '。');
+          });
+          li.appendChild(btn);
+          list.appendChild(li);
+        });
+        showView('category-picker', 'records');
+        setTimeout(function () { document.getElementById('category-picker-heading').focus(); }, 30);
+      }
+
+      function renderRecords() {
+        const active = getActiveRecords().filter(function (r) {
+          if (currentRecordsLedger === '全部') {
+            if (currentRecordsCategory !== '全部' && r.ledger !== currentRecordsCategory) return false;
+            return true;
+          }
+          if (r.ledger !== currentRecordsLedger) return false;
+          if (currentRecordsCategory !== '全部' && r.category !== currentRecordsCategory) return false;
+          if (isSubFilteredRecordView() && currentRecordsSubFilter !== '全部' && r.target !== currentRecordsSubFilter) return false;
+          return true;
+        }).sort(function (a, b) {
+          return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0);
+        });
+
+        const visibleIds = new Set(active.map(function (r) { return r.id; }));
+        Array.from(selectedRecordIds).forEach(function (id) {
+          if (!visibleIds.has(id)) selectedRecordIds.delete(id);
+        });
+
+        const rmSum = active.filter(function (r) { return r.unit === 'RM'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
+        const hrSum = active.filter(function (r) { return r.unit === '小时'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
+        let baseName = currentRecordsLedger === '全部' ? '全部记录' : currentRecordsLedger;
+        let catSuffix = currentRecordsCategory === '全部' ? '' : '，' + currentRecordsCategory;
+        if (isSubFilteredRecordView()) {
+          baseName = currentRecordsCategory;
+          catSuffix = currentRecordsSubFilter === '全部' ? '' : '，' + currentRecordsSubFilter;
+        }
+        let totalSummary = '';
+        if (rmSum > 0 && hrSum === 0) totalSummary = '，一共 ' + formatRM(rmSum);
+        else if (hrSum > 0 && rmSum === 0) totalSummary = '，一共 ' + formatNum(hrSum) + ' 台';
+        else totalSummary = '，共 ' + active.length + ' 条';
+        document.getElementById('records-heading').textContent = baseName + catSuffix + totalSummary;
+
+        updateRecordsActionBar();
+
+        const list = document.getElementById('records-list');
+        list.innerHTML = '';
+        if (!active.length) {
+          const empty = document.createElement('li');
+          empty.className = 'row-btn';
+          empty.textContent = '当前分类下没有记录。';
+          list.appendChild(empty);
+          return;
+        }
+
+        active.forEach(function (rec) {
+          const valStr = rec.unit === 'RM' ? formatRM(rec.value) : (formatNum(rec.value) + ' ' + (rec.category === '脚底' || rec.category === '身体' ? '台' : '小时'));
+          const shortDate = formatShortDate(rec.date);
+          const relLabel = getRelativeDayLabel(rec.date);
+          const tailDate = relLabel || rec.date.replace(/-/g, '/');
+          const contentParts = [];
+          if (isSubFilteredRecordView()) {
+            if (rec.target) contentParts.push(rec.target);
+            contentParts.push(valStr);
+          } else {
+            contentParts.push(rec.category);
+            if (rec.target) contentParts.push(rec.target);
+            contentParts.push(valStr);
+          }
+          if (rec.note) contentParts.push(rec.note);
+          const mainLine = shortDate + '，' + contentParts.join(' ') + '，' + tailDate;
+
+          const li = document.createElement('li');
+          if (recordsEditMode) {
+            const label = document.createElement('label');
+            label.className = 'checkbox-item';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = selectedRecordIds.has(rec.id);
+            cb.addEventListener('change', function () {
+              if (cb.checked) selectedRecordIds.add(rec.id);
+              else selectedRecordIds.delete(rec.id);
+              updateRecordsActionBar();
+            });
+            const span = document.createElement('span');
+            span.textContent = mainLine;
+            label.appendChild(cb);
+            label.appendChild(span);
+            li.appendChild(label);
+          } else {
+            li.className = 'row-btn';
+            li.textContent = mainLine;
+          }
+          list.appendChild(li);
+        });
+      }
+
+      function renderCategoryOptions() {
+        const ledger = document.getElementById('entry-ledger').value;
+        const catSel = document.getElementById('entry-category');
+        catSel.innerHTML = '';
+        (LEDGER_CATEGORIES[ledger] || ['其他']).forEach(function (cat) {
+          const opt = document.createElement('option');
+          opt.value = cat;
+          opt.textContent = cat;
+          catSel.appendChild(opt);
+        });
+        document.getElementById('entry-amount-label').textContent = (ledger === '员工台数' || ledger === '按摩类') ? '时长或台数' : '金额（马币）';
+      }
+
+      function renderBossPayroll() {
+        const container = document.getElementById('boss-checkbox-list');
+        container.innerHTML = '';
+        BOSS_PAYROLL_LIST.forEach(function (boss) {
+          const label = document.createElement('label');
+          label.className = 'checkbox-item';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = true;
+          cb.setAttribute('data-boss-id', boss.id);
+          const span = document.createElement('span');
+          span.textContent = boss.name + '，' + formatRM(boss.amount);
+          label.appendChild(cb);
+          label.appendChild(span);
+          container.appendChild(label);
+        });
+      }
+
+      function renderSettings() {
+        const daysAgo = daysSince(state.lastBackupDate);
+        document.getElementById('last-backup-status').textContent = '上次备份日期：' + formatChineseDate(state.lastBackupDate) + '（距今 ' + daysAgo + ' 天）。';
+        document.getElementById('staff-input').value = state.staff.join('\n');
+        document.getElementById('net-asset-detail').textContent = '当前净资产演示基准：' + formatRM(state.netAssetBase) + '（后续可接入你“08 净资产捷径”里的完整资产与负债项目）。';
+
+        const trash = getTrashRecords();
+        const trashList = document.getElementById('trash-list');
+        trashList.innerHTML = '';
+        if (!trash.length) {
+          const empty = document.createElement('li');
+          empty.className = 'record-item';
+          empty.textContent = '回收站目前是空的。';
+          trashList.appendChild(empty);
+          return;
+        }
+        trash.forEach(function (rec) {
+          const li = document.createElement('li');
+          li.className = 'record-item';
+          const valStr = rec.unit === 'RM' ? formatRM(rec.value) : (formatNum(rec.value) + ' 小时或台');
+          const p = document.createElement('p');
+          p.className = 'record-title';
+          p.textContent = rec.ledger + '，' + rec.category + '，' + valStr + '（' + formatChineseDate(rec.date) + '）';
+          const row = document.createElement('div');
+          row.className = 'btn-row';
+          const rBtn = document.createElement('button');
+          rBtn.type = 'button';
+          rBtn.className = 'btn btn-primary';
+          rBtn.textContent = '恢复';
+          rBtn.addEventListener('click', function () {
+            rec.deletedAt = null;
+            saveState();
+            renderAll();
+            announce('已恢复记录。');
+          });
+          const dBtn = document.createElement('button');
+          dBtn.type = 'button';
+          dBtn.className = 'btn btn-danger';
+          dBtn.textContent = '彻底清除';
+          dBtn.addEventListener('click', function () {
+            state.records = state.records.filter(function (x) { return x.id !== rec.id; });
+            saveState();
+            renderAll();
+            announce('已彻底清除。');
+          });
+          row.appendChild(rBtn);
+          row.appendChild(dBtn);
+          li.appendChild(p);
+          li.appendChild(row);
+          trashList.appendChild(li);
+        });
+      }
+
+      function renderAll() {
+        renderHome();
+        renderWorkload();
+        renderStaffDetail();
+        renderRecords();
+        renderSettings();
+      }
+
+      function parseDailyText(rawText) {
+        const raw = (rawText || '').trim();
+        if (!raw) return null;
+        const lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        let dateIso = '2026-12-26';
+        for (let i = 0; i < Math.min(lines.length, 3); i++) {
+          const line = lines[i];
+          const cnDate = line.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+          const enDate = line.toUpperCase().match(/(\d{1,2})\s+([A-Z]{3,4})\s+(\d{4})/);
+          const slashDate = line.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+          if (cnDate) {
+            dateIso = cnDate[1] + '-' + String(cnDate[2]).padStart(2, '0') + '-' + String(cnDate[3]).padStart(2, '0');
+            break;
+          } else if (enDate && MONTH_EN[enDate[2]]) {
+            dateIso = enDate[3] + '-' + MONTH_EN[enDate[2]] + '-' + String(enDate[1]).padStart(2, '0');
+            break;
+          } else if (slashDate) {
+            const yr = slashDate[3].length === 2 ? '20' + slashDate[3] : slashDate[3];
+            dateIso = yr + '-' + String(slashDate[2]).padStart(2, '0') + '-' + String(slashDate[1]).padStart(2, '0');
+            break;
+          }
+        }
+
+        const upperRaw = raw.toUpperCase().replace(/，/g, ',').replace(/。/g, '.');
+        const workItems = [];
+        const skippedOff = [];
+        const massageItems = [];
+        const massageGrouped = {};
+        const paymentItems = [];
+
+        const inMatch = upperRaw.match(/\bIN\b\s*([\s\S]*?)\s*(?:TTL|TOTAL)/);
+        if (inMatch && inMatch[1]) {
+          inMatch[1].split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (wLine) {
+            if (/P\d{3}/.test(wLine)) return;
+            const safeLine = wLine.replace(/^[Ff]/, '?').replace(/^[Bb]/, '!');
+            const initial = safeLine.charAt(0);
+            const staffName = STAFF_MAP[initial] || initial;
+            if (/\bOFF\b|-0\b/.test(safeLine)) {
+              skippedOff.push(staffName);
+              return;
+            }
+            const hrMatch = safeLine.match(/-\s*(\d+(?:\.\d+)?)/);
+            const hours = hrMatch ? Number(hrMatch[1]) : 0;
+            if (hours > 0) {
+              workItems.push({ staff: staffName, category: '小时', value: hours, label: staffName + ' ' + formatHours(hours) });
+            }
+            const trailingPart = safeLine.replace(/^[^-]+-\s*\d+(?:\.\d+)?/, '');
+            const footMatch = trailingPart.match(/(\d+(?:\.\d+)?)?F\b/);
+            if (footMatch && initial !== '?') {
+              const fCount = footMatch[1] ? Number(footMatch[1]) : 1;
+              workItems.push({ staff: staffName, category: '脚底', value: fCount, label: staffName + ' 脚底 ' + fCount + ' 台' });
+            }
+            const bodyMatch = trailingPart.match(/(\d+(?:\.\d+)?)?B\b/);
+            if (bodyMatch && initial !== '!') {
+              const bCount = bodyMatch[1] ? Number(bodyMatch[1]) : 1;
+              workItems.push({ staff: staffName, category: '身体', value: bCount, label: staffName + ' 身体 ' + bCount + ' 台' });
+            }
+          });
+        }
+
+        const ttlLineMatch = upperRaw.match(/(?:TTL|TOTAL)\s*(.*?)\s*=\s*([\d,]+(?:\.\d+)?)/);
+        let ttlExpectedCount = null;
+        let massageTotalCount = 0;
+        let massageTotalAmount = 0;
+        if (ttlLineMatch) {
+          ttlExpectedCount = Number(ttlLineMatch[2].replace(/,/g, ''));
+          for (const m of ttlLineMatch[1].matchAll(/(\d+(?:\.\d+)?)([A-Z])/g)) {
+            const qty = Number(m[1]);
+            const code = m[2];
+            const group = MASSAGE_GROUP[code] || '其他';
+            const unit = MASSAGE_UNIT[code] !== undefined ? MASSAGE_UNIT[code] : 1;
+            const price = MASSAGE_PRICE[code] !== undefined ? MASSAGE_PRICE[code] : 0;
+            const hours = Math.round(qty * unit * 10) / 10;
+            const amount = Math.round(qty * price * 100) / 100;
+            massageItems.push({ code: code, group: group, qty: qty, hours: hours, price: price, amount: amount });
+            massageGrouped[group] = Math.round(((massageGrouped[group] || 0) + hours) * 10) / 10;
+            massageTotalCount = Math.round((massageTotalCount + qty) * 10) / 10;
+            massageTotalAmount = Math.round((massageTotalAmount + amount) * 100) / 100;
+          }
+        }
+
+        const afterTtlMatch = upperRaw.match(/(?:TTL|TOTAL)[^\n]*\n([\s\S]*)/);
+        let incomeTotalAmount = 0;
+        if (afterTtlMatch && afterTtlMatch[1]) {
+          afterTtlMatch[1].split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (pLine) {
+            const cleaned = pLine.replace(/\s+/g, '');
+            if (!/^-?[A-Z][,.:/-]*\d/.test(cleaned)) return;
+            const codeM = cleaned.match(/[A-Z]+/);
+            const numM = cleaned.match(/\d[\d,]*(?:\.\d+)?/);
+            if (!codeM || !numM) return;
+            const code = codeM[0];
+            if (!PAYMENT_GROUP[code]) return;
+            let amt = Number(numM[0].replace(/,/g, ''));
+            if (cleaned.startsWith('-C')) amt = -amt;
+            amt = Math.round(amt * 100) / 100;
+            paymentItems.push({ code: code, channel: PAYMENT_GROUP[code], amount: amt });
+            incomeTotalAmount = Math.round((incomeTotalAmount + amt) * 100) / 100;
+          });
+        }
+
+        if (!inMatch && !ttlLineMatch && !paymentItems.length) return null;
+        const workTotalHours = Math.round(workItems.reduce(function (acc, x) { return acc + x.value; }, 0) * 10) / 10;
+        return {
+          date: dateIso, workItems: workItems, skippedOff: skippedOff, workTotalHours: workTotalHours,
+          massageItems: massageItems, massageGrouped: massageGrouped, ttlExpectedCount: ttlExpectedCount,
+          massageTotalCount: massageTotalCount, massageTotalAmount: massageTotalAmount,
+          paymentItems: paymentItems, incomeTotalAmount: incomeTotalAmount, raw: raw
+        };
+      }
+
+      function copyTextSafe(text) {
+        if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(text).catch(function () { fallbackCopy(text); });
+        }
+        fallbackCopy(text);
+        return Promise.resolve();
+      }
+
+      function fallbackCopy(text) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(temp);
+      }
+
+      function doExportBackup() {
+        state.lastBackupDate = '2026-12-27';
+        saveState();
+        const payload = JSON.stringify(state, null, 2);
+        document.getElementById('import-json-input').value = payload;
+        try {
+          const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'hbm-finance-backup-20261227.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch (err) {}
+        renderAll();
+        announce('已完成备份，同时把备份文字放进了设置页的文本框里。');
+      }
+
+      function showReportsMenu() {
+        document.getElementById('reports-menu-panel').classList.remove('hidden');
+        document.getElementById('reports-output-panel').classList.add('hidden');
+        document.getElementById('btn-reports-back-menu').classList.add('hidden');
+        document.getElementById('btn-reports-home').classList.remove('hidden');
+      }
+
+      function updateWaButton() {
+        const btn = document.getElementById('btn-send-wa');
+        if (!btn) return;
+        if (!waQueue.length) {
+          btn.textContent = '发送到 WhatsApp';
+          return;
+        }
+        if (waStepIndex >= waQueue.length) {
+          btn.textContent = '重新从第 1 段发到 WA（共 ' + waQueue.length + ' 段）';
+          return;
+        }
+        const cur = waQueue[waStepIndex];
+        btn.textContent = '发第 ' + (waStepIndex + 1) + ' 段到 WA：' + cur.label + '（' + (waStepIndex + 1) + '/' + waQueue.length + '）';
+      }
+
+      function buildWaUrl(text, phone) {
+        const encoded = encodeURIComponent(text || '');
+        return phone ? ('https://wa.me/' + phone + '?text=' + encoded) : ('https://wa.me/?text=' + encoded);
+      }
+
+      function openReportPreview(title, text, waSteps) {
+        document.getElementById('reports-menu-panel').classList.add('hidden');
+        document.getElementById('reports-output-panel').classList.remove('hidden');
+        document.getElementById('btn-reports-back-menu').classList.remove('hidden');
+        document.getElementById('btn-reports-home').classList.add('hidden');
+        const t = document.getElementById('reports-output-title');
+        t.textContent = title;
+        document.getElementById('report-output').value = text;
+        waQueue = Array.isArray(waSteps) ? waSteps : [];
+        waStepIndex = 0;
+        updateWaButton();
+        t.focus();
+        announce(title + '已生成，可点复制报表文字或发送到 WhatsApp。');
+      }
+
+      function showWriteMenu() {
+        document.getElementById('write-menu-panel').classList.remove('hidden');
+        document.getElementById('write-panel-daily').classList.add('hidden');
+        document.getElementById('write-panel-payroll').classList.add('hidden');
+        document.getElementById('write-panel-manual').classList.add('hidden');
+        document.getElementById('btn-write-back-menu').classList.add('hidden');
+        document.getElementById('btn-write-home').classList.remove('hidden');
+      }
+
+      function openWritePanel(panelId, headingText, presetLedger, presetCategory) {
+        document.getElementById('write-menu-panel').classList.add('hidden');
+        document.getElementById('write-panel-daily').classList.add('hidden');
+        document.getElementById('write-panel-payroll').classList.add('hidden');
+        document.getElementById('write-panel-manual').classList.add('hidden');
+        document.getElementById('btn-write-back-menu').classList.remove('hidden');
+        document.getElementById('btn-write-home').classList.add('hidden');
+        const panel = document.getElementById(panelId);
+        panel.classList.remove('hidden');
+        if (panelId === 'write-panel-manual' && presetLedger) {
+          document.getElementById('entry-ledger').value = presetLedger;
+          const btnSaveWaPhone = document.getElementById('btn-save-wa-phone');
+      if (btnSaveWaPhone) {
+        btnSaveWaPhone.addEventListener('click', function () {
+          const val = document.getElementById('wa-phone-input').value.trim();
+          const normalized = normalizeWaPhone(val);
+          const snap = getCurrentConfigSnapshot();
+          snap.waPhone = normalized;
+          saveLocalConfig(snap);
+          updateLocalConfigStatus();
+          announce(normalized ? '已将 WhatsApp 号码保存到本机。' : '已清空本机 WhatsApp 号码。');
+        });
+      }
+
+      const configFileInput = document.getElementById('config-file-input');
+      if (configFileInput) {
+        configFileInput.addEventListener('change', function (ev) {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            try {
+              const parsed = JSON.parse(String(reader.result || ''));
+              if (!parsed || typeof parsed !== 'object') throw new Error('无效配置');
+              saveLocalConfig(parsed);
+              if (Array.isArray(parsed.displayStaffList) && parsed.displayStaffList.length) {
+                state.staff = parsed.displayStaffList.slice();
+              } else if (Array.isArray(parsed.staffList) && parsed.staffList.length) {
+                state.staff = parsed.staffList.slice();
+              }
+              if (Number.isFinite(Number(parsed.netAssetBase))) {
+                state.netAssetBase = Number(parsed.netAssetBase);
+              }
+              saveState();
+              currentStaffDetail = (state.staff && state.staff[0]) || '';
+              updateLocalConfigStatus();
+              renderBossPayroll();
+              renderAll();
+              announce('已导入本机基础配置，共 ' + SALARY_STAFF_LIST.length + ' 位人员规则，仅保存在本机。');
+            } catch (err) {
+              announce('配置文件格式不正确，请选择有效的 JSON 配置文件。');
+            }
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+      }
+
+      const btnExportConfig = document.getElementById('btn-export-config');
+      if (btnExportConfig) {
+        btnExportConfig.addEventListener('click', function () {
+          const blob = new Blob([JSON.stringify(getCurrentConfigSnapshot(), null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'hbm_local_config_private.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          announce('已导出本机基础配置文件，请妥善保存在手机私人文件夹里，勿上传至公开网址。');
+        });
+      }
+
+      const btnClearConfig = document.getElementById('btn-clear-config');
+      if (btnClearConfig) {
+        btnClearConfig.addEventListener('click', function () {
+          openModal('清空本机基础配置？', '清空后需重新导入私人配置文件才能核算工资。', '好', function () {
+            try { localStorage.removeItem(CONFIG_STORAGE_KEY); } catch (err) {}
+            applyLocalConfig({ waPhone: '', staffList: [], bossList: [], coupleList: [], empList: [], monthlyTarget: {}, febTarget: {}, normalBaseRate: {}, normalOverRate: {}, footBodyBaseRate: {}, footBodyOverRate: {}, deductMap: {}, empMinSalary: 0, staffMap: {}, massagePrice: {}, bossPayrollList: [] });
+            document.getElementById('wa-phone-input').value = '';
+            updateLocalConfigStatus();
+            renderBossPayroll();
+            renderAll();
+            announce('已清空本机基础配置。');
+          });
+        });
+      }
+
+      updateLocalConfigStatus();
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+
+      renderCategoryOptions();
+          if (presetCategory) document.getElementById('entry-category').value = presetCategory;
+          document.getElementById('manual-panel-heading').textContent = headingText || '手动记一笔';
+        }
+        const h = panel.querySelector('h2');
+        if (h) h.focus();
+      }
+
+      function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+
+      function calculatePayroll05(activeRecords, targetMonth) {
+        const useFeb = targetMonth === 2;
+        const targetMap = useFeb ? SALARY_FEB_TARGET : SALARY_MONTHLY_TARGET;
+        const rows = SALARY_STAFF_LIST.map(function (name) {
+          const recs = activeRecords.filter(function (r) {
+            return r.ledger === '员工台数' && r.target === name;
+          });
+          const totalUnits = round2(recs.reduce(function (acc, r) { return acc + (Number(r.value) || 0); }, 0));
+          const footUnits = round2(recs.filter(function (r) { return r.category === '脚底'; })
+            .reduce(function (acc, r) { return acc + (Number(r.value) || 0); }, 0));
+          const bodyUnits = round2(recs.filter(function (r) { return r.category === '身体'; })
+            .reduce(function (acc, r) { return acc + (Number(r.value) || 0); }, 0));
+          const normalUnits = round2(recs.filter(function (r) { return r.category !== '脚底' && r.category !== '身体'; })
+            .reduce(function (acc, r) { return acc + (Number(r.value) || 0); }, 0));
+          const target = targetMap[name];
+          const hitTarget = totalUnits >= target;
+          const normalRate = hitTarget ? SALARY_NORMAL_OVER_RATE[name] : SALARY_NORMAL_BASE_RATE[name];
+          const footBodyRate = hitTarget ? SALARY_FOOT_BODY_OVER_RATE[name] : SALARY_FOOT_BODY_BASE_RATE[name];
+          const normalPay = round2(normalUnits * normalRate);
+          const footPay = round2(footUnits * footBodyRate);
+          const bodyPay = round2(bodyUnits * footBodyRate);
+          const grossPay = round2(normalPay + footPay + bodyPay);
+          const deduct = SALARY_DEDUCT_MAP[name];
+          const netCash = round2(grossPay + deduct);
+          return {
+            name: name, totalUnits: totalUnits, normalUnits: normalUnits, footUnits: footUnits, bodyUnits: bodyUnits,
+            target: target, hitTarget: hitTarget, normalRate: normalRate, footBodyRate: footBodyRate,
+            normalPay: normalPay, footPay: footPay, bodyPay: bodyPay, grossPay: grossPay,
+            deduct: deduct, netCash: netCash
+          };
+        });
+        const byName = {};
+        rows.forEach(function (item) { byName[item.name] = item; });
+        const totalGross = round2(rows.reduce(function (acc, r) { return acc + r.grossPay; }, 0));
+
+        const bossItems = SALARY_BOSS_LIST.map(function (n) { return byName[n]; });
+        const bossCashTotal = round2(bossItems.reduce(function (acc, r) { return acc + r.netCash; }, 0));
+
+        const coupleItems = SALARY_COUPLE_LIST.map(function (n) { return byName[n]; });
+        const coupleGrossRoundTotal = coupleItems.reduce(function (acc, r) { return acc + Math.round(r.grossPay); }, 0);
+        const coupleDeductTotal = round2(coupleItems.reduce(function (acc, r) { return acc + r.deduct; }, 0));
+        const coupleCashTotal = round2(coupleGrossRoundTotal + coupleDeductTotal);
+
+        const empItems = SALARY_EMP_LIST.map(function (n) { return byName[n]; });
+        const empCashOutItems = empItems.filter(function (r) { return r.netCash > 0; });
+        const empCashOutTotal = round2(empCashOutItems.reduce(function (acc, r) { return acc + r.netCash; }, 0));
+        const empCashReturnItems = empItems.filter(function (r) { return r.netCash < 0; });
+        const empCashReturnTotal = round2(empCashReturnItems.reduce(function (acc, r) { return acc + r.netCash; }, 0));
+
+        const salaryCashOutTotal = round2(bossCashTotal + coupleCashTotal + empCashOutTotal + empCashReturnTotal);
+
+        const empSubsidyItems = empItems.filter(function (r) { return r.grossPay < SALARY_EMP_MIN; }).map(function (r) {
+          return { name: r.name, grossPay: r.grossPay, subsidy: round2(SALARY_EMP_MIN - r.grossPay) };
+        });
+        const empSubsidyTotal = round2(empSubsidyItems.reduce(function (acc, r) { return acc + r.subsidy; }, 0));
+
+        return {
+          useFeb: useFeb,
+          rows: rows,
+          totalGross: totalGross,
+          bossItems: bossItems,
+          bossCashTotal: bossCashTotal,
+          coupleItems: coupleItems,
+          coupleGrossRoundTotal: coupleGrossRoundTotal,
+          coupleDeductTotal: coupleDeductTotal,
+          coupleCashTotal: coupleCashTotal,
+          empCashOutItems: empCashOutItems,
+          empCashOutTotal: empCashOutTotal,
+          empCashReturnItems: empCashReturnItems,
+          empCashReturnTotal: empCashReturnTotal,
+          salaryCashOutTotal: salaryCashOutTotal,
+          empSubsidyItems: empSubsidyItems,
+          empSubsidyTotal: empSubsidyTotal
+        };
+      }
+
+      function buildPayroll05ReportText(activeRecords) {
+        const latest = getLatestDate(activeRecords);
+        const latestMonth = latest ? Number(latest.slice(5, 7)) : 12;
+        const p = calculatePayroll05(activeRecords, latestMonth);
+        const lines = [];
+        lines.push('HBM 05 工资核算与薪表连发（' + (p.useFeb ? '二月指标' : '常规月份指标') + '）');
+        lines.push('当前计算范围：账本内有效员工台数记录（最新日期 ' + formatChineseDate(latest) + '）');
+        lines.push('');
+        lines.push('一、全员个人工资（10 人）');
+        p.rows.forEach(function (r) {
+          const status = r.hitTarget ? '达标超标价' : '未达标基础价';
+          lines.push(
+            r.name + ' ' + formatRM(r.grossPay) +
+            '（' + status + '：普通 ' + formatNum(r.normalUnits) + ' 小时每小时 RM' + r.normalRate +
+            '，脚底 ' + formatNum(r.footUnits) + ' 小时每小时 RM' + r.footBodyRate +
+            '，身体 ' + formatNum(r.bodyUnits) + ' 小时每小时 RM' + r.footBodyRate + '）'
+          );
+        });
+        lines.push('全员工资合计：' + formatRM(p.totalGross));
+        lines.push('');
+        lines.push('二、老板的现金工资（3 人）');
+        p.bossItems.forEach(function (r) {
+          lines.push(r.name + ' ' + formatRM(r.netCash) + '（原始 ' + formatRM(r.grossPay) + '，扣除 ' + formatRM(r.deduct) + '）');
+        });
+        lines.push('老板现金小计：' + formatRM(p.bossCashTotal));
+        lines.push('');
+        lines.push('三、夫妻的现金工资（2 人，按原逻辑取整后扣除）');
+        p.coupleItems.forEach(function (r) {
+          lines.push(r.name + ' 取整后 ' + formatRM(Math.round(r.grossPay)) + '（调整项 ' + formatRM(r.deduct) + '）');
+        });
+        lines.push('夫妻现金小计：' + formatRM(p.coupleCashTotal));
+        lines.push('');
+        lines.push('四、员工的现金工资，支出（大于 RM0.00）');
+        if (p.empCashOutItems.length) {
+          p.empCashOutItems.forEach(function (r) {
+            lines.push(r.name + ' ' + formatRM(r.netCash) + '（原始 ' + formatRM(r.grossPay) + '，已付 ' + formatRM(r.deduct) + '）');
+          });
+        } else {
+          lines.push('无');
+        }
+        lines.push('员工现金支出小计：' + formatRM(p.empCashOutTotal));
+        lines.push('');
+        lines.push('五、员工的现金工资，返还（小于 RM0.00）');
+        if (p.empCashReturnItems.length) {
+          p.empCashReturnItems.forEach(function (r) {
+            lines.push(r.name + ' ' + formatRM(r.netCash) + '（原始 ' + formatRM(r.grossPay) + '，已付 ' + formatRM(r.deduct) + '）');
+          });
+        } else {
+          lines.push('无');
+        }
+        lines.push('员工现金返还小计：' + formatRM(p.empCashReturnTotal));
+        lines.push('');
+        lines.push('六、现金工资总计（老板加夫妻加员工支出加员工返还）：' + formatRM(p.salaryCashOutTotal));
+        lines.push('');
+        lines.push('七、员工的工资补贴（低于最低薪资 RM2,100.00）');
+        if (p.empSubsidyItems.length) {
+          p.empSubsidyItems.forEach(function (r) {
+            lines.push(r.name + ' 补贴 ' + formatRM(r.subsidy) + '（原始工资 ' + formatRM(r.grossPay) + '）');
+          });
+        } else {
+          lines.push('无');
+        }
+        lines.push('员工工资补贴合计：' + formatRM(p.empSubsidyTotal));
+        const bossLines = ['老板的现金工资（3 人）'];
+        p.bossItems.forEach(function (r) { bossLines.push(r.name + ' ' + formatRM(r.netCash)); });
+        bossLines.push('= ' + formatRM(p.bossCashTotal));
+
+        const coupleLines = ['夫妻的现金工资（2 人）'];
+        p.coupleItems.forEach(function (r) { coupleLines.push(r.name + ' ' + formatRM(Math.round(r.grossPay)) + '（调整 ' + formatRM(r.deduct) + '）'); });
+        coupleLines.push('= ' + formatRM(p.coupleCashTotal));
+
+        const empOutLines = ['员工的现金工资，支出'];
+        p.empCashOutItems.forEach(function (r) { empOutLines.push(r.name + ' ' + formatRM(r.netCash)); });
+        empOutLines.push('= ' + formatRM(p.empCashOutTotal));
+
+        const empRetLines = ['员工的现金工资，返还'];
+        p.empCashReturnItems.forEach(function (r) { empRetLines.push(r.name + ' ' + formatRM(r.netCash)); });
+        empRetLines.push('= ' + formatRM(p.empCashReturnTotal));
+
+        const totalSubLines = ['现金工资总计：' + formatRM(p.salaryCashOutTotal), '', '员工的工资补贴（低于 RM2,100.00）'];
+        p.empSubsidyItems.forEach(function (r) { totalSubLines.push(r.name + ' ' + formatRM(r.subsidy)); });
+        totalSubLines.push('= ' + formatRM(p.empSubsidyTotal));
+
+        const staffOnlyLines = ['全员个人工资（' + (p.useFeb ? '二月指标' : '常规月份指标') + '）'];
+        p.rows.forEach(function (r) { staffOnlyLines.push(r.name + ' ' + formatRM(r.grossPay)); });
+        staffOnlyLines.push('合计 ' + formatRM(p.totalGross));
+
+        const waSteps = [
+          { label: '全员工资', text: staffOnlyLines.join('\n'), phone: DEFAULT_WA_PHONE },
+          { label: '老板现薪', text: bossLines.join('\n'), phone: DEFAULT_WA_PHONE },
+          { label: '夫妻现薪', text: coupleLines.join('\n'), phone: DEFAULT_WA_PHONE },
+          { label: '员工支出', text: empOutLines.join('\n'), phone: DEFAULT_WA_PHONE },
+          { label: '员工返还', text: empRetLines.join('\n'), phone: DEFAULT_WA_PHONE },
+          { label: '总计与补贴', text: totalSubLines.join('\n'), phone: DEFAULT_WA_PHONE }
+        ];
+        return { text: lines.join('\n'), summary: p, waSteps: waSteps };
+      }
+
+      function formatDotDate(isoDate) {
+        if (!isoDate || isoDate.length < 10) return '';
+        return isoDate.slice(8, 10) + '.' + isoDate.slice(5, 7) + '.' + isoDate.slice(2, 4);
+      }
+
+      function buildWeeklyPackReportText(activeRecords) {
+        const latest = getLatestDate(activeRecords);
+        const dotDate = formatDotDate(latest);
+        const workRecs = activeRecords.filter(function (r) { return r.ledger === '员工台数'; });
+        const staffOrder = SALARY_STAFF_LIST.concat(['PartTime']);
+        const seen = {};
+        staffOrder.forEach(function (n) { seen[n] = true; });
+        workRecs.forEach(function (r) {
+          if (r.target && !seen[r.target]) {
+            staffOrder.push(r.target);
+            seen[r.target] = true;
+          }
+        });
+        let workTotal = 0;
+        const workLines = ['到 ' + dotDate];
+        staffOrder.forEach(function (name) {
+          const recs = workRecs.filter(function (r) { return r.target === name; });
+          const normal = round2(recs.filter(function (r) { return r.category !== '脚底' && r.category !== '身体'; })
+            .reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
+          const foot = round2(recs.filter(function (r) { return r.category === '脚底'; })
+            .reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
+          const body = round2(recs.filter(function (r) { return r.category === '身体'; })
+            .reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
+          workTotal = round2(workTotal + normal + foot + body);
+          workLines.push(name + ' ' + formatNum(normal) + '加 ' + formatNum(foot) + 'F' + formatNum(body) + 'B');
+        });
+        workLines.push('全部一共 ' + formatNum(workTotal) + '台');
+
+        const massageGroups = ['配套', '精油', '身体', '脚底', '其他'];
+        let massageTotal = 0;
+        const massageLines = ['到 ' + dotDate];
+        massageGroups.forEach(function (g) {
+          const val = round2(sumLedger(activeRecords, '按摩类', g));
+          massageTotal = round2(massageTotal + val);
+          massageLines.push(g + ' ' + formatNum(val) + '台');
+        });
+        massageLines.push('全部一共 ' + formatNum(massageTotal) + '台');
+
+        const weekIncRecs = activeRecords.filter(function (r) { return r.ledger === '周现金 B' && r.category === '周收入'; });
+        const weekExpRecs = activeRecords.filter(function (r) { return r.ledger === '周现金 B' && r.category === '周支出'; });
+        const allWeekDates = weekIncRecs.concat(weekExpRecs).map(function (r) { return r.date; }).filter(Boolean).sort();
+        const startDay = allWeekDates.length ? Number(allWeekDates[0].slice(8, 10)) : 21;
+        const endDay = allWeekDates.length ? Number(allWeekDates[allWeekDates.length - 1].slice(8, 10)) : Number(latest.slice(8, 10));
+        const weekIncome = round2(weekIncRecs.reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
+        const bankSum = round2(weekIncRecs.filter(function (r) { return /bank|银行/i.test(r.target || ''); })
+          .reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
+        const epaySum = round2(weekIncRecs.filter(function (r) { return /e-?pay|电子/i.test(r.target || ''); })
+          .reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
+        const voucherSum = round2(weekIncRecs.filter(function (r) { return /voucher|代金券/i.test(r.target || ''); })
+          .reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
+        const cashSum = round2(weekIncome - bankSum - epaySum - voucherSum);
+        const weekExp = round2(weekExpRecs.reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
+        const weekBalance = round2(cashSum - weekExp);
+
+        const cashLines = [
+          '从 ' + startDay + '号到 ' + endDay + '号',
+          'Income Rm ' + formatNum(weekIncome),
+          'Bank Rm ' + formatNum(bankSum),
+          'E-pay Rm ' + formatNum(epaySum),
+          'Voucher Rm ' + formatNum(voucherSum),
+          'Cash Rm ' + formatNum(cashSum),
+          'Expenses Rm -' + weekExp.toFixed(2),
+          'Balance Rm ' + formatNum(weekBalance)
+        ];
+
+        const groupLines = [
+          startDay + '号到 ' + endDay + '号',
+          formatNum(weekBalance)
+        ];
+
+        const text = [
+          workLines.join('\n'),
+          massageLines.join('\n'),
+          cashLines.join('\n'),
+          'HBM weekly 群组格式：\n' + groupLines.join('\n')
+        ].join('\n\n');
+
+        const waSteps = [
+          { label: '工作量报表', text: workLines.join('\n'), phone: DEFAULT_WA_PHONE },
+          { label: '按摩类报表', text: massageLines.join('\n'), phone: DEFAULT_WA_PHONE },
+          { label: '周现流报表', text: cashLines.join('\n'), phone: DEFAULT_WA_PHONE },
+          { label: '群组短讯（选群）', text: groupLines.join('\n'), phone: '' }
+        ];
+        return { text: text, workTotal: workTotal, massageTotal: massageTotal, weekBalance: weekBalance, waSteps: waSteps };
+      }
+
+      function renderFolder01Menus() {
+        const moreItems = [
+          { label: '总盈亏菜单', onClick: function () {
+            const active = getActiveRecords();
+            const inc = sumLedger(active, '月账本 A 收入');
+            const exp = sumLedger(active, '月账本 A 支出');
+            const sal = sumLedger(active, '周现金 B', '员工预支工资');
+            announce('总盈亏演示：收入 ' + formatRM(inc) + '，普通开销 ' + formatRM(exp) + '，员工工资 ' + formatRM(sal) + '，差额 ' + formatRM(inc - exp - sal) + '。');
+          }},
+          { label: '会计盈亏菜单', onClick: function () {
+            const active = getActiveRecords();
+            const inc = sumLedger(active, '月账本 A 收入');
+            const accExp = sumLedger(active, '会计支出');
+            announce('会计盈亏演示：收入 ' + formatRM(inc) + '，会计支出 ' + formatRM(accExp) + '，差额 ' + formatRM(inc - accExp) + '（完整口径待接入 08 文件夹）。');
+          }},
+          { label: '配套菜单', onClick: function () { openFilteredRecords('按摩类', '配套', 'more-menu', 'records'); } },
+          { label: '周收入记录', onClick: function () { openFilteredRecords('周现金 B', '周收入', 'more-menu', 'records'); } },
+          { label: '周支出记录', onClick: function () { openFilteredRecords('周现金 B', '周支出', 'more-menu', 'records'); } },
+          { label: '存现操作菜单', onClick: function () { announce('存现操作菜单：待接入 01 文件夹详细计算。'); } },
+          { label: '月现流记录', onClick: function () { openFilteredRecords('周现金 B', '全部', 'more-menu', 'records'); } },
+          { label: '公司日程记录', onClick: function () { announce('公司日程记录：待接入日历读写。'); } },
+          { label: '清空记录菜单', onClick: function () {
+            const count = getActiveRecords().length;
+            if (!count) { announce('当前没有可清空的有效记录。'); return; }
+            openModal('清空当前 ' + count + ' 条有效记录？', '清空后会移入 30 天回收站，可在设置里恢复。', '好', function () {
+              const nowIso = new Date().toISOString();
+              state.records.forEach(function (r) { if (!r.deletedAt) r.deletedAt = nowIso; });
+              saveState();
+              renderAll();
+              announce('已将 ' + count + ' 条记录移入 30 天回收站。');
+            });
+          }}
+        ];
+        const moreList = document.getElementById('more-menu-list');
+        moreList.innerHTML = '';
+        moreItems.forEach(function (item) {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'row-btn';
+          b.textContent = item.label;
+          b.addEventListener('click', item.onClick);
+          li.appendChild(b);
+          moreList.appendChild(li);
+        });
+
+        const reportItems = [
+          { label: '周表连发', onClick: function () {
+            const res = buildWeeklyPackReportText(getActiveRecords());
+            openReportPreview('周表连发（3 段报表与群组格式）', res.text, res.waSteps);
+            announce('已生成周表连发，工作量 ' + formatNum(res.workTotal) + ' 台，按摩类 ' + formatNum(res.massageTotal) + ' 台，本周现金结余 ' + formatRM(res.weekBalance) + '。');
+          }},
+          { label: '薪表连发', onClick: function () {
+            const res = buildPayroll05ReportText(getActiveRecords());
+            openReportPreview('薪表连发（05 工资核算）', res.text, res.waSteps);
+            announce('已生成 05 工资核算报表，全员合计 ' + formatRM(res.summary.totalGross) + '，现金工资总计 ' + formatRM(res.summary.salaryCashOutTotal) + '。');
+          }},
+          { label: '工作量报表', onClick: function () {
+            const active = getActiveRecords();
+            const totals = {};
+            active.filter(function (r) { return r.ledger === '员工台数'; }).forEach(function (r) {
+              const k = r.target || '未命名';
+              totals[k] = Math.round(((totals[k] || 0) + Number(r.value || 0)) * 10) / 10;
+            });
+            const lines = ['HBM 工作量报表（纯文字演示）', '总计：' + formatHours(sumLedger(active, '员工台数'))];
+            Object.keys(totals).forEach(function (k) { lines.push(k + '：' + formatHours(totals[k])); });
+            openReportPreview('工作量报表预览', lines.join('\n'));
+          }},
+          { label: '按摩类报表', onClick: function () {
+            const active = getActiveRecords();
+            const groups = ['配套', '精油', '身体', '脚底', '其他'];
+            const lines = ['HBM 按摩类报表（纯文字演示）', '总计：' + formatHours(sumLedger(active, '按摩类'))];
+            groups.forEach(function (g) { lines.push(g + '：' + formatHours(sumLedger(active, '按摩类', g))); });
+            openReportPreview('按摩类报表预览', lines.join('\n'));
+          }},
+          { label: '周现金流报表', onClick: function () { announce('周现金流报表：待接入 01 与 02 文件夹。'); } },
+          { label: '月现金流报表', onClick: function () { announce('月现金流报表：待接入 02 月现金流文件夹。'); } },
+          { label: '手上现金报表', onClick: function () { announce('手上现金报表：待接入 08 净资产文件夹。'); } },
+          { label: '银行现金报表', onClick: function () { announce('银行现金报表：待接入 01 文件夹公式。'); } },
+          { label: '总现金报表', onClick: function () { announce('总现金报表：待接入 08 净资产文件夹。'); } },
+          { label: '净资产报表', onClick: function () {
+            const lines = ['HBM 净资产报表（纯文字演示）', '当前净资产基数：' + formatRM(state.netAssetBase), '详细分项待接入 08 净资产文件夹。'];
+            openReportPreview('净资产报表预览', lines.join('\n'));
+          }},
+          { label: '批量存文档', onClick: doExportBackup },
+          { label: '存公司日程文档', onClick: function () { announce('存公司日程文档：待接入归档流程。'); } }
+        ];
+        const repList = document.getElementById('reports-menu-list');
+        repList.innerHTML = '';
+        reportItems.forEach(function (item) {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'row-btn';
+          b.textContent = item.label;
+          b.addEventListener('click', item.onClick);
+          li.appendChild(b);
+          repList.appendChild(li);
+        });
+
+        const writeItems = [
+          { label: '速日记录统计', onClick: function () { announce('速日记录统计：待接入 03 速记文件夹。'); } },
+          { label: '速记工量按摩收入', onClick: function () { openWritePanel('write-panel-daily'); } },
+          { label: '写工作量', onClick: function () { openWritePanel('write-panel-manual', '写工作量', '员工台数', '小时'); } },
+          { label: '写按摩类', onClick: function () { openWritePanel('write-panel-manual', '写按摩类', '按摩类', '其他'); } },
+          { label: '写日收入', onClick: function () { openWritePanel('write-panel-manual', '写日收入', '月账本 A 收入', '现金'); } },
+          { label: '写额外收入', onClick: function () { openWritePanel('write-panel-manual', '写额外收入', '月账本 A 收入', '银行'); } },
+          { label: '收支会计快菜单', onClick: function () { openWritePanel('write-panel-manual', '收支会计快记', '会计支出', '现金支出'); } },
+          { label: '写现金支出', onClick: function () { openWritePanel('write-panel-manual', '写现金支出', '月账本 A 支出', '普通开销'); } },
+          { label: '写非现支出', onClick: function () { openWritePanel('write-panel-manual', '写非现支出', '月账本 A 支出', '其他支出'); } },
+          { label: '写会计支出', onClick: function () { openWritePanel('write-panel-payroll'); } },
+          { label: '写员工现金支出', onClick: function () { openWritePanel('write-panel-manual', '写员工现金支出', '周现金 B', '员工预支工资'); } },
+          { label: '写月现金流', onClick: function () { announce('写月现金流：待接入 02 月现金流文件夹。'); } },
+          { label: '银行发薪取值菜单', onClick: function () { announce('银行发薪取值菜单：待接入 05 与 12 文件夹。'); } },
+          { label: '写公司日程', onClick: function () { announce('写公司日程：待接入日历写入。'); } },
+          { label: '更新手上现金', onClick: function () { announce('更新手上现金：待接入 08 净资产文件夹。'); } },
+          { label: '月费菜单', onClick: function () { announce('月费菜单：待接入月费报表与归档。'); } }
+        ];
+        const wList = document.getElementById('write-menu-list');
+        wList.innerHTML = '';
+        writeItems.forEach(function (item) {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'row-btn';
+          b.textContent = item.label;
+          b.addEventListener('click', item.onClick);
+          li.appendChild(b);
+          wList.appendChild(li);
+        });
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const tab = btn.getAttribute('data-tab');
+          if (tab === 'records') {
+            showView('more-menu', 'records');
+          } else if (tab === 'reports') {
+            showReportsMenu();
+            showView('reports', 'reports');
+          } else if (tab === 'write') {
+            showWriteMenu();
+            showView('write', 'write');
+          } else {
+            showView(tab, tab);
+          }
+        });
+      });
+
+      document.getElementById('btn-more-home').addEventListener('click', function () { showView('home', null); });
+      document.getElementById('btn-reports-back-menu').addEventListener('click', showReportsMenu);
+      document.getElementById('btn-write-back-menu').addEventListener('click', showWriteMenu);
+
+      document.getElementById('btn-workload-home').addEventListener('click', function () { showView('home', null); });
+      document.getElementById('btn-workload-massage').addEventListener('click', function () { openFilteredRecords('按摩类', '全部'); });
+      document.getElementById('btn-staff-back').addEventListener('click', function () { showView('workload', null); });
+      document.getElementById('btn-records-home').addEventListener('click', function () { showView(currentRecordsReturnView || 'home', currentRecordsReturnTab); });
+      document.getElementById('btn-reports-home').addEventListener('click', function () { showView('home', null); });
+      document.getElementById('btn-write-home').addEventListener('click', function () { showView('home', null); });
+      document.getElementById('btn-settings-home').addEventListener('click', function () { showView('home', null); });
+
+      document.getElementById('btn-staff-category').addEventListener('click', openStaffCategoryPicker);
+      document.getElementById('btn-staff-edit').addEventListener('click', function () {
+        staffEditMode = true;
+        selectedStaffIds.clear();
+        renderStaffDetail();
+        announce('已进入编辑模式，可多选记录，并在顶部点删除。');
+      });
+      document.getElementById('btn-staff-edit-done').addEventListener('click', function () {
+        staffEditMode = false;
+        selectedStaffIds.clear();
+        renderStaffDetail();
+        announce('已退出编辑模式。');
+      });
+      document.getElementById('btn-staff-delete').addEventListener('click', function () {
+        const ids = Array.from(selectedStaffIds);
+        if (!ids.length) return;
+        openModal(
+          '删除选中的 ' + ids.length + ' 条工作量记录？',
+          '删除后会移入 30 天回收站，可在设置里恢复。',
+          '好',
+          function () {
+            const nowIso = new Date().toISOString();
+            const idSet = new Set(ids);
+            state.records.forEach(function (r) {
+              if (idSet.has(r.id) && !r.deletedAt) r.deletedAt = nowIso;
+            });
+            selectedStaffIds.clear();
+            staffEditMode = false;
+            saveState();
+            renderAll();
+            announce('已将选中的 ' + ids.length + ' 条记录移入 30 天回收站。');
+          }
+        );
+      });
+
+      document.getElementById('btn-records-category').addEventListener('click', openCategoryPicker);
+      document.getElementById('btn-category-picker-cancel').addEventListener('click', function () {
+        if (categoryPickerContext === 'staff') {
+          showView('staff-detail', null);
+          setTimeout(function () { document.getElementById('btn-staff-category').focus(); }, 30);
+        } else {
+          showView('records', 'records');
+          setTimeout(function () { document.getElementById('btn-records-category').focus(); }, 30);
+        }
+      });
+      document.getElementById('btn-records-edit').addEventListener('click', function () {
+        recordsEditMode = true;
+        selectedRecordIds.clear();
+        renderRecords();
+        announce('已进入编辑模式，可多选记录，并在顶部点删除。');
+      });
+      document.getElementById('btn-records-edit-done').addEventListener('click', function () {
+        recordsEditMode = false;
+        selectedRecordIds.clear();
+        renderRecords();
+        announce('已退出编辑模式。');
+      });
+      document.getElementById('btn-records-delete').addEventListener('click', function () {
+        const ids = Array.from(selectedRecordIds);
+        if (!ids.length) return;
+        openModal(
+          '删除选中的 ' + ids.length + ' 条记录？',
+          '删除后会移入 30 天回收站，可在设置里恢复。',
+          '好',
+          function () {
+            const nowIso = new Date().toISOString();
+            const idSet = new Set(ids);
+            state.records.forEach(function (r) {
+              if (idSet.has(r.id) && !r.deletedAt) r.deletedAt = nowIso;
+            });
+            selectedRecordIds.clear();
+            recordsEditMode = false;
+            saveState();
+            renderAll();
+            announce('已将选中的 ' + ids.length + ' 条记录移入 30 天回收站。');
+          }
+        );
+      });
+      document.getElementById('entry-ledger').addEventListener('change', renderCategoryOptions);
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+      document.getElementById('modal-confirm').addEventListener('click', function () {
+        const cb = modalConfirmCallback;
+        closeModal();
+        if (cb) cb();
+      });
+
+      document.getElementById('btn-quick-backup').addEventListener('click', doExportBackup);
+      document.getElementById('btn-export-json').addEventListener('click', doExportBackup);
+
+      let dailySteps = [];
+      let dailyStepIndex = 0;
+
+      function formatShortDate(isoDate) {
+        if (!isoDate) return '';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        return Number(parts[2]) + '/' + Number(parts[1]);
+      }
+
+      function getRelativeDayLabel(isoDate) {
+        if (!isoDate) return '';
+        const d = daysSince(isoDate);
+        if (d === 0) return '今天';
+        if (d === 1) return '昨天';
+        if (d === 2) return '前天';
+        return '';
+      }
+
+      function formatDailyRow(shortDate, mainText, relLabel) {
+        return relLabel ? shortDate + '，' + mainText + '，' + relLabel : shortDate + '，' + mainText;
+      }
+
+      function buildDailySteps(result) {
+        const shortDate = formatShortDate(result.date);
+        const relLabel = getRelativeDayLabel(result.date);
+
+        const workRows = result.workItems.slice().reverse().map(function (w) {
+          return formatDailyRow(shortDate, w.label, relLabel);
+        });
+
+        const groupOrder = ['配套', '精油', '身体', '脚底', '其他'];
+        const massageRows = [];
+        groupOrder.forEach(function (grp) {
+          if (result.massageGrouped[grp]) {
+            massageRows.push(formatDailyRow(shortDate, grp + ' ' + formatNum(result.massageGrouped[grp]) + ' 台', relLabel));
+          }
+        });
+        Object.keys(result.massageGrouped).forEach(function (grp) {
+          if (groupOrder.indexOf(grp) === -1) {
+            massageRows.push(formatDailyRow(shortDate, grp + ' ' + formatNum(result.massageGrouped[grp]) + ' 台', relLabel));
+          }
+        });
+
+        const payRows = result.paymentItems.slice().reverse().map(function (pay) {
+          const displayChannel = pay.channel === '电子支付' ? 'e-pay' : pay.channel;
+          return formatDailyRow(shortDate, displayChannel + ' ' + formatRM(pay.amount), relLabel);
+        });
+
+        const diffRm = Math.round((result.incomeTotalAmount - result.massageTotalAmount) * 100) / 100;
+        const diffCount = result.ttlExpectedCount !== null ? Math.round((result.workTotalHours - result.ttlExpectedCount) * 10) / 10 : 0;
+        const checkHint = (diffRm === 0 && diffCount === 0)
+          ? '校验通过'
+          : '校验提醒：收入差额 ' + formatRM(Math.abs(diffRm)) + '，台数差 ' + Math.abs(diffCount) + ' 台';
+
+        return [
+          {
+            title: '工作量，一共 ' + formatNum(result.workTotalHours) + ' 台',
+            meta: '第 1 步，共 3 步' + (result.skippedOff.length ? '（已跳过休息：' + result.skippedOff.join('、') + '）' : ''),
+            rows: workRows.length ? workRows : ['无工作量记录']
+          },
+          {
+            title: '按摩记录，一共 ' + formatNum(result.massageTotalCount) + ' 台',
+            meta: '第 2 步，共 3 步',
+            rows: massageRows.length ? massageRows : ['无按摩记录']
+          },
+          {
+            title: '月收入，一共 ' + formatRM(result.incomeTotalAmount),
+            meta: '第 3 步，共 3 步（' + checkHint + '，点完成将同时写入 3 本账）',
+            rows: payRows.length ? payRows : ['无收入记录']
+          }
+        ];
+      }
+
+      function openDailyStep(index) {
+        if (!dailySteps.length || index < 0 || index >= dailySteps.length) return;
+        dailyStepIndex = index;
+        const step = dailySteps[index];
+        const titleEl = document.getElementById('daily-step-title');
+        const metaEl = document.getElementById('daily-step-meta');
+        const listEl = document.getElementById('daily-step-list');
+        titleEl.textContent = step.title;
+        metaEl.textContent = step.meta;
+        listEl.innerHTML = '';
+        step.rows.forEach(function (text) {
+          const li = document.createElement('li');
+          li.className = 'row-btn';
+          li.textContent = text;
+          listEl.appendChild(li);
+        });
+        showView('daily-step', 'write');
+        setTimeout(function () { titleEl.focus(); }, 30);
+        announce(step.title + '。' + step.meta + '。');
+      }
+
+      function commitPendingDaily() {
+        if (!pendingDailyParse) return;
+        const p = pendingDailyParse;
+        const groupId = 'g-daily-' + Date.now();
+        const ts = Date.now();
+        let added = 0;
+        p.workItems.forEach(function (w, i) {
+          state.records.push({ id: 'r-' + ts + '-w-' + i, groupId: groupId, date: p.date, ledger: '员工台数', category: w.category, target: w.staff, value: w.value, unit: '小时', note: '日报拆分', deletedAt: null });
+          added++;
+        });
+        Object.keys(p.massageGrouped).forEach(function (grp, i) {
+          state.records.push({ id: 'r-' + ts + '-m-' + i, groupId: groupId, date: p.date, ledger: '按摩类', category: grp, target: '日报入库', value: p.massageGrouped[grp], unit: '小时', note: '日报汇总', deletedAt: null });
+          added++;
+        });
+        p.paymentItems.forEach(function (pay, i) {
+          state.records.push({ id: 'r-' + ts + '-pA-' + i, groupId: groupId, date: p.date, ledger: '月账本 A 收入', category: pay.channel, target: '日报入库', value: pay.amount, unit: 'RM', note: '月账本 A', deletedAt: null });
+          state.records.push({ id: 'r-' + ts + '-pB-' + i, groupId: groupId, date: p.date, ledger: '周现金 B', category: '周收入', target: pay.channel, value: pay.amount, unit: 'RM', note: '周现金 B', deletedAt: null });
+          added += 2;
+        });
+        pendingDailyParse = null;
+        dailySteps = [];
+        dailyStepIndex = 0;
+        document.getElementById('parse-result').classList.add('hidden');
+        document.getElementById('parse-confirm-wrap').classList.add('hidden');
+        saveState();
+        renderAll();
+        showView('write', 'write');
+        announce('已完成 3 步确认，写入 ' + added + ' 条关联记录，首页和工作量已实时更新。');
+      }
+
+      document.getElementById('btn-daily-step-cancel').addEventListener('click', function () {
+        pendingDailyParse = null;
+        dailySteps = [];
+        dailyStepIndex = 0;
+        showView('write', 'write');
+        announce('已取消速记工量按摩收入，未写入记录。');
+      });
+
+      document.getElementById('btn-daily-step-next').addEventListener('click', function () {
+        if (dailyStepIndex < dailySteps.length - 1) {
+          openDailyStep(dailyStepIndex + 1);
+        } else {
+          commitPendingDaily();
+        }
+      });
+
+      document.getElementById('btn-fill-sample-27').addEventListener('click', function () {
+        document.getElementById('clipboard-input').value = '27 Dec 2026\nIn\nM-3.5\nS-7\nB-2\nW-off\nL-1.5\nF-off\nT-3\nA-1.5\nI-1.5\nJ-off\nTtl-12.5G-6R-1.5P=20\n1025+588=1,613\nE-1179\nC-434';
+        announce('已填入 2026 年 12 月 27 日示例日报。');
+      });
+
+      document.getElementById('btn-fill-sample').addEventListener('click', function () {
+        document.getElementById('clipboard-input').value = '26 Dec 2026\nIn\nM-3.5\nS-4.5 F\nB-1.5\nW-off\nL-1.5\nF-off\nT-3\nA-4.5\nI-3.5 F\nJ-off\nTtl-19.5G-1.5R-2F-1P=24\n1599+147+112=1,858\nE-1107\nC-751';
+        announce('已填入 2026 年 12 月 26 日示例日报。');
+      });
+      document.getElementById('btn-fill-sample-25').addEventListener('click', function () {
+        document.getElementById('clipboard-input').value = '25 Dec 2026\nIn\nM-3.5\nS-2.5\nB-off\nW-off\nL-1.5\nF-off\nT-2.5 B\nA-off\nI-3\nJ-9\nTtl-10G-10.5R-1B-1.5P=23\n820+1029+59=1,908\nE-1161\nC-747';
+        announce('已填入 2026 年 12 月 25 日示例日报。');
+      });
+
+      document.getElementById('btn-parse-daily').addEventListener('click', function () {
+        const result = parseDailyText(document.getElementById('clipboard-input').value);
+        const box = document.getElementById('parse-result');
+        const confirmWrap = document.getElementById('parse-confirm-wrap');
+        if (!result) {
+          box.classList.remove('hidden');
+          confirmWrap.classList.add('hidden');
+          box.innerHTML = '<p>没有识别到标准日报格式，请先粘贴包含 In、Ttl 和支付行的日报。</p>';
+          announce('没有识别到标准日报格式。');
+          return;
+        }
+        box.classList.add('hidden');
+        confirmWrap.classList.add('hidden');
+        pendingDailyParse = result;
+        dailySteps = buildDailySteps(result);
+        openDailyStep(0);
+      });
+
+      document.getElementById('btn-commit-daily').addEventListener('click', commitPendingDaily);
+
+      document.getElementById('btn-commit-payroll').addEventListener('click', function () {
+        const payDate = document.getElementById('payroll-date').value || '2026-12-27';
+        const checked = Array.prototype.slice.call(document.querySelectorAll('#boss-checkbox-list input[type="checkbox"]:checked'));
+        if (!checked.length) { announce('未选择任何老板薪项目。'); return; }
+        const groupId = 'g-boss-' + Date.now();
+        let total = 0;
+        checked.forEach(function (cb, idx) {
+          const boss = BOSS_PAYROLL_LIST.find(function (b) { return b.id === cb.getAttribute('data-boss-id'); });
+          if (boss) {
+            total += boss.amount;
+            state.records.push({ id: 'r-boss-' + Date.now() + '-' + idx, groupId: groupId, date: payDate, ledger: '会计支出', category: '老板薪', target: boss.name, value: boss.amount, unit: 'RM', note: '批量发薪', deletedAt: null });
+          }
+        });
+        saveState();
+        renderAll();
+        announce('已批量写入 ' + checked.length + ' 笔老板薪，合计 ' + formatRM(total) + '。');
+      });
+
+      document.getElementById('manual-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const ledger = document.getElementById('entry-ledger').value;
+        const category = document.getElementById('entry-category').value;
+        const target = document.getElementById('entry-target').value.trim();
+        const amountRaw = Number(document.getElementById('entry-amount').value);
+        const date = document.getElementById('entry-date').value || '2026-12-27';
+        const note = document.getElementById('entry-note').value.trim();
+        if (!Number.isFinite(amountRaw) || amountRaw <= 0) { announce('请输入大于 0 的数字。'); return; }
+        const isHours = ledger === '员工台数' || ledger === '按摩类';
+        state.records.push({
+          id: 'r-man-' + Date.now(), groupId: null, date: date, ledger: ledger, category: category,
+          target: target, value: isHours ? amountRaw : Math.round(amountRaw * 100) / 100,
+          unit: isHours ? '小时' : 'RM', note: note, deletedAt: null
+        });
+        document.getElementById('entry-amount').value = '';
+        document.getElementById('entry-note').value = '';
+        saveState();
+        renderAll();
+        announce('已保存：' + ledger + '，' + category + '。');
+      });
+
+      document.getElementById('btn-generate-report').addEventListener('click', function () {
+        const active = getActiveRecords();
+        const lines = [
+          'HBM 财务月度报表（纯文字版）',
+          '最后的记录：' + formatChineseDate(getLatestDate(active)),
+          '工作量：' + formatHours(sumLedger(active, '员工台数')),
+          '按摩记录：' + formatHours(sumLedger(active, '按摩类')),
+          '净资产：' + formatRM(state.netAssetBase),
+          '月收入：' + formatRM(sumLedger(active, '月账本 A 收入')),
+          '现金：' + formatRM(sumLedger(active, '月账本 A 收入', '现金')),
+          '银行：' + formatRM(sumLedger(active, '月账本 A 收入', '银行')),
+          '电子支付：' + formatRM(sumLedger(active, '月账本 A 收入', '电子支付')),
+          '代金券：' + formatRM(sumLedger(active, '月账本 A 收入', '代金券')),
+          '业绩：' + formatRM(sumLedger(active, '月账本 A 收入', '业绩')),
+          '普通开销：' + formatRM(sumLedger(active, '月账本 A 支出')),
+          '员工预支工资：' + formatRM(sumLedger(active, '周现金 B', '员工预支工资')),
+          '会计支出合计：' + formatRM(sumLedger(active, '会计支出'))
+        ];
+        document.getElementById('report-output').value = lines.join('\n');
+        announce('月度纯文字报表已生成。');
+      });
+
+      document.getElementById('btn-copy-report').addEventListener('click', function () {
+        const text = document.getElementById('report-output').value;
+        if (!text) { announce('请先点生成月度报表。'); return; }
+        copyTextSafe(text).then(function () { announce('报表文字已复制。'); });
+      });
+
+      document.getElementById('btn-send-wa').addEventListener('click', function () {
+        if (waQueue.length) {
+          if (waStepIndex >= waQueue.length) {
+            waStepIndex = 0;
+          }
+          const step = waQueue[waStepIndex];
+          const targetPhone = normalizeWaPhone(step.phone || DEFAULT_WA_PHONE);
+          if (!targetPhone) {
+            copyTextSafe(step.text);
+            announce('已复制第 ' + (waStepIndex + 1) + ' 段（' + step.label + '）。请先在设置里填入本机 WhatsApp 号码后再自动跳转。');
+            return;
+          }
+          const url = buildWaUrl(step.text, targetPhone);
+          copyTextSafe(step.text);
+          window.open(url, '_blank', 'noopener');
+          const doneNum = waStepIndex + 1;
+          waStepIndex += 1;
+          updateWaButton();
+          if (waStepIndex < waQueue.length) {
+            announce('已打开 WhatsApp 准备第 ' + doneNum + ' 段（' + step.label + '），同时已复制到剪贴板。发送后回来点下一段。');
+          } else {
+            announce('已打开 WhatsApp 准备最后第 ' + doneNum + ' 段（' + step.label + '），同时已复制到剪贴板。');
+          }
+          return;
+        }
+        const text = document.getElementById('report-output').value;
+        if (!text) { announce('目前没有可发送的报表内容。'); return; }
+        copyTextSafe(text);
+        if (!DEFAULT_WA_PHONE) { announce('已复制到剪贴板。请先在设置里填入本机 WhatsApp 号码后再直接跳转。'); return; }
+        window.open(buildWaUrl(text, DEFAULT_WA_PHONE), '_blank', 'noopener');
+        announce('已打开 WhatsApp 并填入当前报表文字，同时已复制到剪贴板。');
+      });
+
+      document.getElementById('btn-import-json').addEventListener('click', function () {
+        const raw = document.getElementById('import-json-input').value.trim();
+        if (!raw) { announce('请先粘贴备份文字。'); return; }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.records)) throw new Error('格式错误');
+          state = parsed;
+          saveState();
+          renderAll();
+          announce('已恢复数据，共 ' + getActiveRecords().length + ' 条有效记录。');
+        } catch (err) {
+          announce('备份文本格式不正确。');
+        }
+      });
+
+      document.getElementById('btn-reset-demo').addEventListener('click', function () {
+        openModal('清空当前本地账本记录？', '清空前建议先导出备份。基础配置不会被清空。', '好', function () {
+          state = createInitialState();
+          saveState();
+          renderAll();
+          announce('已清空本地账本记录。');
+        });
+      });
+
+      document.getElementById('btn-save-staff').addEventListener('click', function () {
+        const lines = document.getElementById('staff-input').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+        state.staff = lines;
+        saveState();
+        renderAll();
+        announce('已保存员工名单，共 ' + state.staff.length + ' 位。');
+      });
+
+      renderCategoryOptions();
+      renderFilterCategories();
+      renderBossPayroll();
+      renderFolder01Menus();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
