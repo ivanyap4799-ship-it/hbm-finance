@@ -1654,7 +1654,7 @@
 
       function buildWaUrl(text, phone) {
         const encoded = encodeURIComponent(text || '');
-        return phone ? ('https://wa.me/' + phone + '?text=' + encoded) : ('https://wa.me/?text=' + encoded);
+        return phone ? ('whatsapp://send?phone=' + phone + '&text=' + encoded) : ('whatsapp://send?text=' + encoded);
       }
 
       function openReportPreview(title, text, waSteps) {
@@ -2474,7 +2474,7 @@
           }
           const url = buildWaUrl(step.text, targetPhone);
           copyTextSafe(step.text);
-          window.open(url, '_blank', 'noopener');
+          window.location.href = url;
           const doneNum = waStepIndex + 1;
           waStepIndex += 1;
           updateWaButton();
@@ -2489,7 +2489,7 @@
         if (!text) { announce('目前没有可发送的报表内容。'); return; }
         copyTextSafe(text);
         if (!DEFAULT_WA_PHONE) { announce('已复制到剪贴板。请先在设置里填入本机 WhatsApp 号码后再直接跳转。'); return; }
-        window.open(buildWaUrl(text, DEFAULT_WA_PHONE), '_blank', 'noopener');
+        window.location.href = buildWaUrl(text, DEFAULT_WA_PHONE);
         announce('已打开 WhatsApp 并填入当前报表文字，同时已复制到剪贴板。');
       });
 
