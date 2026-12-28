@@ -1692,91 +1692,6 @@
         panel.classList.remove('hidden');
         if (panelId === 'write-panel-manual' && presetLedger) {
           document.getElementById('entry-ledger').value = presetLedger;
-          const btnSaveWaPhone = document.getElementById('btn-save-wa-phone');
-      if (btnSaveWaPhone) {
-        btnSaveWaPhone.addEventListener('click', function () {
-          const val = document.getElementById('wa-phone-input').value.trim();
-          const normalized = normalizeWaPhone(val);
-          const snap = getCurrentConfigSnapshot();
-          snap.waPhone = normalized;
-          saveLocalConfig(snap);
-          updateLocalConfigStatus();
-          announce(normalized ? '已将 WhatsApp 号码保存到本机。' : '已清空本机 WhatsApp 号码。');
-        });
-      }
-
-      const configFileInput = document.getElementById('config-file-input');
-      if (configFileInput) {
-        configFileInput.addEventListener('change', function (ev) {
-          const file = ev.target.files && ev.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function () {
-            try {
-              const parsed = JSON.parse(String(reader.result || ''));
-              if (!parsed || typeof parsed !== 'object') throw new Error('无效配置');
-              saveLocalConfig(parsed);
-              if (Array.isArray(parsed.displayStaffList) && parsed.displayStaffList.length) {
-                state.staff = parsed.displayStaffList.slice();
-              } else if (Array.isArray(parsed.staffList) && parsed.staffList.length) {
-                state.staff = parsed.staffList.slice();
-              }
-              if (Number.isFinite(Number(parsed.netAssetBase))) {
-                state.netAssetBase = Number(parsed.netAssetBase);
-              }
-              saveState();
-              currentStaffDetail = (state.staff && state.staff[0]) || '';
-              updateLocalConfigStatus();
-              renderBossPayroll();
-              renderAll();
-              announce('已导入本机基础配置，共 ' + SALARY_STAFF_LIST.length + ' 位人员规则，仅保存在本机。');
-            } catch (err) {
-              announce('配置文件格式不正确，请选择有效的 JSON 配置文件。');
-            }
-          };
-          reader.readAsText(file, 'utf-8');
-        });
-      }
-
-      const btnExportConfig = document.getElementById('btn-export-config');
-      if (btnExportConfig) {
-        btnExportConfig.addEventListener('click', function () {
-          const blob = new Blob([JSON.stringify(getCurrentConfigSnapshot(), null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'hbm_local_config_private.json';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          announce('已导出本机基础配置文件，请妥善保存在手机私人文件夹里，勿上传至公开网址。');
-        });
-      }
-
-      const btnClearConfig = document.getElementById('btn-clear-config');
-      if (btnClearConfig) {
-        btnClearConfig.addEventListener('click', function () {
-          openModal('清空本机基础配置？', '清空后需重新导入私人配置文件才能核算工资。', '好', function () {
-            try { localStorage.removeItem(CONFIG_STORAGE_KEY); } catch (err) {}
-            applyLocalConfig({ waPhone: '', staffList: [], bossList: [], coupleList: [], empList: [], monthlyTarget: {}, febTarget: {}, normalBaseRate: {}, normalOverRate: {}, footBodyBaseRate: {}, footBodyOverRate: {}, deductMap: {}, empMinSalary: 0, staffMap: {}, massagePrice: {}, bossPayrollList: [] });
-            document.getElementById('wa-phone-input').value = '';
-            updateLocalConfigStatus();
-            renderBossPayroll();
-            renderAll();
-            announce('已清空本机基础配置。');
-          });
-        });
-      }
-
-      updateLocalConfigStatus();
-
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js').catch(function () {});
-        });
-      }
-
       renderCategoryOptions();
           if (presetCategory) document.getElementById('entry-category').value = presetCategory;
           document.getElementById('manual-panel-heading').textContent = headingText || '手动记一笔';
@@ -2609,6 +2524,92 @@
         renderAll();
         announce('已保存员工名单，共 ' + state.staff.length + ' 位。');
       });
+
+      const btnSaveWaPhone = document.getElementById('btn-save-wa-phone');
+      if (btnSaveWaPhone) {
+        btnSaveWaPhone.addEventListener('click', function () {
+          const val = document.getElementById('wa-phone-input').value.trim();
+          const normalized = normalizeWaPhone(val);
+          const snap = getCurrentConfigSnapshot();
+          snap.waPhone = normalized;
+          saveLocalConfig(snap);
+          updateLocalConfigStatus();
+          announce(normalized ? '已将 WhatsApp 号码保存到本机。' : '已清空本机 WhatsApp 号码。');
+        });
+      }
+
+      const configFileInput = document.getElementById('config-file-input');
+      if (configFileInput) {
+        configFileInput.addEventListener('change', function (ev) {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            try {
+              const parsed = JSON.parse(String(reader.result || ''));
+              if (!parsed || typeof parsed !== 'object') throw new Error('无效配置');
+              saveLocalConfig(parsed);
+              if (Array.isArray(parsed.displayStaffList) && parsed.displayStaffList.length) {
+                state.staff = parsed.displayStaffList.slice();
+              } else if (Array.isArray(parsed.staffList) && parsed.staffList.length) {
+                state.staff = parsed.staffList.slice();
+              }
+              if (Number.isFinite(Number(parsed.netAssetBase))) {
+                state.netAssetBase = Number(parsed.netAssetBase);
+              }
+              saveState();
+              currentStaffDetail = (state.staff && state.staff[0]) || '';
+              updateLocalConfigStatus();
+              renderBossPayroll();
+              renderAll();
+              announce('已导入本机基础配置，共 ' + SALARY_STAFF_LIST.length + ' 位人员规则，仅保存在本机。');
+            } catch (err) {
+              announce('配置文件格式不正确，请选择有效的 JSON 配置文件。');
+            }
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+      }
+
+      const btnExportConfig = document.getElementById('btn-export-config');
+      if (btnExportConfig) {
+        btnExportConfig.addEventListener('click', function () {
+          const blob = new Blob([JSON.stringify(getCurrentConfigSnapshot(), null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'hbm_local_config_private.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          announce('已导出本机基础配置文件，请妥善保存在手机私人文件夹里，勿上传至公开网址。');
+        });
+      }
+
+      const btnClearConfig = document.getElementById('btn-clear-config');
+      if (btnClearConfig) {
+        btnClearConfig.addEventListener('click', function () {
+          openModal('清空本机基础配置？', '清空后需重新导入私人配置文件才能核算工资。', '好', function () {
+            try { localStorage.removeItem(CONFIG_STORAGE_KEY); } catch (err) {}
+            applyLocalConfig({ waPhone: '', staffList: [], bossList: [], coupleList: [], empList: [], monthlyTarget: {}, febTarget: {}, normalBaseRate: {}, normalOverRate: {}, footBodyBaseRate: {}, footBodyOverRate: {}, deductMap: {}, empMinSalary: 0, staffMap: {}, massagePrice: {}, bossPayrollList: [] });
+            document.getElementById('wa-phone-input').value = '';
+            updateLocalConfigStatus();
+            renderBossPayroll();
+            renderAll();
+            announce('已清空本机基础配置。');
+          });
+        });
+      }
+
+      updateLocalConfigStatus();
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+
 
       renderCategoryOptions();
       renderFilterCategories();
