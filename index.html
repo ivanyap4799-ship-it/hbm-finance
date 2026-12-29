@@ -512,6 +512,9 @@
             <button type="button" id="btn-copy-report" class="btn">复制报表文字</button>
             <button type="button" id="btn-send-wa" class="btn btn-primary">发送到 WhatsApp</button>
           </div>
+          <div id="report-action-row" class="btn-row hidden">
+            <button type="button" id="btn-report-action" class="btn"></button>
+          </div>
           <div class="field-group" style="margin-top: 12px;">
             <label for="report-output">报表内容预览</label>
             <textarea id="report-output" readonly placeholder="点击对应报表按钮后在此显示"></textarea>
@@ -556,6 +559,105 @@
           <div id="boss-checkbox-list" class="list-stack"></div>
           <div class="btn-row">
             <button type="button" id="btn-commit-payroll" class="btn btn-primary">批量写入所选工资</button>
+          </div>
+        </div>
+
+        <div id="write-panel-acc11" class="panel hidden">
+          <h2 tabindex="-1">11 收支会计快菜单</h2>
+          <p class="subtitle">预设项目仅保存在本机，公开网页不含任何真实姓名、商家或金额。</p>
+          <div class="field-group">
+            <label for="acc11-category">选择月定分类</label>
+            <select id="acc11-category">
+              <option value="月定额外收入">月定额外收入（写入月账本 A 收入）</option>
+              <option value="月定非现支出">月定非现支出（写入月账本 A 支出）</option>
+              <option value="月定会计支出">月定会计支出（写入会计支出 / 银行支出）</option>
+              <option value="老板薪会计支出">老板薪会计支出（默认全选，写入会计支出 / 老板薪）</option>
+              <option value="员工薪会计支出">员工薪会计支出（默认全选，写入会计支出 / 银行支出）</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="acc11-date">写入日期</label>
+            <input type="date" id="acc11-date" value="2026-12-29">
+          </div>
+          <div id="acc11-checklist" class="list-stack"></div>
+          <div class="btn-row">
+            <button type="button" id="btn-acc11-commit" class="btn btn-primary">批量写入所选项目</button>
+          </div>
+          <div class="field-group" style="margin-top: 14px;">
+            <label for="acc11-new-name">在本机新增当前分类预设名称</label>
+            <input type="text" id="acc11-new-name" placeholder="例如项目名称或员工备注">
+          </div>
+          <div class="field-group">
+            <label for="acc11-new-amount">预设金额（RM）</label>
+            <input type="number" id="acc11-new-amount" step="0.01" inputmode="decimal" placeholder="例如 0.00">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-acc11-add-preset" class="btn">添加到本机预设</button>
+          </div>
+        </div>
+
+        <div id="write-panel-acc12" class="panel hidden">
+          <h2 tabindex="-1">12 写会计支出</h2>
+          <div class="field-group">
+            <label for="acc12-type">支出类型</label>
+            <select id="acc12-type">
+              <option value="现金支出">cash out（现金支出）</option>
+              <option value="银行支出">bank out（银行支出）</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="acc12-source">对象类型</label>
+            <select id="acc12-source">
+              <option value="employee">选员工（读取本机员工名单）</option>
+              <option value="vendor">选商家/部门（读取本机商家名单）</option>
+              <option value="manual">手动输入</option>
+            </select>
+          </div>
+          <div id="acc12-emp-wrap" class="field-group">
+            <label for="acc12-employee">选择员工</label>
+            <select id="acc12-employee"></select>
+          </div>
+          <div id="acc12-vendor-wrap" class="field-group hidden">
+            <label for="acc12-vendor">选择商家或部门</label>
+            <select id="acc12-vendor"></select>
+            <div class="btn-row" style="margin-top: 6px;">
+              <input type="text" id="acc12-new-vendor" placeholder="在本机新增商家或部门名称" style="flex: 2 1 160px;">
+              <button type="button" id="btn-acc12-add-vendor" class="btn" style="flex: 1 1 auto;">添加商家</button>
+            </div>
+          </div>
+          <div id="acc12-manual-wrap" class="field-group hidden">
+            <label for="acc12-manual-target">手动输入对象名称</label>
+            <input type="text" id="acc12-manual-target" placeholder="输入员工、商家或费用说明">
+          </div>
+          <div class="field-group">
+            <label for="acc12-subitem">费用子项（可选）</label>
+            <select id="acc12-subitem">
+              <option value="">无子项</option>
+              <option value="Repayment of advance">Repayment of advance</option>
+              <option value="Bonus">Bonus</option>
+              <option value="Salary">Salary</option>
+              <option value="Salary + Service charge">Salary + Service charge</option>
+              <option value="Medical allowance">Medical allowance</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="acc12-amount">金额（RM）</label>
+            <input type="number" id="acc12-amount" step="0.01" inputmode="decimal" placeholder="例如 100.00">
+          </div>
+          <div class="field-group">
+            <label for="acc12-date">业务日期</label>
+            <input type="date" id="acc12-date" value="2026-12-29">
+          </div>
+          <div class="field-group">
+            <label for="acc12-note">备注（选填）</label>
+            <input type="text" id="acc12-note" placeholder="补充说明">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-acc12-save" class="btn btn-primary">写入会计支出</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-acc12-export-report" class="btn">生成并导出会计支出报表（.txt）</button>
+            <button type="button" id="btn-acc12-clear" class="btn btn-danger">清空会计支出</button>
           </div>
         </div>
 
@@ -606,7 +708,225 @@
           <button type="button" id="btn-settings-home" class="btn">返回账本首页</button>
         </div>
         <div class="panel">
-          <h2>本机隐私配置</h2>
+          <h2>版本信息</h2>
+          <p id="app-version-status" class="subtitle"></p>
+          <p id="sw-cache-status" class="subtitle"></p>
+        </div>
+        <div class="panel">
+          <h2>设置分类</h2>
+          <ul class="list-stack">
+            <li><button type="button" id="btn-open-static-hub" class="row-btn">静态数据（员工、单价与基础配置）</button></li>
+            <li><button type="button" id="btn-open-dynamic-hub" class="row-btn">动态数据（结转底数、备份与回收站）</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="view-param-editor" class="hidden">
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" id="btn-param-back-settings" class="btn">返回设置</button>
+        </div>
+
+        <div id="param-hub-static" class="panel hidden">
+          <h2 tabindex="-1">静态数据</h2>
+          <p class="subtitle" style="margin-bottom: 10px;">平时很少改动的基础规则、名单与单价。</p>
+          <ul class="list-stack">
+            <li><button type="button" id="btn-param-staff-hub" class="row-btn">员工管理（顺序、代码、指标与时薪）</button></li>
+            <li><button type="button" id="btn-param-emp-min" class="row-btn">员工保底薪资</button></li>
+            <li><button type="button" id="btn-param-massage-price" class="row-btn">按摩项目单价</button></li>
+            <li><button type="button" id="btn-param-acc11" class="row-btn">11 月定收支预设管理</button></li>
+            <li><button type="button" id="btn-param-acc12" class="row-btn">12 商家与部门名单管理</button></li>
+            <li><button type="button" id="btn-param-privacy" class="row-btn">本机隐私配置（WhatsApp 与 JSON）</button></li>
+          </ul>
+        </div>
+
+        <div id="param-hub-dynamic" class="panel hidden">
+          <h2 tabindex="-1">动态数据</h2>
+          <p class="subtitle" style="margin-bottom: 10px;">会随记账和结算变化的底数、备份与回收站。</p>
+          <ul class="list-stack">
+            <li><button type="button" id="btn-param-bases" class="row-btn">账本结转底数</button></li>
+            <li><button type="button" id="btn-param-backup" class="row-btn">本地备份与恢复</button></li>
+            <li><button type="button" id="btn-param-trash" class="row-btn">30 天回收站</button></li>
+          </ul>
+        </div>
+
+        <div id="param-panel-staff-hub" class="panel hidden">
+          <h2 tabindex="-1">员工管理</h2>
+          <p class="subtitle" style="margin-bottom: 10px;">这里的排列顺序就是工作量与工资页的固定顺序。点上移或下移即可调整，点编辑修改代码、分组、指标与时薪。</p>
+          <ul id="param-staff-hub-list" class="list-stack"></ul>
+          <div class="field-group" style="margin-top: 14px;">
+            <label for="param-new-staff-name">新增员工姓名</label>
+            <input id="param-new-staff-name" type="text" placeholder="输入姓名">
+          </div>
+          <div class="field-group">
+            <label for="param-new-staff-role">分组</label>
+            <select id="param-new-staff-role">
+              <option value="emp">员工</option>
+              <option value="boss">老板</option>
+              <option value="couple">双人</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-param-add-staff" class="btn btn-primary">添加新员工</button>
+          </div>
+        </div>
+
+        <div id="param-panel-staff-edit" class="panel hidden">
+          <h2 id="param-se-heading" tabindex="-1">编辑员工资料</h2>
+          <div class="field-group">
+            <label for="param-se-role">分组</label>
+            <select id="param-se-role">
+              <option value="emp">员工</option>
+              <option value="boss">老板</option>
+              <option value="couple">双人</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="param-se-codes">员工代码（多个请用逗号分隔，用于转换每日业绩记录）</label>
+            <input id="param-se-codes" type="text" placeholder="例如 A, B">
+          </div>
+          <div class="field-group">
+            <label for="param-sr-monthly">常规月份指标（小时）</label>
+            <input id="param-sr-monthly" type="number" step="0.5" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label for="param-sr-feb">2 月指标（小时）</label>
+            <input id="param-sr-feb" type="number" step="0.5" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label for="param-sr-n-base">未达标普通时薪（RM）</label>
+            <input id="param-sr-n-base" type="number" step="0.01" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label for="param-sr-n-over">达标普通时薪（RM）</label>
+            <input id="param-sr-n-over" type="number" step="0.01" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label for="param-sr-fb-base">未达标脚底和身体时薪（RM）</label>
+            <input id="param-sr-fb-base" type="number" step="0.01" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label for="param-sr-fb-over">达标脚底和身体时薪（RM）</label>
+            <input id="param-sr-fb-over" type="number" step="0.01" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label for="param-sr-deduct">已付或扣款调整（RM，负数代表扣除）</label>
+            <input id="param-sr-deduct" type="number" step="0.01" inputmode="decimal">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-param-sr-save" class="btn btn-primary">保存此员工资料</button>
+            <button type="button" id="btn-param-se-delete" class="btn btn-danger">删除此员工</button>
+          </div>
+        </div>
+
+        <div id="param-panel-emp-min" class="panel hidden">
+          <h2 tabindex="-1">员工保底薪资</h2>
+          <div class="field-group">
+            <label for="param-base-emp-min">员工最低保底薪资（RM）</label>
+            <input id="param-base-emp-min" type="number" step="0.01" inputmode="decimal">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-param-emp-min-save" class="btn btn-primary">保存保底薪资</button>
+          </div>
+        </div>
+
+        <div id="param-panel-bases" class="panel hidden">
+          <h2 tabindex="-1">账本结转底数</h2>
+          <p id="net-asset-detail" class="subtitle" style="margin-bottom: 10px;"></p>
+          <div class="field-group">
+            <label for="param-base-net-asset">净资产底数（RM）</label>
+            <input id="param-base-net-asset" type="number" step="0.01" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label for="param-base-accounting">上报会计师底数（RM）</label>
+            <input id="param-base-accounting" type="number" step="0.01" inputmode="decimal">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-param-bases-save" class="btn btn-primary">保存结转底数</button>
+          </div>
+        </div>
+
+        <div id="param-panel-massage-price" class="panel hidden">
+          <h2 tabindex="-1">按摩项目单价</h2>
+          <ul id="param-mp-list" class="list-stack"></ul>
+          <div class="field-group" style="margin-top: 12px;">
+            <label for="param-mp-new-code">新增项目代码</label>
+            <input id="param-mp-new-code" type="text" placeholder="例如大写字母">
+          </div>
+          <div class="field-group">
+            <label for="param-mp-new-price">单价（RM）</label>
+            <input id="param-mp-new-price" type="number" step="0.01" inputmode="decimal" placeholder="例如 0">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-param-mp-add" class="btn btn-primary">添加项目单价</button>
+          </div>
+        </div>
+
+        <div id="param-panel-acc11" class="panel hidden">
+          <h2 tabindex="-1">11 月定收支预设管理</h2>
+          <div class="field-group">
+            <label for="param-acc11-cat">选择月定分类</label>
+            <select id="param-acc11-cat">
+              <option value="月定额外收入">月定额外收入</option>
+              <option value="月定非现支出">月定非现支出</option>
+              <option value="月定会计支出">月定会计支出</option>
+              <option value="老板薪会计支出">老板薪会计支出</option>
+              <option value="员工薪会计支出">员工薪会计支出</option>
+            </select>
+          </div>
+          <ul id="param-acc11-list" class="list-stack"></ul>
+          <div class="field-group" style="margin-top: 12px;">
+            <label for="param-acc11-new-name">新增预设名称</label>
+            <input id="param-acc11-new-name" type="text" placeholder="项目名称">
+          </div>
+          <div class="field-group">
+            <label for="param-acc11-new-amt">预设金额（RM）</label>
+            <input id="param-acc11-new-amt" type="number" step="0.01" inputmode="decimal" placeholder="0.00">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-param-acc11-add" class="btn btn-primary">添加预设项目</button>
+          </div>
+        </div>
+
+        <div id="param-panel-acc12" class="panel hidden">
+          <h2 tabindex="-1">12 商家与部门名单管理</h2>
+          <ul id="param-acc12-list" class="list-stack"></ul>
+          <div class="field-group" style="margin-top: 12px;">
+            <label for="param-acc12-new-vendor">新增商家或部门名称</label>
+            <input id="param-acc12-new-vendor" type="text" placeholder="输入名称">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-param-acc12-add" class="btn btn-primary">添加商家或部门</button>
+          </div>
+        </div>
+
+        <div id="param-panel-backup" class="panel hidden">
+          <h2 tabindex="-1">本地备份与恢复</h2>
+          <p id="last-backup-status" class="subtitle"></p>
+          <div class="btn-row">
+            <button type="button" id="btn-export-json" class="btn btn-primary">导出备份文件</button>
+            <button type="button" id="btn-undo-import" class="btn">撤销上次导入</button>
+          </div>
+          <div class="field-group" style="margin-top: 14px;">
+            <label for="import-json-file">从备份文件恢复（推荐，直接选择导出的 JSON 文件）</label>
+            <input id="import-json-file" type="file" accept=".json,application/json">
+          </div>
+          <div class="btn-row" style="margin-top: 12px;">
+            <button type="button" id="btn-toggle-paste-backup" class="btn">展开备用文本粘贴恢复</button>
+            <button type="button" id="btn-reset-demo" class="btn btn-danger">清空本地账本记录</button>
+          </div>
+          <div id="backup-paste-wrap" class="hidden" style="margin-top: 12px;">
+            <div class="field-group">
+              <label for="import-json-input">备用方式：粘贴备份 JSON 文本</label>
+              <textarea id="import-json-input" placeholder="把之前导出的备份 JSON 文字粘贴到这里"></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-import-json" class="btn">从文本恢复数据</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="param-panel-privacy" class="panel hidden">
+          <h2 tabindex="-1">本机隐私配置（WhatsApp 与 JSON）</h2>
           <p id="local-config-status" class="subtitle"></p>
           <div class="field-group">
             <label for="wa-phone-input">WhatsApp 接收号码（仅保存在本机）</label>
@@ -616,43 +936,71 @@
             <button type="button" id="btn-save-wa-phone" class="btn btn-primary">保存号码到本机</button>
           </div>
           <div class="field-group" style="margin-top: 12px;">
-            <label for="config-file-input">导入私人基础配置文件（JSON）</label>
+            <label for="config-file-input">导入私人静态配置文件（JSON）</label>
             <input id="config-file-input" type="file" accept=".json,application/json">
           </div>
           <div class="btn-row">
-            <button type="button" id="btn-export-config" class="btn">导出当前基础配置</button>
-            <button type="button" id="btn-clear-config" class="btn">清空本机基础配置</button>
+            <button type="button" id="btn-export-config" class="btn">导出当前静态配置</button>
+            <button type="button" id="btn-clear-config" class="btn">清空本机静态配置</button>
           </div>
         </div>
-        <div class="panel">
-          <h2>本地备份与恢复</h2>
-          <p id="last-backup-status" class="subtitle"></p>
-          <div class="btn-row">
-            <button type="button" id="btn-export-json" class="btn btn-primary">导出备份文件</button>
-            <button type="button" id="btn-reset-demo" class="btn">清空本地账本记录</button>
-          </div>
-          <div class="field-group" style="margin-top: 12px;">
-            <label for="import-json-input">导入恢复（粘贴备份文本）</label>
-            <textarea id="import-json-input" placeholder="把之前导出的备份 JSON 文字粘贴到这里"></textarea>
-          </div>
-          <div class="btn-row">
-            <button type="button" id="btn-import-json" class="btn">从文本恢复数据</button>
-            <button type="button" id="btn-undo-import" class="btn">撤销上次导入</button>
-          </div>
-        </div>
-        <div class="panel">
-          <h2>30 天回收站</h2>
-          
+
+        <div id="param-panel-trash" class="panel hidden">
+          <h2 tabindex="-1">30 天回收站</h2>
           <ul id="trash-list" class="list-stack"></ul>
         </div>
+      </div>
+
+      <div id="view-salary" class="hidden">
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" id="btn-salary-home" class="btn">回到主页</button>
+        </div>
         <div class="panel">
-          <h2>基础员工名单</h2>
+          <h2 id="salary-menu-title" tabindex="-1">工资菜单</h2>
+          <p id="salary-menu-summary" class="subtitle"></p>
+          <ul id="salary-menu-list" class="list-stack" style="margin-top: 10px;"></ul>
+        </div>
+      </div>
+
+      <div id="view-cash" class="hidden">
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" id="btn-cash-back" class="btn">返回</button>
+          <button type="button" id="btn-cash-report" class="btn btn-primary">生成报表</button>
+        </div>
+        <div class="panel">
+          <h2 id="cash-view-title" tabindex="-1">现金明细</h2>
+          <p id="cash-total-summary" class="subtitle"></p>
+          <ul id="cash-items-list" class="list-stack" style="margin-top: 10px;"></ul>
+        </div>
+        <div id="cash-edit-panel" class="panel hidden">
+          <h2 id="cash-edit-title">更新选中项目</h2>
+          <p id="cash-edit-current" class="subtitle"></p>
           <div class="field-group">
-            <label for="staff-input">每行 1 位员工姓名</label>
-            <textarea id="staff-input"></textarea>
+            <label for="cash-edit-amount">金额（RM）</label>
+            <input id="cash-edit-amount" type="number" step="0.01" inputmode="decimal" placeholder="输入正数或负数金额">
           </div>
           <div class="btn-row">
-            <button type="button" id="btn-save-staff" class="btn btn-primary">保存名单</button>
+            <button type="button" id="btn-cash-apply-add" class="btn btn-primary">按增减计算更新</button>
+            <button type="button" id="btn-cash-apply-replace" class="btn">直接替换余额</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-cash-delete-item" class="btn btn-danger">删除此项目</button>
+            <button type="button" id="btn-cash-cancel-edit" class="btn">取消选中</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2 id="cash-add-title">新增项目</h2>
+          <div class="field-group">
+            <label for="cash-new-name">项目名称</label>
+            <input id="cash-new-name" type="text" placeholder="例如股东名称或现金项目名称">
+          </div>
+          <div class="field-group">
+            <label for="cash-new-balance">初始余额（RM）</label>
+            <input id="cash-new-balance" type="number" step="0.01" inputmode="decimal" placeholder="例如 0">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-cash-add-item" class="btn btn-primary">添加项目到本机</button>
+            <button type="button" id="btn-cash-sync-total" class="btn hidden">同步到总现金 1.Cash In Hand</button>
           </div>
         </div>
       </div>
@@ -697,6 +1045,9 @@
     (function () {
       const STORAGE_KEY = 'hbm_finance_vo_video_v3';
       const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
+      const APP_VERSION = 'v2.17';
+      const APP_BUILD_DATE = '2026年12月29日';
+      const APP_CACHE_NAME = 'hbm-finance-shell-v2-17';
       const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
       let DEFAULT_WA_PHONE = '';
       let waQueue = [];
@@ -784,10 +1135,13 @@
 
       function getCurrentConfigSnapshot() {
         return {
-          configVersion: 1,
+          configVersion: 2,
           waPhone: DEFAULT_WA_PHONE,
           empMinSalary: SALARY_EMP_MIN,
           netAssetBase: state ? state.netAssetBase : 0,
+          accountingBase: state ? (Number(state.accountingBase) || 0) : 0,
+          accountingPresets: state && state.accountingPresets ? state.accountingPresets : undefined,
+          accountingVendors: state && Array.isArray(state.accountingVendors) ? state.accountingVendors : undefined,
           staffList: SALARY_STAFF_LIST,
           displayStaffList: state ? state.staff : [],
           bossList: SALARY_BOSS_LIST,
@@ -881,8 +1235,19 @@
         return {
           lastBackupDate: '',
           netAssetBase: (cfg && Number.isFinite(Number(cfg.netAssetBase))) ? Number(cfg.netAssetBase) : 0,
+          accountingBase: (cfg && Number.isFinite(Number(cfg.accountingBase))) ? Number(cfg.accountingBase) : 0,
           staff: staffNames,
-          records: []
+          records: [],
+          cashInHand: [],
+          totalCashItems: [],
+          accountingPresets: {
+            '月定额外收入': [],
+            '月定非现支出': [],
+            '月定会计支出': [],
+            '老板薪会计支出': [],
+            '员工薪会计支出': []
+          },
+          accountingVendors: []
         };
       }
 
@@ -913,7 +1278,22 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.records)) return parsed;
+            if (parsed && Array.isArray(parsed.records)) {
+              if (!Number.isFinite(Number(parsed.accountingBase))) parsed.accountingBase = 0;
+              if (!Array.isArray(parsed.cashInHand)) parsed.cashInHand = [];
+              if (!Array.isArray(parsed.totalCashItems)) parsed.totalCashItems = [];
+              if (!parsed.accountingPresets || typeof parsed.accountingPresets !== 'object') {
+                parsed.accountingPresets = {
+                  '月定额外收入': [],
+                  '月定非现支出': [],
+                  '月定会计支出': [],
+                  '老板薪会计支出': [],
+                  '员工薪会计支出': []
+                };
+              }
+              if (!Array.isArray(parsed.accountingVendors)) parsed.accountingVendors = [];
+              return parsed;
+            }
           }
         } catch (err) {}
         return createInitialState();
@@ -985,7 +1365,7 @@
           if (viewName === 'confirm' || viewName === 'daily-step' || viewName === 'category-picker') bottomNav.classList.add('hidden');
           else bottomNav.classList.remove('hidden');
         }
-        ['home', 'workload', 'staff-detail', 'more-menu', 'records', 'category-picker', 'reports', 'write', 'settings', 'confirm', 'daily-step'].forEach(function (v) {
+        ['home', 'workload', 'staff-detail', 'more-menu', 'records', 'category-picker', 'reports', 'write', 'settings', 'param-editor', 'salary', 'cash', 'confirm', 'daily-step'].forEach(function (v) {
           const el = document.getElementById('view-' + v);
           if (v === viewName) el.classList.remove('hidden');
           else el.classList.add('hidden');
@@ -1012,6 +1392,9 @@
           reports: '报表与文档菜单',
           write: '写记录菜单',
           settings: '设置与本地备份',
+          'param-editor': '固定参数管理',
+          salary: '工资菜单',
+          cash: '现金明细管理',
           confirm: '确认',
           'daily-step': '速记工量按摩收入'
         };
@@ -1064,7 +1447,9 @@
         const massageTotal = sumLedger(active, '按摩类');
         const incomeTotal = sumLedger(active, '月账本 A 收入');
         const expenseA = sumLedger(active, '月账本 A 支出');
-        const salaryB = sumLedger(active, '周现金 B', '员工预支工资');
+        const latestMonth = latestDate ? Number(latestDate.slice(5, 7)) : 12;
+        const payroll05 = calculatePayroll05(active, latestMonth);
+        const salary05Total = round2(payroll05.totalGross);
         const cashOut = sumLedger(active, '会计支出', '现金支出');
         const bankOut = sumLedger(active, '会计支出', '银行支出') + sumLedger(active, '会计支出', '老板薪');
 
@@ -1084,7 +1469,7 @@
           { label: '最后的记录，' + formatChineseDate(latestDate), onClick: function () { openFilteredRecords('全部', '全部'); } },
           { label: '工作量，' + formatHours(workloadTotal), onClick: function () { renderWorkload(); showView('workload', null); } },
           { label: '按摩记录，' + formatHours(massageTotal), onClick: function () { openFilteredRecords('按摩类', '全部'); } },
-          { label: '净资产，' + formatRM(state.netAssetBase), onClick: function () { showView('reports', 'reports'); } },
+          { label: '净资产，' + formatRM(calculateFolder08(active).latestNetAsset), onClick: function () { openNetAsset08Report(); } },
           { label: '月收入，一共 ' + formatRM(incomeTotal), onClick: function () { openFilteredRecords('月账本 A 收入', '全部'); } },
           { label: '现金 ' + formatRM(sumLedger(active, '月账本 A 收入', '现金')), indent: true, onClick: function () { openFilteredRecords('月账本 A 收入', '现金'); } },
           { label: '银行 ' + formatRM(sumLedger(active, '月账本 A 收入', '银行')), indent: true, onClick: function () { openFilteredRecords('月账本 A 收入', '银行'); } },
@@ -1092,7 +1477,10 @@
           { label: '代金券 ' + formatRM(sumLedger(active, '月账本 A 收入', '代金券')), indent: true, onClick: function () { openFilteredRecords('月账本 A 收入', '代金券'); } },
           { label: '业绩 ' + formatRM(sumLedger(active, '月账本 A 收入', '业绩')), indent: true, onClick: function () { openFilteredRecords('月账本 A 收入', '业绩'); } },
           { label: '普通开销，' + formatRM(expenseA), onClick: function () { openFilteredRecords('月账本 A 支出', '全部'); } },
-          { label: '员工工资，' + formatRM(salaryB), onClick: function () { openFilteredRecords('周现金 B', '员工预支工资'); } },
+          { label: '员工工资，' + formatRM(salary05Total), meta: (!SALARY_STAFF_LIST.length ? '尚未导入私人单价配置，点此查看说明' : ''), onClick: function () {
+            renderSalaryMenu();
+            showView('salary', null);
+          } },
           { label: '会计现金支出，' + formatRM(cashOut), onClick: function () { openFilteredRecords('会计支出', '现金支出'); } },
           { label: '会计银行支出，' + formatRM(bankOut), onClick: function () { openFilteredRecords('会计支出', '全部'); } }
         ];
@@ -1109,7 +1497,607 @@
         });
       }
 
-      function renderWorkload() {
+      const PARAM_PANELS = [
+        'param-panel-staff-rates',
+        'param-panel-bases',
+        'param-panel-staff-map',
+        'param-panel-massage-price',
+        'param-panel-acc11',
+        'param-panel-acc12',
+        'param-panel-backup',
+        'param-panel-privacy',
+        'param-panel-trash'
+      ];
+
+      const PARAM_PANEL_IDS = [
+        'param-hub-static',
+        'param-hub-dynamic',
+        'param-panel-staff-hub',
+        'param-panel-staff-edit',
+        'param-panel-emp-min',
+        'param-panel-bases',
+        'param-panel-massage-price',
+        'param-panel-acc11',
+        'param-panel-acc12',
+        'param-panel-backup',
+        'param-panel-privacy',
+        'param-panel-trash'
+      ];
+      let currentParamPanel = '';
+      let editingStaffName = '';
+
+      function getStaffRole(name) {
+        if (SALARY_BOSS_LIST.indexOf(name) !== -1) return 'boss';
+        if (SALARY_COUPLE_LIST.indexOf(name) !== -1) return 'couple';
+        return 'emp';
+      }
+
+      function getStaffRoleLabel(role) {
+        if (role === 'boss') return '老板';
+        if (role === 'couple') return '双人';
+        return '员工';
+      }
+
+      function setStaffRole(name, role) {
+        SALARY_BOSS_LIST = SALARY_BOSS_LIST.filter(function (x) { return x !== name; });
+        SALARY_COUPLE_LIST = SALARY_COUPLE_LIST.filter(function (x) { return x !== name; });
+        SALARY_EMP_LIST = SALARY_EMP_LIST.filter(function (x) { return x !== name; });
+        if (role === 'boss') SALARY_BOSS_LIST.push(name);
+        else if (role === 'couple') SALARY_COUPLE_LIST.push(name);
+        else SALARY_EMP_LIST.push(name);
+      }
+
+      function syncDisplayStaffFromSalaryList() {
+        const extras = (state.staff || []).filter(function (x) {
+          return SALARY_STAFF_LIST.indexOf(x) === -1 && x === 'PartTime';
+        });
+        state.staff = SALARY_STAFF_LIST.concat(extras);
+      }
+
+      function getCodesForStaff(name) {
+        return Object.keys(STAFF_MAP).filter(function (code) { return STAFF_MAP[code] === name; });
+      }
+
+      function getParamBackTarget(panelId) {
+        if (panelId === 'param-panel-staff-edit') return { type: 'panel', id: 'param-panel-staff-hub', label: '返回员工管理' };
+        if (panelId === 'param-panel-staff-hub' || panelId === 'param-panel-emp-min' || panelId === 'param-panel-massage-price' || panelId === 'param-panel-acc11' || panelId === 'param-panel-acc12' || panelId === 'param-panel-privacy') {
+          return { type: 'panel', id: 'param-hub-static', label: '返回静态数据' };
+        }
+        if (panelId === 'param-panel-bases' || panelId === 'param-panel-backup' || panelId === 'param-panel-trash') {
+          return { type: 'panel', id: 'param-hub-dynamic', label: '返回动态数据' };
+        }
+        return { type: 'settings', label: '返回设置' };
+      }
+
+      function openParamEditor(panelId) {
+        currentParamPanel = panelId;
+        showView('param-editor', 'settings');
+        PARAM_PANEL_IDS.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', id !== panelId);
+        });
+        const backBtn = document.getElementById('btn-param-back-settings');
+        if (backBtn) backBtn.textContent = getParamBackTarget(panelId).label;
+        if (panelId === 'param-panel-staff-hub') renderParamStaffHub();
+        if (panelId === 'param-panel-staff-edit') renderParamStaffEdit(editingStaffName);
+        if (panelId === 'param-panel-emp-min') {
+          document.getElementById('param-base-emp-min').value = Number(SALARY_EMP_MIN) || 0;
+        }
+        if (panelId === 'param-panel-bases') renderParamBases();
+        if (panelId === 'param-panel-massage-price') renderParamMassagePrice();
+        if (panelId === 'param-panel-acc11') renderParamAcc11();
+        if (panelId === 'param-panel-acc12') renderParamAcc12();
+        if (panelId === 'param-panel-backup' || panelId === 'param-panel-trash' || panelId === 'param-hub-dynamic') renderSettings();
+        const activePanel = document.getElementById(panelId);
+        const h = activePanel ? activePanel.querySelector('h2') : null;
+        if (h) h.focus();
+      }
+
+      function renderParamStaffHub() {
+        const ul = document.getElementById('param-staff-hub-list');
+        if (!ul) return;
+        ul.innerHTML = '';
+        if (!SALARY_STAFF_LIST.length) {
+          const li = document.createElement('li');
+          li.className = 'record-item';
+          li.textContent = '暂无员工，请先在静态数据的本机隐私配置导入配置文件，或在下方添加新员工。';
+          ul.appendChild(li);
+          return;
+        }
+        SALARY_STAFF_LIST.forEach(function (name, idx) {
+          const li = document.createElement('li');
+          li.className = 'record-item';
+          const roleLabel = getStaffRoleLabel(getStaffRole(name));
+          const codes = getCodesForStaff(name);
+          const codeText = codes.length ? ('，代码：' + codes.join('、')) : '，未设代码';
+          const title = document.createElement('p');
+          title.className = 'record-title';
+          title.textContent = (idx + 1) + '. ' + name + '（' + roleLabel + codeText + '）';
+          const row = document.createElement('div');
+          row.className = 'btn-row';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'btn';
+          upBtn.textContent = '上移';
+          upBtn.disabled = (idx === 0);
+          upBtn.addEventListener('click', function () {
+            if (idx <= 0) return;
+            const tmp = SALARY_STAFF_LIST[idx - 1];
+            SALARY_STAFF_LIST[idx - 1] = SALARY_STAFF_LIST[idx];
+            SALARY_STAFF_LIST[idx] = tmp;
+            syncDisplayStaffFromSalaryList();
+            saveState();
+            saveLocalConfig(getCurrentConfigSnapshot());
+            renderParamStaffHub();
+            renderAll();
+            announce('已将 ' + name + ' 上移到第 ' + idx + ' 位。');
+          });
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'btn';
+          downBtn.textContent = '下移';
+          downBtn.disabled = (idx === SALARY_STAFF_LIST.length - 1);
+          downBtn.addEventListener('click', function () {
+            if (idx >= SALARY_STAFF_LIST.length - 1) return;
+            const tmp = SALARY_STAFF_LIST[idx + 1];
+            SALARY_STAFF_LIST[idx + 1] = SALARY_STAFF_LIST[idx];
+            SALARY_STAFF_LIST[idx] = tmp;
+            syncDisplayStaffFromSalaryList();
+            saveState();
+            saveLocalConfig(getCurrentConfigSnapshot());
+            renderParamStaffHub();
+            renderAll();
+            announce('已将 ' + name + ' 下移到第 ' + (idx + 2) + ' 位。');
+          });
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-primary';
+          editBtn.textContent = '编辑';
+          editBtn.addEventListener('click', function () {
+            editingStaffName = name;
+            openParamEditor('param-panel-staff-edit');
+          });
+
+          row.appendChild(upBtn);
+          row.appendChild(downBtn);
+          row.appendChild(editBtn);
+          li.appendChild(title);
+          li.appendChild(row);
+          ul.appendChild(li);
+        });
+      }
+
+      function renderParamStaffEdit(name) {
+        const heading = document.getElementById('param-se-heading');
+        if (!name) {
+          if (heading) heading.textContent = '编辑员工资料';
+          return;
+        }
+        if (heading) heading.textContent = '编辑员工：' + name;
+        document.getElementById('param-se-role').value = getStaffRole(name);
+        document.getElementById('param-se-codes').value = getCodesForStaff(name).join(', ');
+        document.getElementById('param-sr-monthly').value = (SALARY_MONTHLY_TARGET[name] !== undefined) ? SALARY_MONTHLY_TARGET[name] : '';
+        document.getElementById('param-sr-feb').value = (SALARY_FEB_TARGET[name] !== undefined) ? SALARY_FEB_TARGET[name] : '';
+        document.getElementById('param-sr-n-base').value = (SALARY_NORMAL_BASE_RATE[name] !== undefined) ? SALARY_NORMAL_BASE_RATE[name] : '';
+        document.getElementById('param-sr-n-over').value = (SALARY_NORMAL_OVER_RATE[name] !== undefined) ? SALARY_NORMAL_OVER_RATE[name] : '';
+        document.getElementById('param-sr-fb-base').value = (SALARY_FOOT_BODY_BASE_RATE[name] !== undefined) ? SALARY_FOOT_BODY_BASE_RATE[name] : '';
+        document.getElementById('param-sr-fb-over').value = (SALARY_FOOT_BODY_OVER_RATE[name] !== undefined) ? SALARY_FOOT_BODY_OVER_RATE[name] : '';
+        document.getElementById('param-sr-deduct').value = (SALARY_DEDUCT_MAP[name] !== undefined) ? SALARY_DEDUCT_MAP[name] : '';
+      }
+
+      function renderParamBases() {
+        document.getElementById('param-base-net-asset').value = Number(state.netAssetBase) || 0;
+        document.getElementById('param-base-accounting').value = Number(state.accountingBase) || 0;
+      }
+
+      function renderParamMassagePrice() {
+        const ul = document.getElementById('param-mp-list');
+        ul.innerHTML = '';
+        const keys = Object.keys(MASSAGE_PRICE);
+        if (!keys.length) {
+          const li = document.createElement('li');
+          li.className = 'record-item';
+          li.textContent = '暂无按摩项目单价，请在下方添加。';
+          ul.appendChild(li);
+          return;
+        }
+        keys.forEach(function (code) {
+          const li = document.createElement('li');
+          li.className = 'record-item';
+          const lbl = document.createElement('label');
+          lbl.textContent = '代码 ' + code + ' 单价（RM）';
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.step = '0.01';
+          input.value = MASSAGE_PRICE[code];
+          const row = document.createElement('div');
+          row.className = 'btn-row';
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'btn btn-primary';
+          saveBtn.textContent = '保存';
+          saveBtn.addEventListener('click', function () {
+            const v = round2(Number(input.value) || 0);
+            MASSAGE_PRICE[code] = v;
+            saveLocalConfig(getCurrentConfigSnapshot());
+            renderAll();
+            announce('已更新按摩代码 ' + code + ' 单价为 ' + formatRM(v) + '。');
+          });
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger';
+          delBtn.textContent = '删除';
+          delBtn.addEventListener('click', function () {
+            openModal('删除按摩项目代码 ' + code + '？', '删除后新建统计将不再计算该代码。', '好', function () {
+              delete MASSAGE_PRICE[code];
+              saveLocalConfig(getCurrentConfigSnapshot());
+              renderParamMassagePrice();
+              announce('已删除代码 ' + code + '。');
+            });
+          });
+          row.appendChild(saveBtn);
+          row.appendChild(delBtn);
+          li.appendChild(lbl);
+          li.appendChild(input);
+          li.appendChild(row);
+          ul.appendChild(li);
+        });
+      }
+
+      function renderParamAcc11() {
+        const cat = document.getElementById('param-acc11-cat').value;
+        const ul = document.getElementById('param-acc11-list');
+        ul.innerHTML = '';
+        if (!state.accountingPresets || typeof state.accountingPresets !== 'object') {
+          state.accountingPresets = {};
+        }
+        const items = Array.isArray(state.accountingPresets[cat]) ? state.accountingPresets[cat] : [];
+        if (!items.length) {
+          const li = document.createElement('li');
+          li.className = 'record-item';
+          li.textContent = '当前分类暂无预设项目，请在下方添加。';
+          ul.appendChild(li);
+          return;
+        }
+        items.forEach(function (item, idx) {
+          const li = document.createElement('li');
+          li.className = 'record-item';
+          const lbl = document.createElement('label');
+          lbl.textContent = item.name + '（RM）';
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.step = '0.01';
+          input.value = Number(item.amount) || 0;
+          const row = document.createElement('div');
+          row.className = 'btn-row';
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'btn btn-primary';
+          saveBtn.textContent = '保存';
+          saveBtn.addEventListener('click', function () {
+            item.amount = round2(Number(input.value) || 0);
+            saveState();
+            saveLocalConfig(getCurrentConfigSnapshot());
+            renderAll();
+            announce('已更新 ' + item.name + ' 为 ' + formatRM(item.amount) + '。');
+          });
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger';
+          delBtn.textContent = '删除';
+          delBtn.addEventListener('click', function () {
+            openModal('删除预设项目 ' + item.name + '？', '删除后月定批量写入不再显示此项。', '好', function () {
+              state.accountingPresets[cat].splice(idx, 1);
+              saveState();
+              saveLocalConfig(getCurrentConfigSnapshot());
+              renderParamAcc11();
+              renderAll();
+              announce('已删除预设项目 ' + item.name + '。');
+            });
+          });
+          row.appendChild(saveBtn);
+          row.appendChild(delBtn);
+          li.appendChild(lbl);
+          li.appendChild(input);
+          li.appendChild(row);
+          ul.appendChild(li);
+        });
+      }
+
+      function renderParamAcc12() {
+        const ul = document.getElementById('param-acc12-list');
+        ul.innerHTML = '';
+        if (!Array.isArray(state.accountingVendors)) state.accountingVendors = [];
+        if (!state.accountingVendors.length) {
+          const li = document.createElement('li');
+          li.className = 'record-item';
+          li.textContent = '暂无商家或部门，请在下方添加。';
+          ul.appendChild(li);
+          return;
+        }
+        state.accountingVendors.forEach(function (vendor, idx) {
+          const li = document.createElement('li');
+          li.className = 'record-item';
+          const lbl = document.createElement('label');
+          lbl.textContent = '第 ' + (idx + 1) + ' 项';
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = vendor;
+          const row = document.createElement('div');
+          row.className = 'btn-row';
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'btn btn-primary';
+          saveBtn.textContent = '保存';
+          saveBtn.addEventListener('click', function () {
+            const v = (input.value || '').trim();
+            if (!v) { announce('名称不能为空。'); return; }
+            state.accountingVendors[idx] = v;
+            saveState();
+            saveLocalConfig(getCurrentConfigSnapshot());
+            renderParamAcc12();
+            renderAll();
+            announce('已更新为 ' + v + '。');
+          });
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger';
+          delBtn.textContent = '删除';
+          delBtn.addEventListener('click', function () {
+            openModal('删除商家或部门 ' + vendor + '？', '删除后新建会计支出不再列出此项。', '好', function () {
+              state.accountingVendors.splice(idx, 1);
+              saveState();
+              saveLocalConfig(getCurrentConfigSnapshot());
+              renderParamAcc12();
+              renderAll();
+              announce('已删除 ' + vendor + '。');
+            });
+          });
+          row.appendChild(saveBtn);
+          row.appendChild(delBtn);
+          li.appendChild(lbl);
+          li.appendChild(input);
+          li.appendChild(row);
+          ul.appendChild(li);
+        });
+      }
+
+      document.getElementById('btn-open-static-hub').addEventListener('click', function () { openParamEditor('param-hub-static'); });
+      document.getElementById('btn-open-dynamic-hub').addEventListener('click', function () { openParamEditor('param-hub-dynamic'); });
+      document.getElementById('btn-param-staff-hub').addEventListener('click', function () { openParamEditor('param-panel-staff-hub'); });
+      document.getElementById('btn-param-emp-min').addEventListener('click', function () { openParamEditor('param-panel-emp-min'); });
+      document.getElementById('btn-param-bases').addEventListener('click', function () { openParamEditor('param-panel-bases'); });
+      document.getElementById('btn-param-massage-price').addEventListener('click', function () { openParamEditor('param-panel-massage-price'); });
+      document.getElementById('btn-param-acc11').addEventListener('click', function () { openParamEditor('param-panel-acc11'); });
+      document.getElementById('btn-param-acc12').addEventListener('click', function () { openParamEditor('param-panel-acc12'); });
+      document.getElementById('btn-param-backup').addEventListener('click', function () { openParamEditor('param-panel-backup'); });
+      document.getElementById('btn-param-privacy').addEventListener('click', function () { openParamEditor('param-panel-privacy'); });
+      document.getElementById('btn-param-trash').addEventListener('click', function () { openParamEditor('param-panel-trash'); });
+
+      document.getElementById('btn-param-back-settings').addEventListener('click', function () {
+        const target = getParamBackTarget(currentParamPanel);
+        if (target.type === 'panel') {
+          openParamEditor(target.id);
+        } else {
+          showView('settings', 'settings');
+        }
+      });
+
+      document.getElementById('btn-param-add-staff').addEventListener('click', function () {
+        const nEl = document.getElementById('param-new-staff-name');
+        const rEl = document.getElementById('param-new-staff-role');
+        const name = (nEl.value || '').trim();
+        const role = rEl.value || 'emp';
+        if (!name) { announce('请先输入新员工姓名。'); return; }
+        if (SALARY_STAFF_LIST.indexOf(name) !== -1) {
+          announce('名单里已经有 ' + name + ' 了。');
+          return;
+        }
+        SALARY_STAFF_LIST.push(name);
+        setStaffRole(name, role);
+        SALARY_MONTHLY_TARGET[name] = 0;
+        SALARY_FEB_TARGET[name] = 0;
+        SALARY_NORMAL_BASE_RATE[name] = 0;
+        SALARY_NORMAL_OVER_RATE[name] = 0;
+        SALARY_FOOT_BODY_BASE_RATE[name] = 0;
+        SALARY_FOOT_BODY_OVER_RATE[name] = 0;
+        SALARY_DEDUCT_MAP[name] = 0;
+        syncDisplayStaffFromSalaryList();
+        nEl.value = '';
+        saveState();
+        saveLocalConfig(getCurrentConfigSnapshot());
+        renderParamStaffHub();
+        renderAll();
+        announce('已添加新员工 ' + name + '，请点编辑填写代码、指标和时薪。');
+      });
+
+      document.getElementById('btn-param-sr-save').addEventListener('click', function () {
+        const name = editingStaffName;
+        if (!name) { announce('请先选择员工。'); return; }
+        const role = document.getElementById('param-se-role').value || 'emp';
+        setStaffRole(name, role);
+        const rawCodes = document.getElementById('param-se-codes').value || '';
+        const newCodes = rawCodes.split(/[,，]/).map(function (c) { return c.trim(); }).filter(Boolean);
+        Object.keys(STAFF_MAP).forEach(function (k) {
+          if (STAFF_MAP[k] === name) delete STAFF_MAP[k];
+        });
+        newCodes.forEach(function (c) {
+          STAFF_MAP[c] = name;
+        });
+        SALARY_MONTHLY_TARGET[name] = Number(document.getElementById('param-sr-monthly').value) || 0;
+        SALARY_FEB_TARGET[name] = Number(document.getElementById('param-sr-feb').value) || 0;
+        SALARY_NORMAL_BASE_RATE[name] = Number(document.getElementById('param-sr-n-base').value) || 0;
+        SALARY_NORMAL_OVER_RATE[name] = Number(document.getElementById('param-sr-n-over').value) || 0;
+        SALARY_FOOT_BODY_BASE_RATE[name] = Number(document.getElementById('param-sr-fb-base').value) || 0;
+        SALARY_FOOT_BODY_OVER_RATE[name] = Number(document.getElementById('param-sr-fb-over').value) || 0;
+        SALARY_DEDUCT_MAP[name] = Number(document.getElementById('param-sr-deduct').value) || 0;
+        syncDisplayStaffFromSalaryList();
+        saveState();
+        saveLocalConfig(getCurrentConfigSnapshot());
+        renderAll();
+        announce('已保存 ' + name + ' 的分组、代码、指标、时薪与扣款。');
+      });
+
+      document.getElementById('btn-param-se-delete').addEventListener('click', function () {
+        const name = editingStaffName;
+        if (!name) return;
+        openModal('删除员工 ' + name + '？', '删除后只会从员工名单和参数表移出，过去已经记好的历史账本记录不会被删除。', '好', function () {
+          SALARY_STAFF_LIST = SALARY_STAFF_LIST.filter(function (x) { return x !== name; });
+          SALARY_BOSS_LIST = SALARY_BOSS_LIST.filter(function (x) { return x !== name; });
+          SALARY_COUPLE_LIST = SALARY_COUPLE_LIST.filter(function (x) { return x !== name; });
+          SALARY_EMP_LIST = SALARY_EMP_LIST.filter(function (x) { return x !== name; });
+          delete SALARY_MONTHLY_TARGET[name];
+          delete SALARY_FEB_TARGET[name];
+          delete SALARY_NORMAL_BASE_RATE[name];
+          delete SALARY_NORMAL_OVER_RATE[name];
+          delete SALARY_FOOT_BODY_BASE_RATE[name];
+          delete SALARY_FOOT_BODY_OVER_RATE[name];
+          delete SALARY_DEDUCT_MAP[name];
+          Object.keys(STAFF_MAP).forEach(function (k) {
+            if (STAFF_MAP[k] === name) delete STAFF_MAP[k];
+          });
+          syncDisplayStaffFromSalaryList();
+          saveState();
+          saveLocalConfig(getCurrentConfigSnapshot());
+          editingStaffName = '';
+          renderAll();
+          openParamEditor('param-panel-staff-hub');
+          announce('已删除员工 ' + name + '（历史账本记录已保留）。');
+        });
+      });
+
+      document.getElementById('btn-param-emp-min-save').addEventListener('click', function () {
+        SALARY_EMP_MIN = round2(Number(document.getElementById('param-base-emp-min').value) || 0);
+        saveLocalConfig(getCurrentConfigSnapshot());
+        renderAll();
+        announce('已保存员工最低保底薪资为 ' + formatRM(SALARY_EMP_MIN) + '。');
+      });
+
+      document.getElementById('btn-param-bases-save').addEventListener('click', function () {
+        state.netAssetBase = round2(Number(document.getElementById('param-base-net-asset').value) || 0);
+        state.accountingBase = round2(Number(document.getElementById('param-base-accounting').value) || 0);
+        saveState();
+        saveLocalConfig(getCurrentConfigSnapshot());
+        renderAll();
+        announce('已保存净资产底数与上报会计师底数。');
+      });
+
+      document.getElementById('btn-param-mp-add').addEventListener('click', function () {
+        const cEl = document.getElementById('param-mp-new-code');
+        const pEl = document.getElementById('param-mp-new-price');
+        const code = (cEl.value || '').trim();
+        const price = round2(Number(pEl.value) || 0);
+        if (!code) { announce('请填写项目代码。'); return; }
+        MASSAGE_PRICE[code] = price;
+        cEl.value = '';
+        pEl.value = '';
+        saveLocalConfig(getCurrentConfigSnapshot());
+        renderParamMassagePrice();
+        announce('已添加按摩代码 ' + code + ' 单价 ' + formatRM(price) + '。');
+      });
+
+      document.getElementById('param-acc11-cat').addEventListener('change', renderParamAcc11);
+      document.getElementById('btn-param-acc11-add').addEventListener('click', function () {
+        const cat = document.getElementById('param-acc11-cat').value;
+        const nEl = document.getElementById('param-acc11-new-name');
+        const aEl = document.getElementById('param-acc11-new-amt');
+        const name = (nEl.value || '').trim();
+        const amt = round2(Number(aEl.value) || 0);
+        if (!name) { announce('请填写预设项目名称。'); return; }
+        if (!state.accountingPresets || typeof state.accountingPresets !== 'object') state.accountingPresets = {};
+        if (!Array.isArray(state.accountingPresets[cat])) state.accountingPresets[cat] = [];
+        state.accountingPresets[cat].push({ name: name, amount: amt });
+        nEl.value = '';
+        aEl.value = '';
+        saveState();
+        saveLocalConfig(getCurrentConfigSnapshot());
+        renderParamAcc11();
+        renderAll();
+        announce('已在 ' + cat + ' 添加 ' + name + '。');
+      });
+
+      document.getElementById('btn-param-acc12-add').addEventListener('click', function () {
+        const vEl = document.getElementById('param-acc12-new-vendor');
+        const name = (vEl.value || '').trim();
+        if (!name) { announce('请填写商家或部门名称。'); return; }
+        if (!Array.isArray(state.accountingVendors)) state.accountingVendors = [];
+        state.accountingVendors.push(name);
+        vEl.value = '';
+        saveState();
+        saveLocalConfig(getCurrentConfigSnapshot());
+        renderParamAcc12();
+        renderAll();
+        announce('已添加商家或部门 ' + name + '。');
+      });
+
+            function renderSalaryMenu() {
+        const active = getActiveRecords();
+        const latest = getLatestDate(active);
+        const latestMonth = latest ? Number(latest.slice(5, 7)) : 12;
+        const p = calculatePayroll05(active, latestMonth);
+        const ul = document.getElementById('salary-menu-list');
+        const summary = document.getElementById('salary-menu-summary');
+        const title = document.getElementById('salary-menu-title');
+        if (title) title.textContent = '工资菜单';
+        if (summary) {
+          summary.textContent = (SALARY_STAFF_LIST.length
+            ? ('共 ' + p.rows.length + ' 人，合计 ' + formatRM(p.totalGross) + '（' + (p.useFeb ? '二月指标' : '常规月份指标') + '）')
+            : '尚未导入私人基础配置文件，请先到设置页导入 JSON 文件。');
+        }
+        if (!ul) return;
+        ul.innerHTML = '';
+
+        const individualLines = [];
+        p.rows.forEach(function (row) {
+          const amtStr = round2(row.grossPay).toFixed(2);
+          const lineText = row.name + ' Rm ' + amtStr;
+          individualLines.push(lineText);
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'row-btn';
+          const statusText = row.hitTarget ? '已达标' : '未达标';
+          b.innerHTML = '<span>' + lineText + '</span><span class="row-meta">共 ' + formatNum(row.totalUnits) + ' 小时，' + statusText + '（普通 ' + row.normalRate + '，脚底身体 ' + row.footBodyRate + '）</span>';
+          b.addEventListener('click', function () {
+            announce(row.name + '，' + formatRM(row.grossPay) + '，普通 ' + formatNum(row.normalUnits) + ' 小时，脚底 ' + formatNum(row.footUnits) + ' 小时，身体 ' + formatNum(row.bodyUnits) + ' 小时。');
+          });
+          li.appendChild(b);
+          ul.appendChild(li);
+        });
+
+        // 严格对齐原版 05 工资菜单底部 3 个操作项
+        const actionItems = [
+          { label: '粘贴到 WhatsApp', onClick: function () {
+            if (!individualLines.length) { announce('当前没有可发送的工资明细。'); return; }
+            const payload = '.\n' + individualLines.join('\n') + '\n.';
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+              navigator.clipboard.writeText(payload).catch(function () {});
+            }
+            const url = buildWaUrl(payload, DEFAULT_WA_PHONE);
+            announce('已复制全员工资文本并准备打开 WhatsApp。');
+            try { window.location.href = url; } catch (err) {}
+          }},
+          { label: '回到主页', onClick: function () { showView('home', null); } },
+          { label: '退出', onClick: function () { showView('home', null); } }
+        ];
+        actionItems.forEach(function (act) {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'row-btn';
+          b.textContent = act.label;
+          b.addEventListener('click', act.onClick);
+          li.appendChild(b);
+          ul.appendChild(li);
+        });
+      }
+
+      document.getElementById('btn-salary-home').addEventListener('click', function () { showView('home', null); });
+
+            function renderWorkload() {
         const active = getActiveRecords();
         const allW = active.filter(function (r) { return r.ledger === '员工台数'; });
         const totalHr = allW.filter(function (r) { return r.category === '小时' || r.category === '其他'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
@@ -1479,13 +2467,39 @@
         });
       }
 
+      function updateVersionStatus() {
+        const verEl = document.getElementById('app-version-status');
+        if (verEl) {
+          verEl.textContent = '当前网页版本：' + APP_VERSION + '（更新日期 ' + APP_BUILD_DATE + '）。';
+        }
+        const cacheEl = document.getElementById('sw-cache-status');
+        if (cacheEl) {
+          cacheEl.textContent = '对应离线缓存版本：' + APP_CACHE_NAME + '。';
+          if (typeof caches !== 'undefined' && caches && typeof caches.keys === 'function') {
+            caches.keys().then(function (keys) {
+              const shellKeys = keys.filter(function (k) { return k.indexOf('hbm-finance-shell-') === 0; });
+              if (shellKeys.length > 0) {
+                cacheEl.textContent = '本机当前离线缓存：' + shellKeys.join('，') + '。';
+              } else {
+                cacheEl.textContent = '本机暂未检测到离线缓存（目标版本：' + APP_CACHE_NAME + '）。';
+              }
+            }).catch(function () {});
+          }
+        }
+      }
+
       function renderSettings() {
+        updateVersionStatus();
         const daysAgo = daysSince(state.lastBackupDate);
         document.getElementById('last-backup-status').textContent = '上次备份日期：' + formatChineseDate(state.lastBackupDate) + '（距今 ' + daysAgo + ' 天）。';
-        document.getElementById('staff-input').value = state.staff.join('\n');
-        document.getElementById('net-asset-detail').textContent = '当前净资产演示基准：' + formatRM(state.netAssetBase) + '（后续可接入你“08 净资产捷径”里的完整资产与负债项目）。';
+        const na08 = calculateFolder08(getActiveRecords());
+        document.getElementById('net-asset-detail').textContent = '当前净资产底数：' + formatRM(na08.netAssetBase) + '，当期总盈亏：' + formatRM(na08.totalProfitLoss) + '，最新净资产：' + formatRM(na08.latestNetAsset) + '；上报会计师底数：' + formatRM(na08.accountingBase) + '。';
 
         const trash = getTrashRecords();
+        const trashBtn = document.getElementById('btn-param-trash');
+        if (trashBtn) trashBtn.textContent = '30 天回收站（' + trash.length + ' 条）';
+        const backupBtn = document.getElementById('btn-param-backup');
+        if (backupBtn) backupBtn.textContent = state.lastBackupDate ? ('本地备份与恢复（距上次 ' + daysAgo + ' 天）') : '本地备份与恢复（尚未备份）';
         const trashList = document.getElementById('trash-list');
         trashList.innerHTML = '';
         if (!trash.length) {
@@ -1691,11 +2705,16 @@
         announce('已完成备份，同时把备份文字放进了设置页的文本框里。');
       }
 
+      let currentReportActionCallback = null;
+
       function showReportsMenu() {
         document.getElementById('reports-menu-panel').classList.remove('hidden');
         document.getElementById('reports-output-panel').classList.add('hidden');
         document.getElementById('btn-reports-back-menu').classList.add('hidden');
         document.getElementById('btn-reports-home').classList.remove('hidden');
+        const actionRow = document.getElementById('report-action-row');
+        if (actionRow) actionRow.classList.add('hidden');
+        currentReportActionCallback = null;
       }
 
       function updateWaButton() {
@@ -1718,11 +2737,23 @@
         return phone ? ('whatsapp://send?phone=' + phone + '&text=' + encoded) : ('whatsapp://send?text=' + encoded);
       }
 
-      function openReportPreview(title, text, waSteps) {
+      function openReportPreview(title, text, waSteps, actionLabel, actionCb) {
         document.getElementById('reports-menu-panel').classList.add('hidden');
         document.getElementById('reports-output-panel').classList.remove('hidden');
         document.getElementById('btn-reports-back-menu').classList.remove('hidden');
         document.getElementById('btn-reports-home').classList.add('hidden');
+        const actionRow = document.getElementById('report-action-row');
+        const actionBtn = document.getElementById('btn-report-action');
+        if (actionRow && actionBtn) {
+          if (actionLabel && typeof actionCb === 'function') {
+            actionBtn.textContent = actionLabel;
+            currentReportActionCallback = actionCb;
+            actionRow.classList.remove('hidden');
+          } else {
+            currentReportActionCallback = null;
+            actionRow.classList.add('hidden');
+          }
+        }
         const t = document.getElementById('reports-output-title');
         t.textContent = title;
         document.getElementById('report-output').value = text;
@@ -1733,10 +2764,18 @@
         announce(title + '已生成，可点复制报表文字或发送到 WhatsApp。');
       }
 
+      document.getElementById('btn-report-action').addEventListener('click', function () {
+        if (typeof currentReportActionCallback === 'function') {
+          currentReportActionCallback();
+        }
+      });
+
       function showWriteMenu() {
         document.getElementById('write-menu-panel').classList.remove('hidden');
         document.getElementById('write-panel-daily').classList.add('hidden');
         document.getElementById('write-panel-payroll').classList.add('hidden');
+        document.getElementById('write-panel-acc11').classList.add('hidden');
+        document.getElementById('write-panel-acc12').classList.add('hidden');
         document.getElementById('write-panel-manual').classList.add('hidden');
         document.getElementById('btn-write-back-menu').classList.add('hidden');
         document.getElementById('btn-write-home').classList.remove('hidden');
@@ -1746,6 +2785,8 @@
         document.getElementById('write-menu-panel').classList.add('hidden');
         document.getElementById('write-panel-daily').classList.add('hidden');
         document.getElementById('write-panel-payroll').classList.add('hidden');
+        document.getElementById('write-panel-acc11').classList.add('hidden');
+        document.getElementById('write-panel-acc12').classList.add('hidden');
         document.getElementById('write-panel-manual').classList.add('hidden');
         document.getElementById('btn-write-back-menu').classList.remove('hidden');
         document.getElementById('btn-write-home').classList.add('hidden');
@@ -1757,6 +2798,8 @@
           if (presetCategory) document.getElementById('entry-category').value = presetCategory;
           document.getElementById('manual-panel-heading').textContent = headingText || '手动记一笔';
         }
+        if (panelId === 'write-panel-acc11') { renderAcc11Checklist(); }
+        if (panelId === 'write-panel-acc12') { renderAcc12Selectors(); }
         const h = panel.querySelector('h2');
         if (h) h.focus();
       }
@@ -1792,6 +2835,15 @@
               }
               if (Number.isFinite(Number(parsed.netAssetBase))) {
                 state.netAssetBase = Number(parsed.netAssetBase);
+              }
+              if (Number.isFinite(Number(parsed.accountingBase))) {
+                state.accountingBase = Number(parsed.accountingBase);
+              }
+              if (parsed.accountingPresets && typeof parsed.accountingPresets === 'object') {
+                state.accountingPresets = parsed.accountingPresets;
+              }
+              if (Array.isArray(parsed.accountingVendors)) {
+                state.accountingVendors = parsed.accountingVendors;
               }
               saveState();
               currentStaffDetail = (state.staff && state.staff[0]) || '';
@@ -1890,7 +2942,639 @@
         };
       }
 
-      function buildPackage07Lines(pkg) {
+      // 08 净资产文件夹：第 1 块（净资产拆分与总览）+ 第 2 块（总盈亏与会计盈亏结算及结转）
+      // 修复原版“总 盈亏菜单”漏减负号及正负数/整数识别问题，全部数据仅存本机 localStorage
+      function calculateFolder08(activeRecords) {
+        const incomeTotal = round2(sumLedger(activeRecords, '月账本 A 收入'));
+        const expenseTotal = round2(sumLedger(activeRecords, '月账本 A 支出'));
+        const latestD08 = getLatestDate(activeRecords);
+        const latestM08 = latestD08 ? Number(latestD08.slice(5, 7)) : 12;
+        const salaryTotal = round2(calculatePayroll05(activeRecords, latestM08).totalGross);
+        const voucherTotal = round2(sumLedger(activeRecords, '月账本 A 收入', '代金券'));
+        const totalProfitLoss = round2(incomeTotal - expenseTotal - salaryTotal - voucherTotal);
+
+        const netAssetBase = round2(Number(state.netAssetBase) || 0);
+        const latestNetAsset = round2(netAssetBase + totalProfitLoss);
+        const pkg = calculatePackage07(activeRecords);
+        const packageBalance = round2(pkg.totalRounded);
+        const undistributedProfit = round2(latestNetAsset - packageBalance);
+
+        const accCash = round2(sumLedger(activeRecords, '月账本 A 收入', '现金'));
+        const accEpay = round2(sumLedger(activeRecords, '月账本 A 收入', '电子支付'));
+        const accBank = round2(sumLedger(activeRecords, '月账本 A 收入', '银行'));
+        const accIncomeTotal = round2(accCash + accEpay + accBank);
+        const accExpenseTotal = round2(sumLedger(activeRecords, '会计支出'));
+        const accProfitLoss = round2(accIncomeTotal - accExpenseTotal);
+
+        const accountingBase = round2(Number(state.accountingBase) || 0);
+        const updatedAccountingBalance = round2(accountingBase + accProfitLoss);
+
+        return {
+          incomeTotal: incomeTotal,
+          expenseTotal: expenseTotal,
+          salaryTotal: salaryTotal,
+          voucherTotal: voucherTotal,
+          totalProfitLoss: totalProfitLoss,
+          netAssetBase: netAssetBase,
+          latestNetAsset: latestNetAsset,
+          pkg: pkg,
+          packageBalance: packageBalance,
+          undistributedProfit: undistributedProfit,
+          accCash: accCash,
+          accEpay: accEpay,
+          accBank: accBank,
+          accIncomeTotal: accIncomeTotal,
+          accExpenseTotal: accExpenseTotal,
+          accProfitLoss: accProfitLoss,
+          accountingBase: accountingBase,
+          updatedAccountingBalance: updatedAccountingBalance
+        };
+      }
+
+      function openNetAsset08Report() {
+        const res = calculateFolder08(getActiveRecords());
+        const lines = [
+          'Account summary',
+          '净资产 Rm ' + res.latestNetAsset.toFixed(2),
+          '（底数 Rm ' + res.netAssetBase.toFixed(2) + '，当期总盈亏 Rm ' + res.totalProfitLoss.toFixed(2) + '）',
+          'A. 未分配利润 Rm ' + res.undistributedProfit.toFixed(2),
+          'B. 配套余额 Rm ' + res.packageBalance.toFixed(2),
+          '上报会计师当前底数 Rm ' + res.accountingBase.toFixed(2) + '（含当期会计盈亏预计 Rm ' + res.updatedAccountingBalance.toFixed(2) + '）'
+        ];
+        buildPackage07Lines(res.pkg).slice(2).forEach(function (l) { lines.push(l); });
+        showView('reports', 'reports');
+        openReportPreview(
+          '净资产报表（08 拆分总览）',
+          lines.join('\n'),
+          [{ label: '净资产报表', text: lines.join('\n'), phone: DEFAULT_WA_PHONE }]
+        );
+      }
+
+      function openTotalProfit08Report() {
+        const res = calculateFolder08(getActiveRecords());
+        const lines = [
+          'Summary of this month',
+          '月收入 Rm ' + res.incomeTotal.toFixed(2),
+          '普通开销 - Rm ' + res.expenseTotal.toFixed(2),
+          '工资总额 - Rm ' + res.salaryTotal.toFixed(2),
+          'Voucher 折扣 - Rm ' + res.voucherTotal.toFixed(2),
+          '当期总结盈亏 Rm ' + res.totalProfitLoss.toFixed(2),
+          '原净资产底数 Rm ' + res.netAssetBase.toFixed(2),
+          '结转后净资产预计 Rm ' + res.latestNetAsset.toFixed(2)
+        ];
+        const text = lines.join('\n');
+        showView('reports', 'reports');
+        openReportPreview(
+          '总盈亏报表（08 结算预览）',
+          text,
+          [{ label: '当月盈亏报表', text: text, phone: DEFAULT_WA_PHONE }],
+          '结转更新净资产底数',
+          function () {
+            openModal(
+              '确认将净资产底数更新为 ' + formatRM(res.latestNetAsset) + '？',
+              '确认后会把当期总盈亏 ' + formatRM(res.totalProfitLoss) + ' 结转进本机净资产底数，并保留当前报表文字供复制或发送。',
+              '好',
+              function () {
+                state.netAssetBase = res.latestNetAsset;
+                saveState();
+                renderAll();
+                announce('已结转更新净资产底数为 ' + formatRM(state.netAssetBase) + '。');
+              }
+            );
+          }
+        );
+      }
+
+      function openAccountingProfit08Report() {
+        const res = calculateFolder08(getActiveRecords());
+        const lines = [
+          '会计盈亏总结',
+          '会计收入 Rm ' + res.accIncomeTotal.toFixed(2),
+          '现金收入 Rm ' + res.accCash.toFixed(2) + '，电子支付 Rm ' + res.accEpay.toFixed(2) + '，银行 Rm ' + res.accBank.toFixed(2),
+          '会计支出 - Rm ' + res.accExpenseTotal.toFixed(2),
+          '当月会计盈亏 Rm ' + res.accProfitLoss.toFixed(2),
+          '原上报会计师底数 Rm ' + res.accountingBase.toFixed(2),
+          '结转后上报会计师余额预计 Rm ' + res.updatedAccountingBalance.toFixed(2)
+        ];
+        const text = lines.join('\n');
+        showView('reports', 'reports');
+        openReportPreview(
+          '会计盈亏报表（08 结算预览）',
+          text,
+          [{ label: '会计盈亏报表', text: text, phone: DEFAULT_WA_PHONE }],
+          '结转更新上报会计师底数',
+          function () {
+            openModal(
+              '确认将上报会计师底数更新为 ' + formatRM(res.updatedAccountingBalance) + '？',
+              '确认后会把当月会计盈亏 ' + formatRM(res.accProfitLoss) + ' 结转进本机上报会计师底数。',
+              '好',
+              function () {
+                state.accountingBase = res.updatedAccountingBalance;
+                saveState();
+                renderAll();
+                announce('已结转更新上报会计师底数为 ' + formatRM(state.accountingBase) + '。');
+              }
+            );
+          }
+        );
+      }
+
+            // 08 净资产文件夹：第 3 块（手上现金）与第 4 块（总现金汇总），全部仅存本机 localStorage
+      let currentCashMode = 'hand';
+      let currentCashReturnView = 'write';
+      let currentCashReturnTab = 'write';
+      let selectedCashItemId = null;
+
+      function getCashList(mode) {
+        if (mode === 'total') {
+          if (!Array.isArray(state.totalCashItems)) state.totalCashItems = [];
+          return state.totalCashItems;
+        }
+        if (!Array.isArray(state.cashInHand)) state.cashInHand = [];
+        return state.cashInHand;
+      }
+
+      function sumCashList(list) {
+        return round2(list.reduce(function (acc, item) { return acc + (Number(item.balance) || 0); }, 0));
+      }
+
+      function buildCashInHandReportText() {
+        const list = getCashList('hand');
+        const total = sumCashList(list);
+        const lines = ['Cash in hand summary'];
+        if (!list.length) {
+          lines.push('（本机暂未添加手上现金明细）');
+        } else {
+          list.forEach(function (item) {
+            lines.push(item.name + ' Rm ' + round2(item.balance).toFixed(2));
+          });
+        }
+        lines.push('Balance Rm ' + total.toFixed(2));
+        return { text: lines.join('\n'), total: total };
+      }
+
+      function buildTotalCashReportText() {
+        const list = getCashList('total');
+        const total = sumCashList(list);
+        const lines = ['All Cash summary'];
+        if (!list.length) {
+          lines.push('（本机暂未添加总现金项目）');
+        } else {
+          list.forEach(function (item) {
+            lines.push(item.name + ' Rm ' + round2(item.balance).toFixed(2));
+          });
+        }
+        lines.push('Balance Rm ' + total.toFixed(2));
+        return { text: lines.join('\n'), total: total };
+      }
+
+      function openCashInHandReport() {
+        const res = buildCashInHandReportText();
+        showView('reports', 'reports');
+        openReportPreview(
+          '手上现金报表（08 预览）',
+          res.text,
+          [{ label: '手上现金报表', text: res.text, phone: DEFAULT_WA_PHONE }],
+          '管理手上现金明细',
+          function () { openCashView('hand', 'reports', 'reports'); }
+        );
+      }
+
+      function openTotalCashReport() {
+        const res = buildTotalCashReportText();
+        showView('reports', 'reports');
+        openReportPreview(
+          '总现金报表（08 预览）',
+          res.text,
+          [{ label: '总现金报表', text: res.text, phone: DEFAULT_WA_PHONE }],
+          '管理总现金明细',
+          function () { openCashView('total', 'reports', 'reports'); }
+        );
+      }
+
+      function renderCashView() {
+        const list = getCashList(currentCashMode);
+        const total = sumCashList(list);
+        const isHand = currentCashMode === 'hand';
+        const heading = document.getElementById('page-heading');
+        if (heading) heading.textContent = isHand ? '手上现金明细' : '总现金项目明细';
+        const titleEl = document.getElementById('cash-view-title');
+        if (titleEl) titleEl.textContent = isHand ? '手上现金（按股东记录）' : '总现金汇总（现金总结）';
+        const sumEl = document.getElementById('cash-total-summary');
+        if (sumEl) sumEl.textContent = '共 ' + list.length + ' 项，当前合计：' + formatRM(total) + '。点选某一项即可更新余额。';
+        const addTitle = document.getElementById('cash-add-title');
+        if (addTitle) addTitle.textContent = isHand ? '新增股东条目' : '新增现金项目';
+        const syncBtn = document.getElementById('btn-cash-sync-total');
+        if (syncBtn) {
+          if (isHand) syncBtn.classList.remove('hidden');
+          else syncBtn.classList.add('hidden');
+        }
+
+        const ul = document.getElementById('cash-items-list');
+        ul.innerHTML = '';
+        if (!list.length) {
+          const empty = document.createElement('li');
+          empty.className = 'record-item';
+          empty.textContent = isHand ? '还没有手上现金条目，请在下方添加股东名称和初始余额。' : '还没有总现金项目，请在下方添加项目名称和初始余额。';
+          ul.appendChild(empty);
+        } else {
+          list.forEach(function (item) {
+            const li = document.createElement('li');
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'row-btn';
+            b.textContent = item.name + '，' + formatRM(item.balance);
+            b.addEventListener('click', function () {
+              selectedCashItemId = item.id;
+              renderCashEditPanel();
+              const input = document.getElementById('cash-edit-amount');
+              if (input) { input.value = ''; input.focus(); }
+            });
+            li.appendChild(b);
+            ul.appendChild(li);
+          });
+        }
+        renderCashEditPanel();
+      }
+
+      function renderCashEditPanel() {
+        const panel = document.getElementById('cash-edit-panel');
+        if (!panel) return;
+        const list = getCashList(currentCashMode);
+        const item = list.find(function (x) { return x.id === selectedCashItemId; });
+        if (!item) {
+          panel.classList.add('hidden');
+          return;
+        }
+        panel.classList.remove('hidden');
+        document.getElementById('cash-edit-title').textContent = '更新：' + item.name;
+        document.getElementById('cash-edit-current').textContent = '当前余额：' + formatRM(item.balance);
+      }
+
+      function openCashView(mode, returnView, returnTab) {
+        currentCashMode = mode === 'total' ? 'total' : 'hand';
+        currentCashReturnView = returnView || 'write';
+        currentCashReturnTab = (returnTab === undefined) ? currentCashReturnView : returnTab;
+        selectedCashItemId = null;
+        showView('cash', currentCashReturnTab);
+        renderCashView();
+      }
+
+      function syncHandCashToTotalCash() {
+        const handTotal = sumCashList(getCashList('hand'));
+        const totalList = getCashList('total');
+        const targetName = '1.Cash In Hand';
+        const existing = totalList.find(function (x) { return x.name === targetName; });
+        openModal(
+          '是否将总现金里的 1.Cash In Hand 更新为 ' + formatRM(handTotal) + '？',
+          '确认后会同步更新本机总现金列表中的 1.Cash In Hand 余额。',
+          '好',
+          function () {
+            if (existing) {
+              existing.balance = handTotal;
+            } else {
+              totalList.unshift({ id: 'cash-t-' + Date.now(), name: targetName, balance: handTotal });
+            }
+            saveState();
+            renderCashView();
+            announce('现已更新 1.Cash In Hand，余额 ' + formatRM(handTotal) + '。');
+          }
+        );
+      }
+
+      document.getElementById('btn-cash-back').addEventListener('click', function () {
+        showView(currentCashReturnView, currentCashReturnTab);
+      });
+      document.getElementById('btn-cash-report').addEventListener('click', function () {
+        if (currentCashMode === 'total') openTotalCashReport();
+        else openCashInHandReport();
+      });
+      document.getElementById('btn-cash-add-item').addEventListener('click', function () {
+        const nameEl = document.getElementById('cash-new-name');
+        const balEl = document.getElementById('cash-new-balance');
+        const name = (nameEl.value || '').trim();
+        const bal = round2(Number(balEl.value) || 0);
+        if (!name) { announce('请先填写项目名称。'); nameEl.focus(); return; }
+        const list = getCashList(currentCashMode);
+        list.push({ id: 'cash-' + currentCashMode + '-' + Date.now(), name: name, balance: bal });
+        nameEl.value = '';
+        balEl.value = '';
+        saveState();
+        renderCashView();
+        announce('已添加 ' + name + '，初始余额 ' + formatRM(bal) + '。');
+      });
+      document.getElementById('btn-cash-apply-add').addEventListener('click', function () {
+        const list = getCashList(currentCashMode);
+        const item = list.find(function (x) { return x.id === selectedCashItemId; });
+        if (!item) return;
+        const delta = round2(Number(document.getElementById('cash-edit-amount').value));
+        if (!Number.isFinite(delta)) { announce('请输入有效数字。'); return; }
+        const nextBal = round2((Number(item.balance) || 0) + delta);
+        item.balance = nextBal;
+        saveState();
+        renderCashView();
+        announce('已更新 ' + item.name + '，新余额 ' + formatRM(nextBal) + '。');
+      });
+      document.getElementById('btn-cash-apply-replace').addEventListener('click', function () {
+        const list = getCashList(currentCashMode);
+        const item = list.find(function (x) { return x.id === selectedCashItemId; });
+        if (!item) return;
+        const raw = document.getElementById('cash-edit-amount').value;
+        const nextBal = round2(Number(raw));
+        if (raw === '' || !Number.isFinite(nextBal)) { announce('请输入有效数字。'); return; }
+        item.balance = nextBal;
+        saveState();
+        renderCashView();
+        announce('已将 ' + item.name + ' 余额替换为 ' + formatRM(nextBal) + '。');
+      });
+      document.getElementById('btn-cash-delete-item').addEventListener('click', function () {
+        const list = getCashList(currentCashMode);
+        const item = list.find(function (x) { return x.id === selectedCashItemId; });
+        if (!item) return;
+        openModal('确认删除 ' + item.name + '？', '删除后会从本机现金列表中移除该条目。', '好', function () {
+          if (currentCashMode === 'total') {
+            state.totalCashItems = state.totalCashItems.filter(function (x) { return x.id !== item.id; });
+          } else {
+            state.cashInHand = state.cashInHand.filter(function (x) { return x.id !== item.id; });
+          }
+          selectedCashItemId = null;
+          saveState();
+          renderCashView();
+          announce('已删除 ' + item.name + '。');
+        });
+      });
+      document.getElementById('btn-cash-cancel-edit').addEventListener('click', function () {
+        selectedCashItemId = null;
+        renderCashEditPanel();
+      });
+      document.getElementById('btn-cash-sync-total').addEventListener('click', syncHandCashToTotalCash);
+
+            // 11 收支会计快捷径 & 12 会计支出捷径（零隐私纯空壳：预设名单与商家全部仅存本机 localStorage）
+      const ACC11_ROUTE_MAP = {
+        '月定额外收入': { ledger: '月账本 A 收入', category: '业绩', defaultAll: false },
+        '月定非现支出': { ledger: '月账本 A 支出', category: '其他支出', defaultAll: false },
+        '月定会计支出': { ledger: '会计支出', category: '银行支出', defaultAll: false },
+        '老板薪会计支出': { ledger: '会计支出', category: '老板薪', defaultAll: true },
+        '员工薪会计支出': { ledger: '会计支出', category: '银行支出', defaultAll: true }
+      };
+
+      function ensureAcc11Presets() {
+        if (!state.accountingPresets || typeof state.accountingPresets !== 'object') {
+          state.accountingPresets = {
+            '月定额外收入': [],
+            '月定非现支出': [],
+            '月定会计支出': [],
+            '老板薪会计支出': [],
+            '员工薪会计支出': []
+          };
+        }
+        return state.accountingPresets;
+      }
+
+      function renderAcc11Checklist() {
+        const cat = document.getElementById('acc11-category').value;
+        const route = ACC11_ROUTE_MAP[cat] || ACC11_ROUTE_MAP['月定会计支出'];
+        const presets = ensureAcc11Presets();
+        if (!Array.isArray(presets[cat])) presets[cat] = [];
+        const list = presets[cat];
+        const container = document.getElementById('acc11-checklist');
+        container.innerHTML = '';
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.className = 'record-item';
+          empty.textContent = '本机暂无“' + cat + '”预设项目。请在下方添加名称和金额，或通过私人 JSON 配置文件导入。';
+          container.appendChild(empty);
+          return;
+        }
+        list.forEach(function (item, idx) {
+          const label = document.createElement('label');
+          label.className = 'checkbox-item';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = !!route.defaultAll;
+          cb.value = String(idx);
+          const span = document.createElement('span');
+          span.textContent = item.name + '，' + formatRM(item.amount);
+          label.appendChild(cb);
+          label.appendChild(span);
+          container.appendChild(label);
+        });
+      }
+
+      function renderAcc12Selectors() {
+        const empSel = document.getElementById('acc12-employee');
+        empSel.innerHTML = '';
+        const staffList = Array.isArray(state.staff) ? state.staff : [];
+        if (!staffList.length) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = '（本机暂无员工名单）';
+          empSel.appendChild(opt);
+        } else {
+          staffList.forEach(function (name) {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            empSel.appendChild(opt);
+          });
+        }
+
+        if (!Array.isArray(state.accountingVendors)) state.accountingVendors = [];
+        const venSel = document.getElementById('acc12-vendor');
+        venSel.innerHTML = '';
+        if (!state.accountingVendors.length) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = '（本机暂无商家名单，请在下方添加）';
+          venSel.appendChild(opt);
+        } else {
+          state.accountingVendors.forEach(function (v) {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.textContent = v;
+            venSel.appendChild(opt);
+          });
+        }
+        updateAcc12SourceVisibility();
+      }
+
+      function updateAcc12SourceVisibility() {
+        const src = document.getElementById('acc12-source').value;
+        document.getElementById('acc12-emp-wrap').classList.toggle('hidden', src !== 'employee');
+        document.getElementById('acc12-vendor-wrap').classList.toggle('hidden', src !== 'vendor');
+        document.getElementById('acc12-manual-wrap').classList.toggle('hidden', src !== 'manual');
+      }
+
+      function buildExpensesReport12(activeRecords) {
+        const accRecords = activeRecords.filter(function (r) { return r.ledger === '会计支出'; });
+        if (!accRecords.length) {
+          return { empty: true, text: '本月无任何支出。', filename: 'HBM_Expenses_Report.txt' };
+        }
+        const firstDate = (accRecords[0].date || '2026-12-29');
+        const m = firstDate.match(/^(\d{4})-(\d{2})/);
+        const mmyyyy = m ? (m[2] + m[1]) : '122026';
+        const cashItems = accRecords.filter(function (r) { return r.category === '现金支出'; });
+        const bankItems = accRecords.filter(function (r) { return r.category !== '现金支出'; });
+        const total = round2(accRecords.reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
+        const lines = [
+          'HBM Expenses Report ' + mmyyyy,
+          'Total : -Rm ' + total.toFixed(2)
+        ];
+        if (cashItems.length) {
+          const cTotal = round2(cashItems.reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
+          lines.push('cash out total , -Rm ' + cTotal.toFixed(2));
+          cashItems.forEach(function (r) {
+            lines.push((r.date || '') + ' cash out -Rm ' + round2(r.value).toFixed(2) + ' ' + (r.target || '') + (r.note ? (' ' + r.note) : ''));
+          });
+        }
+        if (bankItems.length) {
+          const bTotal = round2(bankItems.reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
+          lines.push('bank out total , -Rm ' + bTotal.toFixed(2));
+          bankItems.forEach(function (r) {
+            lines.push((r.date || '') + ' bank out -Rm ' + round2(r.value).toFixed(2) + ' ' + (r.target || '') + (r.note ? (' ' + r.note) : ''));
+          });
+        }
+        return {
+          empty: false,
+          text: lines.join('\n'),
+          filename: 'HBM_Expenses_Report_' + mmyyyy + '.txt',
+          total: total
+        };
+      }
+
+      document.getElementById('acc11-category').addEventListener('change', renderAcc11Checklist);
+      document.getElementById('btn-acc11-add-preset').addEventListener('click', function () {
+        const cat = document.getElementById('acc11-category').value;
+        const nameEl = document.getElementById('acc11-new-name');
+        const amtEl = document.getElementById('acc11-new-amount');
+        const name = (nameEl.value || '').trim();
+        const amt = round2(Number(amtEl.value) || 0);
+        if (!name || amt <= 0) { announce('请填写预设名称和大于 0 的金额。'); return; }
+        const presets = ensureAcc11Presets();
+        if (!Array.isArray(presets[cat])) presets[cat] = [];
+        presets[cat].push({ name: name, amount: amt });
+        nameEl.value = '';
+        amtEl.value = '';
+        saveState();
+        renderAcc11Checklist();
+        announce('已添加到本机预设：' + name + '，' + formatRM(amt) + '。');
+      });
+      document.getElementById('btn-acc11-commit').addEventListener('click', function () {
+        const cat = document.getElementById('acc11-category').value;
+        const route = ACC11_ROUTE_MAP[cat] || ACC11_ROUTE_MAP['月定会计支出'];
+        const date = document.getElementById('acc11-date').value || '2026-12-29';
+        const presets = ensureAcc11Presets();
+        const list = presets[cat] || [];
+        const checked = Array.from(document.querySelectorAll('#acc11-checklist input[type="checkbox"]:checked'));
+        if (!checked.length) { announce('请先勾选至少 1 个预设项目。'); return; }
+        const groupId = 'acc11-' + Date.now();
+        checked.forEach(function (cb, i) {
+          const item = list[Number(cb.value)];
+          if (!item) return;
+          state.records.push({
+            id: 'r-acc11-' + Date.now() + '-' + i,
+            groupId: groupId,
+            date: date,
+            ledger: route.ledger,
+            category: route.category,
+            target: item.name,
+            value: round2(item.amount),
+            unit: 'RM',
+            note: cat,
+            deletedAt: null
+          });
+        });
+        saveState();
+        renderAll();
+        announce('已批量写入 ' + checked.length + ' 条“' + cat + '”记录。');
+      });
+
+      document.getElementById('acc12-source').addEventListener('change', updateAcc12SourceVisibility);
+      document.getElementById('btn-acc12-add-vendor').addEventListener('click', function () {
+        const input = document.getElementById('acc12-new-vendor');
+        const v = (input.value || '').trim();
+        if (!v) { announce('请输入商家或部门名称。'); return; }
+        if (!Array.isArray(state.accountingVendors)) state.accountingVendors = [];
+        if (state.accountingVendors.indexOf(v) === -1) state.accountingVendors.push(v);
+        input.value = '';
+        saveState();
+        renderAcc12Selectors();
+        document.getElementById('acc12-vendor').value = v;
+        announce('已添加商家或部门：' + v + '。');
+      });
+      document.getElementById('btn-acc12-save').addEventListener('click', function () {
+        const category = document.getElementById('acc12-type').value;
+        const src = document.getElementById('acc12-source').value;
+        let target = '';
+        if (src === 'employee') target = document.getElementById('acc12-employee').value || '';
+        else if (src === 'vendor') target = document.getElementById('acc12-vendor').value || '';
+        else target = (document.getElementById('acc12-manual-target').value || '').trim();
+        const subitem = document.getElementById('acc12-subitem').value || '';
+        if (subitem) target = (target ? (target + ' ') : '') + subitem;
+        const amount = round2(Number(document.getElementById('acc12-amount').value) || 0);
+        const date = document.getElementById('acc12-date').value || '2026-12-29';
+        const note = (document.getElementById('acc12-note').value || '').trim();
+        if (!amount || amount <= 0) { announce('请输入大于 0 的支出金额。'); return; }
+        state.records.push({
+          id: 'r-acc12-' + Date.now(),
+          groupId: 'acc12-' + Date.now(),
+          date: date,
+          ledger: '会计支出',
+          category: category,
+          target: target || category,
+          value: amount,
+          unit: 'RM',
+          note: note,
+          deletedAt: null
+        });
+        document.getElementById('acc12-amount').value = '';
+        document.getElementById('acc12-note').value = '';
+        saveState();
+        renderAll();
+        announce('已写入会计支出 ' + category + '，' + formatRM(amount) + '。');
+      });
+      document.getElementById('btn-acc12-export-report').addEventListener('click', function () {
+        const rep = buildExpensesReport12(getActiveRecords());
+        if (rep.empty) { announce(rep.text); return; }
+        showView('reports', 'reports');
+        openReportPreview(
+          '存会计支出报表（' + rep.filename + '）',
+          rep.text,
+          [{ label: '会计支出报表', text: rep.text, phone: DEFAULT_WA_PHONE }],
+          '下载 .txt 存档文件',
+          function () {
+            try {
+              const blob = new Blob([rep.text], { type: 'text/plain;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = rep.filename;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+              announce('已生成下载文件：' + rep.filename + '，可保存到 Dropbox 的 Hbm/会计/ 文件夹。');
+            } catch (err) {
+              announce('当前环境不支持直接下载，请点击“复制报表文字”粘贴保存。');
+            }
+          }
+        );
+      });
+      document.getElementById('btn-acc12-clear').addEventListener('click', function () {
+        const accRecs = getActiveRecords().filter(function (r) { return r.ledger === '会计支出'; });
+        if (!accRecs.length) { announce('当前没有可清空的会计支出记录。'); return; }
+        openModal('清空当前 ' + accRecs.length + ' 条会计支出记录？', '清空后会移入 30 天回收站，可在设置里恢复。建议先导出 .txt 报表存档。', '好', function () {
+          const nowIso = new Date().toISOString();
+          state.records.forEach(function (r) {
+            if (!r.deletedAt && r.ledger === '会计支出') r.deletedAt = nowIso;
+          });
+          saveState();
+          renderAll();
+          announce('已将 ' + accRecs.length + ' 条会计支出记录移入 30 天回收站。');
+        });
+      });
+
+            function buildPackage07Lines(pkg) {
         const lines = [
           '07 配套余额汇总：共 ' + pkg.totalItems + ' 项，' + formatNum(pkg.totalHours) + ' 小时',
           '配套总额（取整到个位）：RM ' + pkg.totalFormatted
@@ -2172,19 +3856,8 @@
 
       function renderFolder01Menus() {
         const moreItems = [
-          { label: '总盈亏菜单', onClick: function () {
-            const active = getActiveRecords();
-            const inc = sumLedger(active, '月账本 A 收入');
-            const exp = sumLedger(active, '月账本 A 支出');
-            const sal = sumLedger(active, '周现金 B', '员工预支工资');
-            announce('总盈亏演示：收入 ' + formatRM(inc) + '，普通开销 ' + formatRM(exp) + '，员工工资 ' + formatRM(sal) + '，差额 ' + formatRM(inc - exp - sal) + '。');
-          }},
-          { label: '会计盈亏菜单', onClick: function () {
-            const active = getActiveRecords();
-            const inc = sumLedger(active, '月账本 A 收入');
-            const accExp = sumLedger(active, '会计支出');
-            announce('会计盈亏演示：收入 ' + formatRM(inc) + '，会计支出 ' + formatRM(accExp) + '，差额 ' + formatRM(inc - accExp) + '（完整口径待接入 08 文件夹）。');
-          }},
+          { label: '总盈亏菜单', onClick: openTotalProfit08Report },
+          { label: '会计盈亏菜单', onClick: openAccountingProfit08Report },
           { label: '配套菜单', onClick: function () {
             const pkg = calculatePackage07(getActiveRecords());
             openFilteredRecords('配套余额', '全部', 'more-menu', 'records');
@@ -2251,20 +3924,10 @@
           }},
           { label: '周现金流报表', onClick: function () { announce('周现金流报表：待接入 01 与 02 文件夹。'); } },
           { label: '月现金流报表', onClick: function () { announce('月现金流报表：待接入 02 月现金流文件夹。'); } },
-          { label: '手上现金报表', onClick: function () { announce('手上现金报表：待接入 08 净资产文件夹。'); } },
+          { label: '手上现金报表', onClick: openCashInHandReport },
           { label: '银行现金报表', onClick: function () { announce('银行现金报表：待接入 01 文件夹公式。'); } },
-          { label: '总现金报表', onClick: function () { announce('总现金报表：待接入 08 净资产文件夹。'); } },
-          { label: '净资产报表', onClick: function () {
-            const pkg = calculatePackage07(getActiveRecords());
-            const lines = [
-              'HBM 净资产报表（纯文字预览）',
-              '当前净资产基数：' + formatRM(state.netAssetBase),
-              '07 配套剩余总额（取整）：RM ' + pkg.totalFormatted + '（共 ' + pkg.totalItems + ' 项，' + formatNum(pkg.totalHours) + ' 小时）',
-              '详细分项待接入 08 净资产文件夹。'
-            ];
-            buildPackage07Lines(pkg).slice(2).forEach(function (l) { lines.push(l); });
-            openReportPreview('净资产报表预览', lines.join('\n'));
-          }},
+          { label: '总现金报表', onClick: openTotalCashReport },
+          { label: '净资产报表', onClick: openNetAsset08Report },
           { label: '批量存文档', onClick: doExportBackup },
           { label: '存公司日程文档', onClick: function () { announce('存公司日程文档：待接入归档流程。'); } }
         ];
@@ -2288,15 +3951,15 @@
           { label: '写按摩类', onClick: function () { openWritePanel('write-panel-manual', '写按摩类', '按摩类', '其他'); } },
           { label: '写日收入', onClick: function () { openWritePanel('write-panel-manual', '写日收入', '月账本 A 收入', '现金'); } },
           { label: '写额外收入', onClick: function () { openWritePanel('write-panel-manual', '写额外收入', '月账本 A 收入', '银行'); } },
-          { label: '收支会计快菜单', onClick: function () { openWritePanel('write-panel-manual', '收支会计快记', '会计支出', '现金支出'); } },
+          { label: '收支会计快菜单', onClick: function () { openWritePanel('write-panel-acc11'); } },
           { label: '写现金支出', onClick: function () { openWritePanel('write-panel-manual', '写现金支出', '月账本 A 支出', '普通开销'); } },
           { label: '写非现支出', onClick: function () { openWritePanel('write-panel-manual', '写非现支出', '月账本 A 支出', '其他支出'); } },
-          { label: '写会计支出', onClick: function () { openWritePanel('write-panel-payroll'); } },
+          { label: '写会计支出', onClick: function () { openWritePanel('write-panel-acc12'); } },
           { label: '写员工现金支出', onClick: function () { openWritePanel('write-panel-manual', '写员工现金支出', '周现金 B', '员工预支工资'); } },
           { label: '写月现金流', onClick: function () { announce('写月现金流：待接入 02 月现金流文件夹。'); } },
           { label: '银行发薪取值菜单', onClick: function () { announce('银行发薪取值菜单：待接入 05 与 12 文件夹。'); } },
           { label: '写公司日程', onClick: function () { announce('写公司日程：待接入日历写入。'); } },
-          { label: '更新手上现金', onClick: function () { announce('更新手上现金：待接入 08 净资产文件夹。'); } },
+          { label: '更新手上现金', onClick: function () { openCashView('hand', 'write', 'write'); } },
           { label: '月费菜单', onClick: function () { announce('月费菜单：待接入月费报表与归档。'); } }
         ];
         const wList = document.getElementById('write-menu-list');
@@ -2721,6 +4384,53 @@
         announce('已恢复数据，共 ' + getActiveRecords().length + ' 条有效记录（已自动保存覆盖前快照，可点撤销上次导入退回）。');
       }
 
+      function handleBackupParsedObject(parsed) {
+        if (!parsed || !Array.isArray(parsed.records)) throw new Error('格式错误');
+        const curCount = countActiveRecords(state.records);
+        const newCount = countActiveRecords(parsed.records);
+        const curLatest = getLatestRecordDate(state.records);
+        const newLatest = getLatestRecordDate(parsed.records);
+        const isCountLess = curCount > 0 && newCount < curCount;
+        const isDateOlder = Boolean(curLatest && newLatest && newLatest < curLatest);
+        if (isCountLess || isDateOlder) {
+          const msg = '这份备份有 ' + newCount + ' 条（最新 ' + (newLatest || '无日期') + '），当前本机有 ' + curCount + ' 条（最新 ' + (curLatest || '无日期') + '）。确定要覆盖吗？';
+          openModal('检测到可能较旧的备份', msg, '好', function () {
+            applyBackupImport(parsed);
+          });
+          return;
+        }
+        applyBackupImport(parsed);
+      }
+
+      const importJsonFileEl = document.getElementById('import-json-file');
+      if (importJsonFileEl) {
+        importJsonFileEl.addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            try {
+              const parsed = JSON.parse(String(reader.result || ''));
+              handleBackupParsedObject(parsed);
+            } catch (err) {
+              announce('所选备份文件格式不正确，请确认是本应用导出的 JSON 文件。');
+            }
+            importJsonFileEl.value = '';
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+      }
+
+      const btnTogglePasteBackup = document.getElementById('btn-toggle-paste-backup');
+      if (btnTogglePasteBackup) {
+        btnTogglePasteBackup.addEventListener('click', function () {
+          const wrap = document.getElementById('backup-paste-wrap');
+          if (!wrap) return;
+          const nowHidden = wrap.classList.toggle('hidden');
+          btnTogglePasteBackup.textContent = nowHidden ? '展开备用文本粘贴恢复' : '收起备用文本粘贴恢复';
+        });
+      }
+
       document.getElementById('btn-import-json').addEventListener('click', function () {
         const raw = document.getElementById('import-json-input').value.trim();
         if (!raw) { announce('请先粘贴备份文字。'); return; }
@@ -2778,14 +4488,6 @@
           renderAll();
           announce('已清空本地账本记录。');
         });
-      });
-
-      document.getElementById('btn-save-staff').addEventListener('click', function () {
-        const lines = document.getElementById('staff-input').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-        state.staff = lines;
-        saveState();
-        renderAll();
-        announce('已保存员工名单，共 ' + state.staff.length + ' 位。');
       });
 
       renderCategoryOptions();
