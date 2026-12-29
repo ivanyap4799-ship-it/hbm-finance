@@ -1054,9 +1054,9 @@
     (function () {
       const STORAGE_KEY = 'hbm_finance_vo_video_v3';
       const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
-      const APP_VERSION = 'v2.18';
+      const APP_VERSION = 'v2.19';
       const APP_BUILD_DATE = '2026年12月29日';
-      const APP_CACHE_NAME = 'hbm-finance-shell-v2-18';
+      const APP_CACHE_NAME = 'hbm-finance-shell-v2-19';
       const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
       let DEFAULT_WA_PHONE = '';
       let waQueue = [];
@@ -1354,31 +1354,73 @@
         return !!r && (r.ledger === '月账本 A 支出' || r.ledger === '周现金 B') && r.category === '员工预支工资';
       }
 
-      function playCheckSound(ok) {
+      function unlockAudioCtx() {
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
+          if (!AudioCtx) return null;
           if (!window.__hbmAudioCtx) window.__hbmAudioCtx = new AudioCtx();
           const ctx = window.__hbmAudioCtx;
           if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
             ctx.resume().catch(function () {});
           }
-          const now = ctx.currentTime;
+          return ctx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playCheckSound(ok) {
+        try {
+          const ctx = unlockAudioCtx();
+          if (!ctx) return;
+          const master = ctx.createGain();
+          master.gain.setValueAtTime(0.95, ctx.currentTime);
+          if (typeof ctx.createDynamicsCompressor === 'function') {
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-10, ctx.currentTime);
+            comp.knee.setValueAtTime(12, ctx.currentTime);
+            comp.ratio.setValueAtTime(6, ctx.currentTime);
+            master.connect(comp);
+            comp.connect(ctx.destination);
+          } else {
+            master.connect(ctx.destination);
+          }
+          const now = ctx.currentTime + 0.02;
+          // 校验通过：类似 iPhone 收到信息的清脆三连音（G5 -> C6 -> E6）
+          // 有差额提醒：明显较低的三声下行提醒音（E4 -> C#4 -> A3）
           const seq = ok
-            ? [{ freq: 660, start: 0, dur: 0.08 }, { freq: 880, start: 0.09, dur: 0.14 }]
-            : [{ freq: 310, start: 0, dur: 0.12 }, { freq: 240, start: 0.15, dur: 0.18 }];
+            ? [
+                { freq: 783.99, start: 0.00, dur: 0.38, vol: 0.55 },
+                { freq: 1046.50, start: 0.16, dur: 0.42, vol: 0.58 },
+                { freq: 1318.51, start: 0.32, dur: 0.68, vol: 0.62 }
+              ]
+            : [
+                { freq: 329.63, start: 0.00, dur: 0.28, vol: 0.55 },
+                { freq: 277.18, start: 0.20, dur: 0.28, vol: 0.55 },
+                { freq: 220.00, start: 0.40, dur: 0.50, vol: 0.60 }
+              ];
           seq.forEach(function (tone) {
             const osc = ctx.createOscillator();
+            const overtone = ctx.createOscillator();
             const gain = ctx.createGain();
-            osc.type = ok ? 'sine' : 'triangle';
+            const ovGain = ctx.createGain();
+            osc.type = ok ? 'triangle' : 'sawtooth';
+            overtone.type = 'sine';
             osc.frequency.setValueAtTime(tone.freq, now + tone.start);
+            overtone.frequency.setValueAtTime(ok ? tone.freq * 2 : tone.freq, now + tone.start);
             gain.gain.setValueAtTime(0.001, now + tone.start);
-            gain.gain.exponentialRampToValueAtTime(0.14, now + tone.start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(tone.vol, now + tone.start + 0.014);
+            gain.gain.exponentialRampToValueAtTime(tone.vol * 0.45, now + tone.start + tone.dur * 0.35);
             gain.gain.exponentialRampToValueAtTime(0.001, now + tone.start + tone.dur);
+            ovGain.gain.setValueAtTime(ok ? 0.22 : 0.30, now + tone.start);
             osc.connect(gain);
-            gain.connect(ctx.destination);
+            overtone.connect(ovGain);
+            ovGain.connect(gain);
+            gain.connect(master);
             osc.start(now + tone.start);
-            osc.stop(now + tone.start + tone.dur + 0.02);
+            overtone.start(now + tone.start);
+            osc.stop(now + tone.start + tone.dur + 0.04);
+            overtone.stop(now + tone.start + tone.dur + 0.04);
           });
         } catch (err) {}
       }
@@ -4434,6 +4476,7 @@
       });
 
       function quickParseFromClipboardOrOpenDaily() {
+        unlockAudioCtx();
         const fallbackToManual = function (msg) {
           openWritePanel('write-panel-daily');
           if (msg) announce(msg);
@@ -4460,6 +4503,7 @@
       }
 
       document.getElementById('btn-parse-daily').addEventListener('click', function () {
+        unlockAudioCtx();
         const result = parseDailyText(document.getElementById('clipboard-input').value);
         const box = document.getElementById('parse-result');
         const confirmWrap = document.getElementById('parse-confirm-wrap');
@@ -4704,7 +4748,91 @@
       renderFilterCategories();
       renderBossPayroll();
       renderFolder01Menus();
+      function handleIncomingShortcutHash() {
+        const rawHash = (window.location.hash || '').replace(/^#/, '');
+        if (!rawHash) return false;
+        const eqIdx = rawHash.indexOf('=');
+        const action = (eqIdx >= 0 ? rawHash.slice(0, eqIdx) : rawHash).toLowerCase().trim();
+        const encodedPayload = eqIdx >= 0 ? rawHash.slice(eqIdx + 1) : '';
+        const allowed = ['daily', 'text', 'cash', 'noncash', 'advance', 'acc'];
+        if (allowed.indexOf(action) === -1) return false;
+
+        let payload = '';
+        if (encodedPayload) {
+          try {
+            payload = decodeURIComponent(encodedPayload.replace(/\+/g, ' ')).trim();
+          } catch (err) {
+            payload = encodedPayload.trim();
+          }
+        }
+
+        // 读取后立刻擦除地址栏井号内容，不在浏览器历史或服务器留下任何数据
+        try {
+          if (window.history && typeof window.history.replaceState === 'function') {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        } catch (err) {}
+
+        unlockAudioCtx();
+
+        if (action === 'daily' || action === 'text') {
+          if (!payload) {
+            openWritePanel('write-panel-daily');
+            announce('已打开速记日报页面，没有收到文字内容，请手动粘贴。');
+            return true;
+          }
+          const clipEl = document.getElementById('clipboard-input');
+          if (clipEl) clipEl.value = payload;
+          const result = parseDailyText(payload);
+          if (!result) {
+            openWritePanel('write-panel-daily');
+            announce('已填入来自快捷指令的文字，但未识别到标准日报格式，请检查。');
+            return true;
+          }
+          pendingDailyParse = result;
+          dailySteps = buildDailySteps(result);
+          openDailyStep(0);
+          return true;
+        }
+
+        if (action === 'cash') {
+          openWritePanel('write-panel-manual', '写现金支出', '月账本 A 支出', '普通开销');
+          const noteEl = document.getElementById('entry-note');
+          if (noteEl && payload) noteEl.value = payload;
+          announce('已打开写现金支出' + (payload ? '，并自动填入备注。' : '。'));
+          return true;
+        }
+
+        if (action === 'noncash') {
+          openWritePanel('write-panel-manual', '写非现支出', '月账本 A 支出', '其他支出');
+          const noteEl = document.getElementById('entry-note');
+          if (noteEl && payload) noteEl.value = payload;
+          announce('已打开写非现支出' + (payload ? '，并自动填入备注。' : '。'));
+          return true;
+        }
+
+        if (action === 'advance') {
+          openWritePanel('write-panel-manual', '写员工现金支出', '月账本 A 支出', '员工预支工资');
+          const noteEl = document.getElementById('entry-note');
+          if (noteEl && payload) noteEl.value = payload;
+          announce('已打开写员工预支工资' + (payload ? '，并自动填入备注。' : '。'));
+          return true;
+        }
+
+        if (action === 'acc') {
+          openWritePanel('write-panel-acc12');
+          const accNoteEl = document.getElementById('acc12-note');
+          if (accNoteEl && payload) accNoteEl.value = payload;
+          announce('已打开写会计支出' + (payload ? '，并自动填入备注。' : '。'));
+          return true;
+        }
+
+        return false;
+      }
+
+      window.addEventListener('hashchange', handleIncomingShortcutHash);
       renderAll();
+      handleIncomingShortcutHash();
       updateLocalConfigStatus();
       runStartupDataSelfCheck();
     })();
