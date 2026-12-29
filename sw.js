@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hbm-finance-shell-v2-5';
+const CACHE_NAME = 'hbm-finance-shell-v2-7';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', function (event) {

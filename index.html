@@ -571,6 +571,7 @@
                 <option value="会计支出">会计支出</option>
                 <option value="员工台数">员工台数</option>
                 <option value="按摩类">按摩类</option>
+                <option value="配套余额">配套余额</option>
               </select>
             </div>
             <div class="field-group">
@@ -636,6 +637,7 @@
           </div>
           <div class="btn-row">
             <button type="button" id="btn-import-json" class="btn">从文本恢复数据</button>
+            <button type="button" id="btn-undo-import" class="btn">撤销上次导入</button>
           </div>
         </div>
         <div class="panel">
@@ -695,6 +697,7 @@
     (function () {
       const STORAGE_KEY = 'hbm_finance_vo_video_v3';
       const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
+      const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
       let DEFAULT_WA_PHONE = '';
       let waQueue = [];
       let waStepIndex = 0;
@@ -705,7 +708,8 @@
         '周现金 B': ['周收入', '周支出', '员工预支工资'],
         '会计支出': ['现金支出', '银行支出', '老板薪'],
         '员工台数': ['小时', '脚底', '身体'],
-        '按摩类': ['配套', '精油', '身体', '脚底', '其他']
+        '按摩类': ['配套', '精油', '身体', '脚底', '其他'],
+        '配套余额': ['RM456', 'RM492', 'RM528', 'RM588', 'RM760', 'RM820', 'RM880', 'RM980']
       };
 
       // 所有基础配置均从本机 localStorage 加载，网页源码内不含任何真实姓名、电话号码、时薪或账本数据
@@ -802,11 +806,67 @@
         };
       }
 
+      function getTodayDateStr() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function getLatestRecordDate(records) {
+        if (!Array.isArray(records)) return '';
+        let latest = '';
+        records.forEach(function (r) {
+          if (!r || r.deletedAt || !r.date) return;
+          const ds = String(r.date).slice(0, 10);
+          if (ds > latest) latest = ds;
+        });
+        return latest;
+      }
+
+      function countActiveRecords(records) {
+        if (!Array.isArray(records)) return 0;
+        return records.filter(function (r) { return r && !r.deletedAt; }).length;
+      }
+
+      function checkInitialDataStatus() {
+        const hasConfig = SALARY_STAFF_LIST.length > 0;
+        const activeCount = (typeof state === 'object' && state && Array.isArray(state.records))
+          ? countActiveRecords(state.records)
+          : 0;
+        const hasRecords = activeCount > 0;
+        let message = '';
+        if (!hasConfig && !hasRecords) {
+          message = '提示：本机还没有导入基础数据和动态数据，请先去设置页导入。';
+        } else if (hasConfig && !hasRecords) {
+          message = '提示：基础数据已就绪，但当前没有动态记账记录。';
+        } else if (!hasConfig && hasRecords) {
+          message = '提示：已有动态记录，但缺少基础数据，核算工资前请先去设置页导入。';
+        }
+        return {
+          hasConfig: hasConfig,
+          hasRecords: hasRecords,
+          staffCount: SALARY_STAFF_LIST.length,
+          activeCount: activeCount,
+          message: message
+        };
+      }
+
+      function runStartupDataSelfCheck() {
+        const st = checkInitialDataStatus();
+        if (st.message && typeof announce === 'function') {
+          announce(st.message);
+        }
+        return st;
+      }
+
       function updateLocalConfigStatus() {
         const el = document.getElementById('local-config-status');
         if (!el) return;
-        const phoneState = DEFAULT_WA_PHONE ? ('已设置 WhatsApp 号码') : '未设置 WhatsApp 号码';
-        el.textContent = '本机已载入员工规则：' + SALARY_STAFF_LIST.length + ' 位，' + phoneState + '。';
+        const phoneState = DEFAULT_WA_PHONE ? '已设置 WhatsApp 号码' : '未设置 WhatsApp 号码';
+        const st = checkInitialDataStatus();
+        el.textContent = '基础数据：' + st.staffCount + ' 位员工，' + phoneState + '；动态数据：' + st.activeCount + ' 条。';
         const phoneInput = document.getElementById('wa-phone-input');
         if (phoneInput && !phoneInput.value && DEFAULT_WA_PHONE) {
           phoneInput.value = DEFAULT_WA_PHONE;
@@ -1611,7 +1671,8 @@
       }
 
       function doExportBackup() {
-        state.lastBackupDate = '2026-12-27';
+        const today = getTodayDateStr();
+        state.lastBackupDate = today;
         saveState();
         const payload = JSON.stringify(state, null, 2);
         document.getElementById('import-json-input').value = payload;
@@ -1620,7 +1681,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'hbm-finance-backup-20261227.json';
+          a.download = 'hbm_backup_' + today + '.json';
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -1692,12 +1753,154 @@
         panel.classList.remove('hidden');
         if (panelId === 'write-panel-manual' && presetLedger) {
           document.getElementById('entry-ledger').value = presetLedger;
-      renderCategoryOptions();
+          renderCategoryOptions();
           if (presetCategory) document.getElementById('entry-category').value = presetCategory;
           document.getElementById('manual-panel-heading').textContent = headingText || '手动记一笔';
         }
         const h = panel.querySelector('h2');
         if (h) h.focus();
+      }
+
+      const btnSaveWaPhone = document.getElementById('btn-save-wa-phone');
+      if (btnSaveWaPhone) {
+        btnSaveWaPhone.addEventListener('click', function () {
+          const val = document.getElementById('wa-phone-input').value.trim();
+          const normalized = normalizeWaPhone(val);
+          const snap = getCurrentConfigSnapshot();
+          snap.waPhone = normalized;
+          saveLocalConfig(snap);
+          updateLocalConfigStatus();
+          announce(normalized ? '已将 WhatsApp 号码保存到本机。' : '已清空本机 WhatsApp 号码。');
+        });
+      }
+
+      const configFileInput = document.getElementById('config-file-input');
+      if (configFileInput) {
+        configFileInput.addEventListener('change', function (ev) {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            try {
+              const parsed = JSON.parse(String(reader.result || ''));
+              if (!parsed || typeof parsed !== 'object') throw new Error('无效配置');
+              saveLocalConfig(parsed);
+              if (Array.isArray(parsed.displayStaffList) && parsed.displayStaffList.length) {
+                state.staff = parsed.displayStaffList.slice();
+              } else if (Array.isArray(parsed.staffList) && parsed.staffList.length) {
+                state.staff = parsed.staffList.slice();
+              }
+              if (Number.isFinite(Number(parsed.netAssetBase))) {
+                state.netAssetBase = Number(parsed.netAssetBase);
+              }
+              saveState();
+              currentStaffDetail = (state.staff && state.staff[0]) || '';
+              updateLocalConfigStatus();
+              renderBossPayroll();
+              renderAll();
+              announce('已导入本机基础配置，共 ' + SALARY_STAFF_LIST.length + ' 位人员规则，仅保存在本机。');
+            } catch (err) {
+              announce('配置文件格式不正确，请选择有效的 JSON 配置文件。');
+            }
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+      }
+
+      const btnExportConfig = document.getElementById('btn-export-config');
+      if (btnExportConfig) {
+        btnExportConfig.addEventListener('click', function () {
+          const blob = new Blob([JSON.stringify(getCurrentConfigSnapshot(), null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'hbm_local_config_private.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          announce('已导出本机基础配置文件，请妥善保存在手机私人文件夹里，勿上传至公开网址。');
+        });
+      }
+
+      const btnClearConfig = document.getElementById('btn-clear-config');
+      if (btnClearConfig) {
+        btnClearConfig.addEventListener('click', function () {
+          openModal('清空本机基础配置？', '清空后需重新导入私人配置文件才能核算工资。', '好', function () {
+            try { localStorage.removeItem(CONFIG_STORAGE_KEY); } catch (err) {}
+            applyLocalConfig({ waPhone: '', staffList: [], bossList: [], coupleList: [], empList: [], monthlyTarget: {}, febTarget: {}, normalBaseRate: {}, normalOverRate: {}, footBodyBaseRate: {}, footBodyOverRate: {}, deductMap: {}, empMinSalary: 0, staffMap: {}, massagePrice: {}, bossPayrollList: [] });
+            document.getElementById('wa-phone-input').value = '';
+            updateLocalConfigStatus();
+            renderBossPayroll();
+            renderAll();
+            announce('已清空本机基础配置。');
+          });
+        });
+      }
+
+      updateLocalConfigStatus();
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+
+      // 07 配套文件夹：8 组配套单价（与 iOS 快捷指令 07 取RMxxx数额¥ 一致）
+      const PACKAGE_07_DEFS = [
+        { code: 'RM456', basePrice: 456, baseHours: 7, rate: 65.1429 },
+        { code: 'RM492', basePrice: 492, baseHours: 7, rate: 70.2857 },
+        { code: 'RM528', basePrice: 528, baseHours: 7, rate: 75.4286 },
+        { code: 'RM588', basePrice: 588, baseHours: 7, rate: 84.0 },
+        { code: 'RM760', basePrice: 760, baseHours: 12, rate: 63.3333 },
+        { code: 'RM820', basePrice: 820, baseHours: 12, rate: 68.3333 },
+        { code: 'RM880', basePrice: 880, baseHours: 12, rate: 73.3333 },
+        { code: 'RM980', basePrice: 980, baseHours: 12, rate: 81.6667 }
+      ];
+
+      function calculatePackage07(activeRecords) {
+        const rows = PACKAGE_07_DEFS.map(function (def) {
+          const recs = activeRecords.filter(function (r) {
+            return r.ledger === '配套余额' && r.category === def.code;
+          });
+          const count = recs.length;
+          const totalHours = round2(recs.reduce(function (acc, r) { return acc + (Number(r.value) || 0); }, 0));
+          const amount = round2(totalHours * def.rate);
+          return {
+            code: def.code,
+            basePrice: def.basePrice,
+            baseHours: def.baseHours,
+            rate: def.rate,
+            count: count,
+            totalHours: totalHours,
+            amount: amount
+          };
+        });
+        const totalItems = rows.reduce(function (acc, row) { return acc + row.count; }, 0);
+        const totalHours = round2(rows.reduce(function (acc, row) { return acc + row.totalHours; }, 0));
+        const totalRaw = round2(rows.reduce(function (acc, row) { return acc + row.amount; }, 0));
+        const totalRounded = Math.round(totalRaw);
+        return {
+          rows: rows,
+          totalItems: totalItems,
+          totalHours: totalHours,
+          totalRaw: totalRaw,
+          totalRounded: totalRounded,
+          totalFormatted: totalRounded.toFixed(2)
+        };
+      }
+
+      function buildPackage07Lines(pkg) {
+        const lines = [
+          '07 配套余额汇总：共 ' + pkg.totalItems + ' 项，' + formatNum(pkg.totalHours) + ' 小时',
+          '配套总额（取整到个位）：RM ' + pkg.totalFormatted
+        ];
+        pkg.rows.forEach(function (row) {
+          if (row.count > 0 || row.totalHours > 0) {
+            lines.push(row.code + ' 配套，一共 ' + row.count + ' 项，' + formatNum(row.totalHours) + ' 小时，金额 RM ' + row.amount.toFixed(2) + '。');
+          }
+        });
+        return lines;
       }
 
       function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
@@ -1982,7 +2185,11 @@
             const accExp = sumLedger(active, '会计支出');
             announce('会计盈亏演示：收入 ' + formatRM(inc) + '，会计支出 ' + formatRM(accExp) + '，差额 ' + formatRM(inc - accExp) + '（完整口径待接入 08 文件夹）。');
           }},
-          { label: '配套菜单', onClick: function () { openFilteredRecords('按摩类', '配套', 'more-menu', 'records'); } },
+          { label: '配套菜单', onClick: function () {
+            const pkg = calculatePackage07(getActiveRecords());
+            openFilteredRecords('配套余额', '全部', 'more-menu', 'records');
+            announce('07 配套余额：一共 ' + pkg.totalItems + ' 项，' + formatNum(pkg.totalHours) + ' 小时，取整总额 RM ' + pkg.totalFormatted + '。');
+          }},
           { label: '周收入记录', onClick: function () { openFilteredRecords('周现金 B', '周收入', 'more-menu', 'records'); } },
           { label: '周支出记录', onClick: function () { openFilteredRecords('周现金 B', '周支出', 'more-menu', 'records'); } },
           { label: '存现操作菜单', onClick: function () { announce('存现操作菜单：待接入 01 文件夹详细计算。'); } },
@@ -2048,7 +2255,14 @@
           { label: '银行现金报表', onClick: function () { announce('银行现金报表：待接入 01 文件夹公式。'); } },
           { label: '总现金报表', onClick: function () { announce('总现金报表：待接入 08 净资产文件夹。'); } },
           { label: '净资产报表', onClick: function () {
-            const lines = ['HBM 净资产报表（纯文字演示）', '当前净资产基数：' + formatRM(state.netAssetBase), '详细分项待接入 08 净资产文件夹。'];
+            const pkg = calculatePackage07(getActiveRecords());
+            const lines = [
+              'HBM 净资产报表（纯文字预览）',
+              '当前净资产基数：' + formatRM(state.netAssetBase),
+              '07 配套剩余总额（取整）：RM ' + pkg.totalFormatted + '（共 ' + pkg.totalItems + ' 项，' + formatNum(pkg.totalHours) + ' 小时）',
+              '详细分项待接入 08 净资产文件夹。'
+            ];
+            buildPackage07Lines(pkg).slice(2).forEach(function (l) { lines.push(l); });
             openReportPreview('净资产报表预览', lines.join('\n'));
           }},
           { label: '批量存文档', onClick: doExportBackup },
@@ -2493,20 +2707,69 @@
         announce('已打开 WhatsApp 并填入当前报表文字，同时已复制到剪贴板。');
       });
 
+      function applyBackupImport(parsed) {
+        try {
+          localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify({
+            savedAt: new Date().toISOString(),
+            state: state
+          }));
+        } catch (err) {}
+        state = parsed;
+        saveState();
+        renderAll();
+        updateLocalConfigStatus();
+        announce('已恢复数据，共 ' + getActiveRecords().length + ' 条有效记录（已自动保存覆盖前快照，可点撤销上次导入退回）。');
+      }
+
       document.getElementById('btn-import-json').addEventListener('click', function () {
         const raw = document.getElementById('import-json-input').value.trim();
         if (!raw) { announce('请先粘贴备份文字。'); return; }
         try {
           const parsed = JSON.parse(raw);
           if (!parsed || !Array.isArray(parsed.records)) throw new Error('格式错误');
-          state = parsed;
-          saveState();
-          renderAll();
-          announce('已恢复数据，共 ' + getActiveRecords().length + ' 条有效记录。');
+          const curCount = countActiveRecords(state.records);
+          const newCount = countActiveRecords(parsed.records);
+          const curLatest = getLatestRecordDate(state.records);
+          const newLatest = getLatestRecordDate(parsed.records);
+          const isCountLess = curCount > 0 && newCount < curCount;
+          const isDateOlder = Boolean(curLatest && newLatest && newLatest < curLatest);
+          if (isCountLess || isDateOlder) {
+            const msg = '这份备份有 ' + newCount + ' 条（最新 ' + (newLatest || '无日期') + '），当前本机有 ' + curCount + ' 条（最新 ' + (curLatest || '无日期') + '）。确定要覆盖吗？';
+            openModal('检测到可能较旧的备份', msg, '好', function () {
+              applyBackupImport(parsed);
+            });
+            return;
+          }
+          applyBackupImport(parsed);
         } catch (err) {
           announce('备份文本格式不正确。');
         }
       });
+
+      const btnUndoImport = document.getElementById('btn-undo-import');
+      if (btnUndoImport) {
+        btnUndoImport.addEventListener('click', function () {
+          try {
+            const rawSnap = localStorage.getItem(SNAPSHOT_STORAGE_KEY);
+            if (!rawSnap) {
+              announce('当前没有可撤销的覆盖前快照。');
+              return;
+            }
+            const snap = JSON.parse(rawSnap);
+            if (!snap || !snap.state || !Array.isArray(snap.state.records)) {
+              announce('快照数据不完整，无法回退。');
+              return;
+            }
+            state = snap.state;
+            saveState();
+            renderAll();
+            updateLocalConfigStatus();
+            announce('已撤销上次导入并回到覆盖前状态，共 ' + getActiveRecords().length + ' 条有效记录。');
+          } catch (err) {
+            announce('读取快照失败，未能撤销。');
+          }
+        });
+      }
 
       document.getElementById('btn-reset-demo').addEventListener('click', function () {
         openModal('清空当前本地账本记录？', '清空前建议先导出备份。基础配置不会被清空。', '好', function () {
@@ -2525,97 +2788,13 @@
         announce('已保存员工名单，共 ' + state.staff.length + ' 位。');
       });
 
-      const btnSaveWaPhone = document.getElementById('btn-save-wa-phone');
-      if (btnSaveWaPhone) {
-        btnSaveWaPhone.addEventListener('click', function () {
-          const val = document.getElementById('wa-phone-input').value.trim();
-          const normalized = normalizeWaPhone(val);
-          const snap = getCurrentConfigSnapshot();
-          snap.waPhone = normalized;
-          saveLocalConfig(snap);
-          updateLocalConfigStatus();
-          announce(normalized ? '已将 WhatsApp 号码保存到本机。' : '已清空本机 WhatsApp 号码。');
-        });
-      }
-
-      const configFileInput = document.getElementById('config-file-input');
-      if (configFileInput) {
-        configFileInput.addEventListener('change', function (ev) {
-          const file = ev.target.files && ev.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function () {
-            try {
-              const parsed = JSON.parse(String(reader.result || ''));
-              if (!parsed || typeof parsed !== 'object') throw new Error('无效配置');
-              saveLocalConfig(parsed);
-              if (Array.isArray(parsed.displayStaffList) && parsed.displayStaffList.length) {
-                state.staff = parsed.displayStaffList.slice();
-              } else if (Array.isArray(parsed.staffList) && parsed.staffList.length) {
-                state.staff = parsed.staffList.slice();
-              }
-              if (Number.isFinite(Number(parsed.netAssetBase))) {
-                state.netAssetBase = Number(parsed.netAssetBase);
-              }
-              saveState();
-              currentStaffDetail = (state.staff && state.staff[0]) || '';
-              updateLocalConfigStatus();
-              renderBossPayroll();
-              renderAll();
-              announce('已导入本机基础配置，共 ' + SALARY_STAFF_LIST.length + ' 位人员规则，仅保存在本机。');
-            } catch (err) {
-              announce('配置文件格式不正确，请选择有效的 JSON 配置文件。');
-            }
-          };
-          reader.readAsText(file, 'utf-8');
-        });
-      }
-
-      const btnExportConfig = document.getElementById('btn-export-config');
-      if (btnExportConfig) {
-        btnExportConfig.addEventListener('click', function () {
-          const blob = new Blob([JSON.stringify(getCurrentConfigSnapshot(), null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'hbm_local_config_private.json';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          announce('已导出本机基础配置文件，请妥善保存在手机私人文件夹里，勿上传至公开网址。');
-        });
-      }
-
-      const btnClearConfig = document.getElementById('btn-clear-config');
-      if (btnClearConfig) {
-        btnClearConfig.addEventListener('click', function () {
-          openModal('清空本机基础配置？', '清空后需重新导入私人配置文件才能核算工资。', '好', function () {
-            try { localStorage.removeItem(CONFIG_STORAGE_KEY); } catch (err) {}
-            applyLocalConfig({ waPhone: '', staffList: [], bossList: [], coupleList: [], empList: [], monthlyTarget: {}, febTarget: {}, normalBaseRate: {}, normalOverRate: {}, footBodyBaseRate: {}, footBodyOverRate: {}, deductMap: {}, empMinSalary: 0, staffMap: {}, massagePrice: {}, bossPayrollList: [] });
-            document.getElementById('wa-phone-input').value = '';
-            updateLocalConfigStatus();
-            renderBossPayroll();
-            renderAll();
-            announce('已清空本机基础配置。');
-          });
-        });
-      }
-
-      updateLocalConfigStatus();
-
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js').catch(function () {});
-        });
-      }
-
-
       renderCategoryOptions();
       renderFilterCategories();
       renderBossPayroll();
       renderFolder01Menus();
       renderAll();
+      updateLocalConfigStatus();
+      runStartupDataSelfCheck();
     })();
   </script>
 </body>
