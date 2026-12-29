@@ -460,6 +460,10 @@
           <h2 id="staff-detail-heading" tabindex="-1">个人工作量记录</h2>
           <div id="staff-detail-list" class="list-stack"></div>
         </div>
+        <div id="staff-advance-panel" class="panel hidden">
+          <h2 id="staff-advance-heading">本月预支工资</h2>
+          <div id="staff-advance-list" class="list-stack"></div>
+        </div>
       </div>
 
       <div id="view-more-menu" class="hidden">
@@ -476,6 +480,7 @@
         <div id="records-action-bar" class="sticky-bar">
           <button type="button" id="btn-records-home" class="btn">返回首页</button>
           <button type="button" id="btn-records-category" class="btn">分类：全部</button>
+          <button type="button" id="btn-records-period" class="btn">时段：全部</button>
           <button type="button" id="btn-records-edit" class="btn">编辑</button>
           <button type="button" id="btn-records-edit-done" class="btn hidden">完成</button>
           <button type="button" id="btn-records-delete" class="btn btn-danger hidden" disabled>删除</button>
@@ -840,6 +845,10 @@
             <label for="param-base-accounting">上报会计师底数（RM）</label>
             <input id="param-base-accounting" type="number" step="0.01" inputmode="decimal">
           </div>
+          <div class="field-group">
+            <label for="param-base-cutoff">上次存现截止日期（周报表与周时段起点）</label>
+            <input id="param-base-cutoff" type="date">
+          </div>
           <div class="btn-row">
             <button type="button" id="btn-param-bases-save" class="btn btn-primary">保存结转底数</button>
           </div>
@@ -1045,9 +1054,9 @@
     (function () {
       const STORAGE_KEY = 'hbm_finance_vo_video_v3';
       const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
-      const APP_VERSION = 'v2.17';
+      const APP_VERSION = 'v2.18';
       const APP_BUILD_DATE = '2026年12月29日';
-      const APP_CACHE_NAME = 'hbm-finance-shell-v2-17';
+      const APP_CACHE_NAME = 'hbm-finance-shell-v2-18';
       const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
       let DEFAULT_WA_PHONE = '';
       let waQueue = [];
@@ -1055,7 +1064,7 @@
 
       const LEDGER_CATEGORIES = {
         '月账本 A 收入': ['现金', '银行', '电子支付', '代金券', '业绩'],
-        '月账本 A 支出': ['普通开销', '员工工资补贴', '其他支出'],
+        '月账本 A 支出': ['普通开销', '员工工资补贴', '其他支出', '员工预支工资'],
         '周现金 B': ['周收入', '周支出', '员工预支工资'],
         '会计支出': ['现金支出', '银行支出', '老板薪'],
         '员工台数': ['小时', '脚底', '身体'],
@@ -1234,6 +1243,7 @@
           : (SALARY_STAFF_LIST.length ? SALARY_STAFF_LIST.slice() : []);
         return {
           lastBackupDate: '',
+          lastCashDepositCutoff: '',
           netAssetBase: (cfg && Number.isFinite(Number(cfg.netAssetBase))) ? Number(cfg.netAssetBase) : 0,
           accountingBase: (cfg && Number.isFinite(Number(cfg.accountingBase))) ? Number(cfg.accountingBase) : 0,
           staff: staffNames,
@@ -1260,6 +1270,7 @@
       let currentRecordsLedger = '全部';
       let currentRecordsCategory = '全部';
       let currentRecordsSubFilter = '全部';
+      let currentRecordsPeriod = '全部';
       let currentRecordsReturnView = 'home';
       let currentRecordsReturnTab = null;
       let categoryPickerContext = 'records';
@@ -1337,6 +1348,70 @@
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { toast.classList.add('hidden'); }, 2800);
         try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(35); } catch (err) {}
+      }
+
+      function isSalaryAdvanceRecord(r) {
+        return !!r && (r.ledger === '月账本 A 支出' || r.ledger === '周现金 B') && r.category === '员工预支工资';
+      }
+
+      function playCheckSound(ok) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!window.__hbmAudioCtx) window.__hbmAudioCtx = new AudioCtx();
+          const ctx = window.__hbmAudioCtx;
+          if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+            ctx.resume().catch(function () {});
+          }
+          const now = ctx.currentTime;
+          const seq = ok
+            ? [{ freq: 660, start: 0, dur: 0.08 }, { freq: 880, start: 0.09, dur: 0.14 }]
+            : [{ freq: 310, start: 0, dur: 0.12 }, { freq: 240, start: 0.15, dur: 0.18 }];
+          seq.forEach(function (tone) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = ok ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(tone.freq, now + tone.start);
+            gain.gain.setValueAtTime(0.001, now + tone.start);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + tone.start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + tone.start + tone.dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + tone.start);
+            osc.stop(now + tone.start + tone.dur + 0.02);
+          });
+        } catch (err) {}
+      }
+
+      function getRecordsPeriodOptions() {
+        return [
+          { value: '全部', label: '全部' },
+          { value: '日', label: '日（最新一天）' },
+          { value: '周', label: '周（上次存现后）' },
+          { value: '月', label: '月（最新月份）' }
+        ];
+      }
+
+      function recordMatchesPeriod(r, period, latestDate) {
+        if (!period || period === '全部') return true;
+        if (!r || !r.date) return false;
+        if (period === '日') {
+          return latestDate ? r.date === latestDate : true;
+        }
+        if (period === '月') {
+          return latestDate ? r.date.slice(0, 7) === latestDate.slice(0, 7) : true;
+        }
+        if (period === '周') {
+          const cutoff = state.lastCashDepositCutoff || '';
+          if (cutoff) return r.date > cutoff;
+          if (!latestDate) return true;
+          const dt = new Date(latestDate + 'T00:00:00');
+          if (isNaN(dt.getTime())) return true;
+          dt.setDate(dt.getDate() - 6);
+          const weekStart = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+          return r.date >= weekStart;
+        }
+        return true;
       }
 
       function getActiveRecords() { return state.records.filter(function (r) { return !r.deletedAt; }); }
@@ -1691,6 +1766,8 @@
       function renderParamBases() {
         document.getElementById('param-base-net-asset').value = Number(state.netAssetBase) || 0;
         document.getElementById('param-base-accounting').value = Number(state.accountingBase) || 0;
+        const cutoffEl = document.getElementById('param-base-cutoff');
+        if (cutoffEl) cutoffEl.value = state.lastCashDepositCutoff || '';
       }
 
       function renderParamMassagePrice() {
@@ -1979,10 +2056,12 @@
       document.getElementById('btn-param-bases-save').addEventListener('click', function () {
         state.netAssetBase = round2(Number(document.getElementById('param-base-net-asset').value) || 0);
         state.accountingBase = round2(Number(document.getElementById('param-base-accounting').value) || 0);
+        const cutoffEl = document.getElementById('param-base-cutoff');
+        if (cutoffEl) state.lastCashDepositCutoff = cutoffEl.value || '';
         saveState();
         saveLocalConfig(getCurrentConfigSnapshot());
         renderAll();
-        announce('已保存净资产底数与上报会计师底数。');
+        announce('已保存净资产底数、上报会计师底数与上次存现截止日期。');
       });
 
       document.getElementById('btn-param-mp-add').addEventListener('click', function () {
@@ -2196,6 +2275,34 @@
           return;
         }
 
+        const advPanel = document.getElementById('staff-advance-panel');
+        const advHeading = document.getElementById('staff-advance-heading');
+        const advList = document.getElementById('staff-advance-list');
+        if (advPanel && advHeading && advList) {
+          const staffAdvances = getActiveRecords().filter(function (r) {
+            return isSalaryAdvanceRecord(r) && r.target === currentStaffDetail;
+          }).sort(function (a, b) {
+            return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0);
+          });
+          advPanel.classList.remove('hidden');
+          const advSum = round2(staffAdvances.reduce(function (a, r) { return a + Number(r.value || 0); }, 0));
+          advHeading.textContent = '本月预支工资，共 ' + staffAdvances.length + ' 笔，合计 ' + formatRM(advSum);
+          advList.innerHTML = '';
+          if (!staffAdvances.length) {
+            const emptyAdv = document.createElement('div');
+            emptyAdv.className = 'row-btn';
+            emptyAdv.textContent = '暂无预支工资记录。';
+            advList.appendChild(emptyAdv);
+          } else {
+            staffAdvances.forEach(function (adv) {
+              const row = document.createElement('div');
+              row.className = 'row-btn';
+              row.textContent = adv.date + '，预支 ' + formatRM(adv.value) + (adv.note ? '（' + adv.note + '）' : '');
+              advList.appendChild(row);
+            });
+          }
+        }
+
         filtered.forEach(function (rec) {
           const unitStr = rec.category === '脚底' || rec.category === '身体' ? '台' : '小时';
           const catLabel = rec.category === '小时' ? '其他' : rec.category;
@@ -2267,15 +2374,18 @@
       function updateRecordsActionBar() {
         const btnHome = document.getElementById('btn-records-home');
         const btnCat = document.getElementById('btn-records-category');
+        const btnPeriod = document.getElementById('btn-records-period');
         const btnEdit = document.getElementById('btn-records-edit');
         const btnDone = document.getElementById('btn-records-edit-done');
         const btnDel = document.getElementById('btn-records-delete');
         const shownCat = isSubFilteredRecordView() ? currentRecordsSubFilter : currentRecordsCategory;
         btnCat.textContent = '分类：' + shownCat;
+        if (btnPeriod) btnPeriod.textContent = '时段：' + currentRecordsPeriod;
 
         if (recordsEditMode) {
           btnHome.classList.add('hidden');
           btnCat.classList.add('hidden');
+          if (btnPeriod) btnPeriod.classList.add('hidden');
           btnEdit.classList.add('hidden');
           btnDone.classList.remove('hidden');
           btnDel.classList.remove('hidden');
@@ -2285,6 +2395,7 @@
         } else {
           btnHome.classList.remove('hidden');
           btnCat.classList.remove('hidden');
+          if (btnPeriod) btnPeriod.classList.remove('hidden');
           btnEdit.classList.remove('hidden');
           btnDone.classList.add('hidden');
           btnDel.classList.add('hidden');
@@ -2317,7 +2428,35 @@
         setTimeout(function () { document.getElementById('category-picker-heading').focus(); }, 30);
       }
 
+      function openPeriodPicker() {
+        categoryPickerContext = 'period';
+        const list = document.getElementById('category-picker-list');
+        document.getElementById('category-picker-heading').textContent = '选择时间段';
+        list.innerHTML = '';
+        getRecordsPeriodOptions().forEach(function (opt) {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'row-btn';
+          btn.textContent = opt.value === currentRecordsPeriod ? opt.label + '（当前）' : opt.label;
+          btn.addEventListener('click', function () {
+            currentRecordsPeriod = opt.value;
+            recordsEditMode = false;
+            selectedRecordIds.clear();
+            renderRecords();
+            showView('records', 'records');
+            setTimeout(function () { document.getElementById('records-heading').focus(); }, 30);
+            announce('已切换到时段：' + opt.label + '。');
+          });
+          li.appendChild(btn);
+          list.appendChild(li);
+        });
+        showView('category-picker', 'records');
+        setTimeout(function () { document.getElementById('category-picker-heading').focus(); }, 30);
+      }
+
       function openCategoryPicker() {
+        document.getElementById('category-picker-heading').textContent = '选择分类';
         categoryPickerContext = 'records';
         const list = document.getElementById('category-picker-list');
         list.innerHTML = '';
@@ -2350,7 +2489,10 @@
       }
 
       function renderRecords() {
-        const active = getActiveRecords().filter(function (r) {
+        const allActive = getActiveRecords();
+        const latestDate = getLatestDate(allActive);
+        const active = allActive.filter(function (r) {
+          if (!recordMatchesPeriod(r, currentRecordsPeriod, latestDate)) return false;
           if (currentRecordsLedger === '全部') {
             if (currentRecordsCategory !== '全部' && r.ledger !== currentRecordsCategory) return false;
             return true;
@@ -2380,7 +2522,8 @@
         if (rmSum > 0 && hrSum === 0) totalSummary = '，一共 ' + formatRM(rmSum);
         else if (hrSum > 0 && rmSum === 0) totalSummary = '，一共 ' + formatNum(hrSum) + ' 台';
         else totalSummary = '，共 ' + active.length + ' 条';
-        document.getElementById('records-heading').textContent = baseName + catSuffix + totalSummary;
+        const periodSuffix = currentRecordsPeriod === '全部' ? '' : '，' + currentRecordsPeriod;
+        document.getElementById('records-heading').textContent = baseName + catSuffix + periodSuffix + totalSummary;
 
         updateRecordsActionBar();
 
@@ -2946,10 +3089,13 @@
       // 修复原版“总 盈亏菜单”漏减负号及正负数/整数识别问题，全部数据仅存本机 localStorage
       function calculateFolder08(activeRecords) {
         const incomeTotal = round2(sumLedger(activeRecords, '月账本 A 收入'));
-        const expenseTotal = round2(sumLedger(activeRecords, '月账本 A 支出'));
+        const expenseTotal = round2(activeRecords.filter(function (r) {
+          return r.ledger === '月账本 A 支出' && r.category !== '员工预支工资';
+        }).reduce(function (acc, r) { return acc + (Number(r.value) || 0); }, 0));
         const latestD08 = getLatestDate(activeRecords);
         const latestM08 = latestD08 ? Number(latestD08.slice(5, 7)) : 12;
-        const salaryTotal = round2(calculatePayroll05(activeRecords, latestM08).totalGross);
+        const p05For08 = calculatePayroll05(activeRecords, latestM08);
+        const salaryTotal = round2(p05For08.totalEffectiveGross);
         const voucherTotal = round2(sumLedger(activeRecords, '月账本 A 收入', '代金券'));
         const totalProfitLoss = round2(incomeTotal - expenseTotal - salaryTotal - voucherTotal);
 
@@ -3611,18 +3757,27 @@
           const footPay = round2(footUnits * footBodyRate);
           const bodyPay = round2(bodyUnits * footBodyRate);
           const grossPay = round2(normalPay + footPay + bodyPay);
-          const deduct = SALARY_DEDUCT_MAP[name];
-          const netCash = round2(grossPay + deduct);
+          const deduct = Number(SALARY_DEDUCT_MAP[name]) || 0;
+          const isRegularEmp = SALARY_EMP_LIST.indexOf(name) !== -1;
+          const subsidy = (isRegularEmp && SALARY_EMP_MIN > 0 && grossPay < SALARY_EMP_MIN) ? round2(SALARY_EMP_MIN - grossPay) : 0;
+          const effectiveGross = round2(grossPay + subsidy);
+          const advanceTotal = round2(activeRecords.filter(function (r) {
+            return isSalaryAdvanceRecord(r) && r.target === name;
+          }).reduce(function (acc, r) { return acc + (Number(r.value) || 0); }, 0));
+          const netCash = round2(effectiveGross + deduct - advanceTotal);
           return {
             name: name, totalUnits: totalUnits, normalUnits: normalUnits, footUnits: footUnits, bodyUnits: bodyUnits,
             target: target, hitTarget: hitTarget, normalRate: normalRate, footBodyRate: footBodyRate,
             normalPay: normalPay, footPay: footPay, bodyPay: bodyPay, grossPay: grossPay,
+            subsidy: subsidy, effectiveGross: effectiveGross, advanceTotal: advanceTotal,
             deduct: deduct, netCash: netCash
           };
         });
         const byName = {};
         rows.forEach(function (item) { byName[item.name] = item; });
         const totalGross = round2(rows.reduce(function (acc, r) { return acc + r.grossPay; }, 0));
+        const totalEffectiveGross = round2(rows.reduce(function (acc, r) { return acc + r.effectiveGross; }, 0));
+        const totalAdvance = round2(rows.reduce(function (acc, r) { return acc + r.advanceTotal; }, 0));
 
         const bossItems = SALARY_BOSS_LIST.map(function (n) { return byName[n]; });
         const bossCashTotal = round2(bossItems.reduce(function (acc, r) { return acc + r.netCash; }, 0));
@@ -3649,6 +3804,8 @@
           useFeb: useFeb,
           rows: rows,
           totalGross: totalGross,
+          totalEffectiveGross: totalEffectiveGross,
+          totalAdvance: totalAdvance,
           bossItems: bossItems,
           bossCashTotal: bossCashTotal,
           coupleItems: coupleItems,
@@ -3806,17 +3963,27 @@
         });
         massageLines.push('全部一共 ' + formatNum(massageTotal) + '台');
 
-        const weekIncRecs = activeRecords.filter(function (r) { return r.ledger === '周现金 B' && r.category === '周收入'; });
-        const weekExpRecs = activeRecords.filter(function (r) { return r.ledger === '周现金 B' && r.category === '周支出'; });
+        const weekIncA = activeRecords.filter(function (r) {
+          return r.ledger === '月账本 A 收入' && recordMatchesPeriod(r, '周', latest);
+        });
+        const weekIncRecs = weekIncA.length
+          ? weekIncA
+          : activeRecords.filter(function (r) { return r.ledger === '周现金 B' && r.category === '周收入'; });
+        const weekExpA = activeRecords.filter(function (r) {
+          return r.ledger === '月账本 A 支出' && recordMatchesPeriod(r, '周', latest);
+        });
+        const weekExpRecs = weekExpA.length
+          ? weekExpA
+          : activeRecords.filter(function (r) { return r.ledger === '周现金 B' && (r.category === '周支出' || r.category === '员工预支工资'); });
         const allWeekDates = weekIncRecs.concat(weekExpRecs).map(function (r) { return r.date; }).filter(Boolean).sort();
         const startDay = allWeekDates.length ? Number(allWeekDates[0].slice(8, 10)) : 21;
         const endDay = allWeekDates.length ? Number(allWeekDates[allWeekDates.length - 1].slice(8, 10)) : Number(latest.slice(8, 10));
         const weekIncome = round2(weekIncRecs.reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
-        const bankSum = round2(weekIncRecs.filter(function (r) { return /bank|银行/i.test(r.target || ''); })
+        const bankSum = round2(weekIncRecs.filter(function (r) { return /bank|银行/i.test(r.category || r.target || ''); })
           .reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
-        const epaySum = round2(weekIncRecs.filter(function (r) { return /e-?pay|电子/i.test(r.target || ''); })
+        const epaySum = round2(weekIncRecs.filter(function (r) { return /e-?pay|电子/i.test(r.category || r.target || ''); })
           .reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
-        const voucherSum = round2(weekIncRecs.filter(function (r) { return /voucher|代金券/i.test(r.target || ''); })
+        const voucherSum = round2(weekIncRecs.filter(function (r) { return /voucher|代金券/i.test(r.category || r.target || ''); })
           .reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
         const cashSum = round2(weekIncome - bankSum - epaySum - voucherSum);
         const weekExp = round2(weekExpRecs.reduce(function (a, r) { return a + (Number(r.value) || 0); }, 0));
@@ -3946,7 +4113,7 @@
 
         const writeItems = [
           { label: '速日记录统计', onClick: function () { announce('速日记录统计：待接入 03 速记文件夹。'); } },
-          { label: '速记工量按摩收入', onClick: function () { openWritePanel('write-panel-daily'); } },
+          { label: '速记工量按摩收入', onClick: quickParseFromClipboardOrOpenDaily },
           { label: '写工作量', onClick: function () { openWritePanel('write-panel-manual', '写工作量', '员工台数', '小时'); } },
           { label: '写按摩类', onClick: function () { openWritePanel('write-panel-manual', '写按摩类', '按摩类', '其他'); } },
           { label: '写日收入', onClick: function () { openWritePanel('write-panel-manual', '写日收入', '月账本 A 收入', '现金'); } },
@@ -3955,7 +4122,7 @@
           { label: '写现金支出', onClick: function () { openWritePanel('write-panel-manual', '写现金支出', '月账本 A 支出', '普通开销'); } },
           { label: '写非现支出', onClick: function () { openWritePanel('write-panel-manual', '写非现支出', '月账本 A 支出', '其他支出'); } },
           { label: '写会计支出', onClick: function () { openWritePanel('write-panel-acc12'); } },
-          { label: '写员工现金支出', onClick: function () { openWritePanel('write-panel-manual', '写员工现金支出', '周现金 B', '员工预支工资'); } },
+          { label: '写员工现金支出', onClick: function () { openWritePanel('write-panel-manual', '写员工现金支出', '月账本 A 支出', '员工预支工资'); } },
           { label: '写月现金流', onClick: function () { announce('写月现金流：待接入 02 月现金流文件夹。'); } },
           { label: '银行发薪取值菜单', onClick: function () { announce('银行发薪取值菜单：待接入 05 与 12 文件夹。'); } },
           { label: '写公司日程', onClick: function () { announce('写公司日程：待接入日历写入。'); } },
@@ -4041,6 +4208,7 @@
       });
 
       document.getElementById('btn-records-category').addEventListener('click', openCategoryPicker);
+      document.getElementById('btn-records-period').addEventListener('click', openPeriodPicker);
       document.getElementById('btn-category-picker-cancel').addEventListener('click', function () {
         if (categoryPickerContext === 'staff') {
           showView('staff-detail', null);
@@ -4143,26 +4311,42 @@
           return formatDailyRow(shortDate, displayChannel + ' ' + formatRM(pay.amount), relLabel);
         });
 
+        const diffWorkTtl = result.ttlExpectedCount !== null ? Math.round((result.workTotalHours - result.ttlExpectedCount) * 10) / 10 : 0;
+        const step1Ok = diffWorkTtl === 0;
+        const step1Check = step1Ok
+          ? (result.ttlExpectedCount !== null ? '校验通过：员工总台数与日报总数一致' : '校验通过：已汇总员工总台数')
+          : '校验提醒：员工总台数与日报总数差 ' + Math.abs(diffWorkTtl) + ' 台';
+
+        const diffMassageWork = Math.round((result.massageTotalCount - result.workTotalHours) * 10) / 10;
+        const diffMassageTtl = result.ttlExpectedCount !== null ? Math.round((result.massageTotalCount - result.ttlExpectedCount) * 10) / 10 : 0;
+        const step2Ok = diffMassageWork === 0 && diffMassageTtl === 0;
+        const step2Check = step2Ok
+          ? '校验通过：按摩总台数与员工总台数一致'
+          : '校验提醒：按摩总台数与员工总台数差 ' + Math.abs(diffMassageWork) + ' 台' + (diffMassageTtl !== 0 ? '，与日报总数差 ' + Math.abs(diffMassageTtl) + ' 台' : '');
+
         const diffRm = Math.round((result.incomeTotalAmount - result.massageTotalAmount) * 100) / 100;
-        const diffCount = result.ttlExpectedCount !== null ? Math.round((result.workTotalHours - result.ttlExpectedCount) * 10) / 10 : 0;
-        const checkHint = (diffRm === 0 && diffCount === 0)
-          ? '校验通过'
-          : '校验提醒：收入差额 ' + formatRM(Math.abs(diffRm)) + '，台数差 ' + Math.abs(diffCount) + ' 台';
+        const step3Ok = diffRm === 0;
+        const step3Check = step3Ok
+          ? '校验通过：按摩价格总额与收入总额一致'
+          : '校验提醒：按摩价格总额与收入总额差 ' + formatRM(Math.abs(diffRm));
 
         return [
           {
             title: '工作量，一共 ' + formatNum(result.workTotalHours) + ' 台',
-            meta: '第 1 步，共 3 步' + (result.skippedOff.length ? '（已跳过休息：' + result.skippedOff.join('、') + '）' : ''),
+            meta: '第 1 步，共 3 步。' + step1Check + (result.skippedOff.length ? '（已跳过休息：' + result.skippedOff.join('、') + '）' : ''),
+            checkOk: step1Ok,
             rows: workRows.length ? workRows : ['无工作量记录']
           },
           {
             title: '按摩记录，一共 ' + formatNum(result.massageTotalCount) + ' 台',
-            meta: '第 2 步，共 3 步',
+            meta: '第 2 步，共 3 步。' + step2Check,
+            checkOk: step2Ok,
             rows: massageRows.length ? massageRows : ['无按摩记录']
           },
           {
             title: '月收入，一共 ' + formatRM(result.incomeTotalAmount),
-            meta: '第 3 步，共 3 步（' + checkHint + '，点完成将同时写入 3 本账）',
+            meta: '第 3 步，共 3 步。' + step3Check + '（点完成将写入员工台数、按摩类与月账本 A 收入）',
+            checkOk: step3Ok,
             rows: payRows.length ? payRows : ['无收入记录']
           }
         ];
@@ -4185,6 +4369,7 @@
           listEl.appendChild(li);
         });
         showView('daily-step', 'write');
+        if (typeof step.checkOk === 'boolean') playCheckSound(step.checkOk);
         setTimeout(function () { titleEl.focus(); }, 30);
         announce(step.title + '。' + step.meta + '。');
       }
@@ -4205,8 +4390,7 @@
         });
         p.paymentItems.forEach(function (pay, i) {
           state.records.push({ id: 'r-' + ts + '-pA-' + i, groupId: groupId, date: p.date, ledger: '月账本 A 收入', category: pay.channel, target: '日报入库', value: pay.amount, unit: 'RM', note: '月账本 A', deletedAt: null });
-          state.records.push({ id: 'r-' + ts + '-pB-' + i, groupId: groupId, date: p.date, ledger: '周现金 B', category: '周收入', target: pay.channel, value: pay.amount, unit: 'RM', note: '周现金 B', deletedAt: null });
-          added += 2;
+          added += 1;
         });
         pendingDailyParse = null;
         dailySteps = [];
@@ -4248,6 +4432,32 @@
         document.getElementById('clipboard-input').value = '25 Dec 2026\nIn\nM-3.5\nS-2.5\nB-off\nW-off\nL-1.5\nF-off\nT-2.5 B\nA-off\nI-3\nJ-9\nTtl-10G-10.5R-1B-1.5P=23\n820+1029+59=1,908\nE-1161\nC-747';
         announce('已填入 2026 年 12 月 25 日示例日报。');
       });
+
+      function quickParseFromClipboardOrOpenDaily() {
+        const fallbackToManual = function (msg) {
+          openWritePanel('write-panel-daily');
+          if (msg) announce(msg);
+        };
+        if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+          fallbackToManual('当前浏览器不支持自动读取剪贴板，请手动粘贴日报文字。');
+          return;
+        }
+        navigator.clipboard.readText().then(function (clipText) {
+          const clean = (clipText || '').trim();
+          const result = parseDailyText(clean);
+          if (!result) {
+            document.getElementById('clipboard-input').value = clean;
+            fallbackToManual('剪贴板里没有识别到标准日报格式，请手动粘贴或检查内容。');
+            return;
+          }
+          document.getElementById('clipboard-input').value = clean;
+          pendingDailyParse = result;
+          dailySteps = buildDailySteps(result);
+          openDailyStep(0);
+        }).catch(function () {
+          fallbackToManual('未能自动读取剪贴板，请手动粘贴日报文字。');
+        });
+      }
 
       document.getElementById('btn-parse-daily').addEventListener('click', function () {
         const result = parseDailyText(document.getElementById('clipboard-input').value);
@@ -4323,8 +4533,8 @@
           '电子支付：' + formatRM(sumLedger(active, '月账本 A 收入', '电子支付')),
           '代金券：' + formatRM(sumLedger(active, '月账本 A 收入', '代金券')),
           '业绩：' + formatRM(sumLedger(active, '月账本 A 收入', '业绩')),
-          '普通开销：' + formatRM(sumLedger(active, '月账本 A 支出')),
-          '员工预支工资：' + formatRM(sumLedger(active, '周现金 B', '员工预支工资')),
+          '普通开销：' + formatRM(active.filter(function (r) { return r.ledger === '月账本 A 支出' && r.category !== '员工预支工资'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0)),
+          '员工预支工资：' + formatRM(active.filter(isSalaryAdvanceRecord).reduce(function (a, r) { return a + Number(r.value || 0); }, 0)),
           '会计支出合计：' + formatRM(sumLedger(active, '会计支出'))
         ];
         document.getElementById('report-output').value = lines.join('\n');
