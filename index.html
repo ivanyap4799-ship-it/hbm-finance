@@ -108,7 +108,7 @@
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 14px 16px calc(88px + env(safe-area-inset-bottom, 0px));
+      padding: 14px 16px calc(68px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -205,7 +205,7 @@
     }
 
     textarea { min-height: 112px; resize: vertical; }
-    #clipboard-input { min-height: 220px; padding: 14px; font-size: 16px; line-height: 1.5; }
+    #clipboard-input { min-height: 80px; padding: 10px 12px; font-size: 16px; line-height: 1.45; }
 
     .btn-row {
       display: flex;
@@ -300,13 +300,13 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px));
     }
 
     .nav-btn {
-      height: 50px;
-      max-height: 52px;
-      padding: 4px 4px;
+      height: 38px;
+      max-height: 40px;
+      padding: 2px 4px;
       overflow: hidden;
       border-radius: 10px;
       border: 1px solid transparent;
@@ -404,10 +404,10 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 10px 12px;
+      padding: 6px 10px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
     .period-pager {
@@ -472,9 +472,10 @@
       line-height: 1.1;
     }
     .sticky-bar .btn {
-      min-height: 46px;
-      padding: 8px 12px;
-      font-size: 15px;
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 14px;
     }
   </style>
   <link rel="manifest" href="./manifest.json">
@@ -483,7 +484,7 @@
 </head>
 <body>
   <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast hidden" aria-hidden="true"></div>
 
   <div class="app-shell">
     <div class="app-main" data-zone="content">
@@ -614,8 +615,8 @@
         <div id="write-panel-daily" class="panel hidden">
           <h2 tabindex="-1">速记日报</h2>
           <div class="field-group">
-            <label for="clipboard-input">粘贴日报文字</label>
-            <textarea id="clipboard-input" aria-label="请粘贴日报内容" placeholder="请粘贴日报内容"></textarea>
+            <label for="clipboard-input">请粘贴日报内容</label>
+            <textarea id="clipboard-input" rows="3" aria-label="请粘贴日报内容" placeholder="请粘贴日报内容"></textarea>
           </div>
           <div id="parse-result" class="parse-box hidden" aria-live="polite"></div>
           <div id="parse-confirm-wrap" class="btn-row hidden">
@@ -784,6 +785,10 @@
           <h2>版本信息</h2>
           <p id="app-version-status" class="subtitle"></p>
           <p id="sw-cache-status" class="subtitle"></p>
+          <p id="update-check-status" class="subtitle"></p>
+          <div class="btn-row">
+            <button type="button" id="btn-check-update" class="btn btn-primary">检查并更新应用</button>
+          </div>
         </div>
         <div class="panel">
           <h2>设置分类</h2>
@@ -826,7 +831,7 @@
         <div id="param-panel-general" class="panel hidden">
           <h2 tabindex="-1">通用设置</h2>
           <div class="field-group">
-            <p id="general-volume-status" class="subtitle" style="margin-bottom: 8px;">校验提示音音量：50%</p>
+            <p id="general-volume-status" class="subtitle" style="margin-bottom: 8px;">提示音音量：50%</p>
             <div class="btn-row">
               <button type="button" id="btn-vol-down" class="btn" aria-label="音量减">－ 音量减</button>
               <button type="button" id="btn-vol-up" class="btn" aria-label="音量加">＋ 音量加</button>
@@ -1164,9 +1169,9 @@
     (function () {
       const STORAGE_KEY = 'hbm_finance_vo_video_v3';
       const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
-      const APP_VERSION = 'v2.23';
+      const APP_VERSION = 'v2.24';
       const APP_BUILD_DATE = '2026年12月30日';
-      const APP_CACHE_NAME = 'hbm-finance-shell-v2-23';
+      const APP_CACHE_NAME = 'hbm-finance-shell-v2-24';
       const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
       let DEFAULT_WA_PHONE = '';
       let waQueue = [];
@@ -1551,29 +1556,65 @@
         return currentRecordsLedger === '周现金 B' && (currentRecordsCategory === '周收入' || currentRecordsCategory === '周支出');
       }
 
+      function getAudioMasterBus(ctx, volFactor) {
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(volFactor * 0.95, ctx.currentTime);
+        if (typeof ctx.createDynamicsCompressor === 'function') {
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.setValueAtTime(-12, ctx.currentTime);
+          comp.knee.setValueAtTime(12, ctx.currentTime);
+          comp.ratio.setValueAtTime(6, ctx.currentTime);
+          master.connect(comp);
+          comp.connect(ctx.destination);
+        } else {
+          master.connect(ctx.destination);
+        }
+        return master;
+      }
+
+      function runWhenAudioReady(callback) {
+        const ctx = unlockAudioCtx();
+        if (!ctx) return;
+        if (ctx.state === 'running') {
+          callback(ctx);
+          return;
+        }
+        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+          let fired = false;
+          const timer = setTimeout(function () { fired = true; }, 350);
+          ctx.resume().then(function () {
+            clearTimeout(timer);
+            if (!fired && ctx.state === 'running') callback(ctx);
+          }).catch(function () {
+            clearTimeout(timer);
+          });
+        }
+      }
+
       function playZoneTransitionSound(toZone) {
         try {
           const p = ensurePrefs();
           if (!p.zoneSoundEnabled) return;
           const volFactor = (Number(p.soundVolume) || 0) / 100;
           if (volFactor <= 0) return;
-          const ctx = unlockAudioCtx();
-          if (!ctx || ctx.state !== 'running') return;
-          const now = ctx.currentTime + 0.005;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          const isBottom = toZone === 'bottom';
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(isBottom ? 440 : 660, now);
-          const peak = Math.min(0.16, volFactor * (isBottom ? 0.14 : 0.12));
-          const dur = isBottom ? 0.065 : 0.055;
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(peak, now + 0.008);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + dur + 0.01);
+          runWhenAudioReady(function (ctx) {
+            const master = getAudioMasterBus(ctx, volFactor);
+            const now = ctx.currentTime + 0.01;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            // Same loudness target as playCheckSound (triangle @ 0.50 through shared master + compressor)
+            const freq = toZone === 'bottom' ? 440 : (toZone === 'top' ? 587.33 : 659.25);
+            const dur = 0.085;
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.50, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(master);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+          });
         } catch (err) {}
       }
 
@@ -1691,59 +1732,38 @@
 
       function playCheckSound(ok) {
         try {
-          const ctx = unlockAudioCtx();
-          if (!ctx) return;
           const prefs = ensurePrefs();
           const volFactor = prefs.soundVolume / 100;
           if (volFactor <= 0) return;
-          const master = ctx.createGain();
-          master.gain.setValueAtTime(volFactor * 0.95, ctx.currentTime);
-          if (typeof ctx.createDynamicsCompressor === 'function') {
-            const comp = ctx.createDynamicsCompressor();
-            comp.threshold.setValueAtTime(-10, ctx.currentTime);
-            comp.knee.setValueAtTime(12, ctx.currentTime);
-            comp.ratio.setValueAtTime(6, ctx.currentTime);
-            master.connect(comp);
-            comp.connect(ctx.destination);
-          } else {
-            master.connect(ctx.destination);
-          }
-          const now = ctx.currentTime + 0.02;
-          // 校验通过：类似 iPhone 收到信息的清脆三连音（G5 -> C6 -> E6）
-          // 有差额提醒：明显较低的三声下行提醒音（E4 -> C#4 -> A3）
-          const seq = ok
-            ? [
-                { freq: 783.99, start: 0.00, dur: 0.38, vol: 0.55 },
-                { freq: 1046.50, start: 0.16, dur: 0.42, vol: 0.58 },
-                { freq: 1318.51, start: 0.32, dur: 0.68, vol: 0.62 }
-              ]
-            : [
-                { freq: 329.63, start: 0.00, dur: 0.28, vol: 0.55 },
-                { freq: 277.18, start: 0.20, dur: 0.28, vol: 0.55 },
-                { freq: 220.00, start: 0.40, dur: 0.50, vol: 0.60 }
-              ];
-          seq.forEach(function (tone) {
-            const osc = ctx.createOscillator();
-            const overtone = ctx.createOscillator();
-            const gain = ctx.createGain();
-            const ovGain = ctx.createGain();
-            osc.type = ok ? 'triangle' : 'sawtooth';
-            overtone.type = 'sine';
-            osc.frequency.setValueAtTime(tone.freq, now + tone.start);
-            overtone.frequency.setValueAtTime(ok ? tone.freq * 2 : tone.freq, now + tone.start);
-            gain.gain.setValueAtTime(0.001, now + tone.start);
-            gain.gain.exponentialRampToValueAtTime(tone.vol, now + tone.start + 0.014);
-            gain.gain.exponentialRampToValueAtTime(tone.vol * 0.45, now + tone.start + tone.dur * 0.35);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + tone.start + tone.dur);
-            ovGain.gain.setValueAtTime(ok ? 0.22 : 0.30, now + tone.start);
-            osc.connect(gain);
-            overtone.connect(ovGain);
-            ovGain.connect(gain);
-            gain.connect(master);
-            osc.start(now + tone.start);
-            overtone.start(now + tone.start);
-            osc.stop(now + tone.start + tone.dur + 0.04);
-            overtone.stop(now + tone.start + tone.dur + 0.04);
+          runWhenAudioReady(function (ctx) {
+            const master = getAudioMasterBus(ctx, volFactor);
+            const now = ctx.currentTime + 0.015;
+            // All tones calibrated to equal perceived dB via shared master + compressor
+            const seq = ok
+              ? [
+                  { freq: 783.99, start: 0.00, dur: 0.34, vol: 0.50 },
+                  { freq: 1046.50, start: 0.15, dur: 0.38, vol: 0.50 },
+                  { freq: 1318.51, start: 0.30, dur: 0.58, vol: 0.50 }
+                ]
+              : [
+                  { freq: 329.63, start: 0.00, dur: 0.26, vol: 0.50 },
+                  { freq: 277.18, start: 0.18, dur: 0.26, vol: 0.50 },
+                  { freq: 220.00, start: 0.36, dur: 0.44, vol: 0.50 }
+                ];
+            seq.forEach(function (tone) {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(tone.freq, now + tone.start);
+              gain.gain.setValueAtTime(0.001, now + tone.start);
+              gain.gain.exponentialRampToValueAtTime(tone.vol, now + tone.start + 0.014);
+              gain.gain.exponentialRampToValueAtTime(tone.vol * 0.48, now + tone.start + tone.dur * 0.35);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + tone.start + tone.dur);
+              osc.connect(gain);
+              gain.connect(master);
+              osc.start(now + tone.start);
+              osc.stop(now + tone.start + tone.dur + 0.03);
+            });
           });
         } catch (err) {}
       }
@@ -2334,7 +2354,7 @@
       function renderGeneralSettings() {
         const p = ensurePrefs();
         const vs = document.getElementById('general-volume-status');
-        if (vs) vs.textContent = p.soundVolume === 0 ? '校验提示音音量：已静音（0%）' : ('校验提示音音量：' + p.soundVolume + '%');
+        if (vs) vs.textContent = p.soundVolume === 0 ? '提示音音量：已静音（0%）' : ('提示音音量：' + p.soundVolume + '%');
         const dp = document.getElementById('general-default-period');
         if (dp) dp.value = p.defaultPeriod;
         const ap = document.getElementById('general-auto-paste');
@@ -2352,7 +2372,7 @@
         saveState();
         renderGeneralSettings();
         if (p.soundVolume > 0) playCheckSound(true);
-        announce(p.soundVolume === 0 ? '校验提示音已静音。' : ('音量已调到 ' + p.soundVolume + '%。'));
+        announce(p.soundVolume === 0 ? '提示音已静音。' : ('提示音音量已调到 ' + p.soundVolume + '%。'));
       });
 
       document.getElementById('btn-vol-up').addEventListener('click', function () {
@@ -2361,7 +2381,7 @@
         saveState();
         renderGeneralSettings();
         playCheckSound(true);
-        announce('音量已调到 ' + p.soundVolume + '%。');
+        announce('提示音音量已调到 ' + p.soundVolume + '%。');
       });
 
       document.getElementById('general-default-period').addEventListener('change', function () {
@@ -3570,7 +3590,11 @@
           setTimeout(function () {
             if (clipEl) {
               clipEl.focus();
-              announce('请粘贴日报内容');
+              setTimeout(function () {
+                if (!document.getElementById('write-panel-daily').classList.contains('hidden')) {
+                  announce('请粘贴日报内容');
+                }
+              }, 380);
             }
           }, 40);
           return;
@@ -3669,9 +3693,74 @@
 
       updateLocalConfigStatus();
 
+      let __hbmSwReg = null;
+      let __hbmReloadingForSw = false;
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js').catch(function () {});
+          navigator.serviceWorker.register('./sw.js').then(function (reg) {
+            __hbmSwReg = reg;
+          }).catch(function () {});
+        });
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (__hbmReloadingForSw) return;
+          __hbmReloadingForSw = true;
+          window.location.reload();
+        });
+      }
+
+      const btnCheckUpdate = document.getElementById('btn-check-update');
+      if (btnCheckUpdate) {
+        btnCheckUpdate.addEventListener('click', function () {
+          const st = document.getElementById('update-check-status');
+          const setMsg = function (msg) {
+            if (st) st.textContent = msg;
+            announce(msg);
+          };
+          btnCheckUpdate.disabled = true;
+          setMsg('正在检查最新版本...');
+          const tasks = [];
+          if (__hbmSwReg && typeof __hbmSwReg.update === 'function') {
+            tasks.push(__hbmSwReg.update().catch(function () {}));
+          } else if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistration === 'function') {
+            tasks.push(navigator.serviceWorker.getRegistration().then(function (r) {
+              if (r && typeof r.update === 'function') return r.update();
+            }).catch(function () {}));
+          }
+          let remoteOk = false;
+          tasks.push(
+            fetch('./index.html?t=' + Date.now(), { cache: 'no-store' })
+              .then(function (resp) {
+                if (resp && resp.ok) remoteOk = true;
+              })
+              .catch(function () {})
+          );
+          Promise.all(tasks).then(function () {
+            if (!remoteOk && !navigator.onLine) {
+              btnCheckUpdate.disabled = false;
+              setMsg('当前处于离线状态，无法检查更新。');
+              return null;
+            }
+            if ('caches' in window && typeof caches.keys === 'function') {
+              return caches.keys().then(function (keys) {
+                return Promise.all(
+                  keys.filter(function (k) { return k.indexOf('hbm-finance-shell-') === 0; })
+                    .map(function (k) { return caches.delete(k); })
+                );
+              });
+            }
+            return null;
+          }).then(function (deleted) {
+            if (deleted === null && !remoteOk && !navigator.onLine) return;
+            setMsg('已清理旧网页缓存，正在刷新到最新版（本地账本与配置完全保留）。');
+            setTimeout(function () {
+              const url = new URL(window.location.href);
+              url.searchParams.set('_u', String(Date.now()));
+              window.location.replace(url.toString());
+            }, 450);
+          }).catch(function () {
+            btnCheckUpdate.disabled = false;
+            setMsg('检查更新失败，请稍后重试。');
+          });
         });
       }
 
@@ -5099,6 +5188,7 @@
       });
 
       document.getElementById('clipboard-input').addEventListener('paste', function () {
+        unlockAudioCtx();
         const p = ensurePrefs();
         if (!p.autoParseOnPaste) return;
         if (autoParseTimer) clearTimeout(autoParseTimer);
@@ -5332,23 +5422,32 @@
         });
       }
 
-      // Cross-zone subtle sound transition listener (all pages)
+      // Global audio warmup on first user gesture so iOS Safari keeps AudioContext ready
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (evtName) {
+        document.addEventListener(evtName, function () { unlockAudioCtx(); }, { capture: true, passive: true });
+      });
+
+      // Cross-zone sound transition listener (all pages, all directions, pointer + click + focus)
       let __lastFocusedZone = null;
-      document.addEventListener('focusin', function (e) {
+      let __lastZoneSoundAt = 0;
+      function handleZoneEvent(e) {
         const t = e.target;
         if (!t || typeof t.closest !== 'function') return;
         const zoneEl = t.closest('[data-zone]');
         const newZone = zoneEl ? zoneEl.getAttribute('data-zone') : null;
         if (!newZone) return;
         if (__lastFocusedZone && __lastFocusedZone !== newZone) {
-          if (__lastFocusedZone === 'top' && newZone === 'content') {
-            playZoneTransitionSound('content');
-          } else if (__lastFocusedZone === 'content' && newZone === 'bottom') {
-            playZoneTransitionSound('bottom');
+          const nowMs = Date.now();
+          if (nowMs - __lastZoneSoundAt > 90) {
+            __lastZoneSoundAt = nowMs;
+            playZoneTransitionSound(newZone);
           }
         }
         __lastFocusedZone = newZone;
-      }, true);
+      }
+      document.addEventListener('focusin', handleZoneEvent, true);
+      document.addEventListener('pointerdown', handleZoneEvent, true);
+      document.addEventListener('click', handleZoneEvent, true);
 
       document.getElementById('btn-reset-demo').addEventListener('click', function () {
         openModal('清空当前本地账本记录？', '清空前建议先导出备份。基础配置不会被清空。', '好', function () {

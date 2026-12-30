@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hbm-finance-shell-v2-23';
+const CACHE_NAME = 'hbm-finance-shell-v2-24';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', function (event) {
@@ -25,6 +25,30 @@ self.addEventListener('activate', function (event) {
 
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  const isSameOrigin = reqUrl.origin === self.location.origin;
+  const isHtmlNav = event.request.mode === 'navigate' ||
+    (isSameOrigin && (reqUrl.pathname.endsWith('/') || reqUrl.pathname.endsWith('.html')));
+
+  // Network-first for HTML navigation so updates appear immediately when online
+  if (isHtmlNav) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-cache' }).then(function (resp) {
+        if (resp && resp.status === 200) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then(function (cache) { cache.put('./index.html', copy); });
+        }
+        return resp;
+      }).catch(function () {
+        return caches.match(event.request).then(function (c) {
+          return c || caches.match('./index.html');
+        });
+      })
+    );
+    return;
+  }
+
+  // Cache-first for static assets like manifest.json
   event.respondWith(
     caches.match(event.request).then(function (cached) {
       return cached || fetch(event.request).then(function (resp) {
