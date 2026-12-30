@@ -107,7 +107,7 @@
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 14px 16px 20px;
+      padding: 14px 16px calc(88px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -204,6 +204,7 @@
     }
 
     textarea { min-height: 112px; resize: vertical; }
+    #clipboard-input { min-height: 220px; padding: 14px; font-size: 16px; line-height: 1.5; }
 
     .btn-row {
       display: flex;
@@ -282,7 +283,10 @@
     .record-meta { font-size: 14px; color: var(--text-muted); margin: 0; }
 
     .bottom-nav {
-      flex-shrink: 0;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
       width: 100%;
       background: var(--surface);
       border-top: 1px solid var(--border);
@@ -299,8 +303,10 @@
     }
 
     .nav-btn {
-      min-height: 52px;
-      padding: 6px 4px;
+      height: 50px;
+      max-height: 52px;
+      padding: 4px 4px;
+      overflow: hidden;
       border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
@@ -598,25 +604,20 @@
       </div>
 
       <div id="view-write" class="hidden">
-        <div class="btn-row" style="margin-top: 0;">
-          <button type="button" id="btn-write-home" class="btn">返回账本首页</button>
-          <button type="button" id="btn-write-back-menu" class="btn hidden">返回写记录菜单</button>
+        <div class="sticky-bar">
+          <button type="button" id="btn-write-home" class="btn">返回</button>
+          <button type="button" id="btn-write-back-menu" class="btn hidden">返回</button>
+          <button type="button" id="btn-parse-daily" class="btn btn-primary hidden">识别日报</button>
         </div>
         <div id="write-menu-panel" class="panel">
           <h2>写记录菜单</h2>
           <ul id="write-menu-list" class="list-stack"></ul>
         </div>
         <div id="write-panel-daily" class="panel hidden">
-          <h2 tabindex="-1">速记工量按摩收入（粘贴识别日报）</h2>
+          <h2 tabindex="-1">速记日报</h2>
           <div class="field-group">
             <label for="clipboard-input">粘贴日报文字</label>
-            <textarea id="clipboard-input" placeholder="粘贴你的真实日报，例如：&#10;27 Dec 2026&#10;In&#10;M-3.5&#10;S-7&#10;Ttl-12.5G-6R-1.5P=20&#10;1025+588=1,613&#10;E-1179&#10;C-434"></textarea>
-          </div>
-          <div class="btn-row">
-            <button type="button" id="btn-fill-sample-27" class="btn">填入 27 日示例</button>
-            <button type="button" id="btn-fill-sample" class="btn">填入 26 日示例</button>
-            <button type="button" id="btn-fill-sample-25" class="btn">填入 25 日示例</button>
-            <button type="button" id="btn-parse-daily" class="btn btn-primary">识别日报</button>
+            <textarea id="clipboard-input" placeholder="在这里粘贴日报文字，粘贴后将自动识别，也可点顶部控制栏的识别日报按钮。"></textarea>
           </div>
           <div id="parse-result" class="parse-box hidden" aria-live="polite"></div>
           <div id="parse-confirm-wrap" class="btn-row hidden">
@@ -847,6 +848,16 @@
               <input id="general-auto-paste" type="checkbox" checked>
               <span>粘贴框一粘贴就自动识别日报</span>
             </label>
+          </div>
+          <div class="field-group" style="margin-top: 12px;">
+            <label for="general-auto-paste-delay">粘贴后自动识别延迟</label>
+            <select id="general-auto-paste-delay">
+              <option value="0">立即（0 秒）</option>
+              <option value="0.5">0.5 秒</option>
+              <option value="1" selected>1 秒</option>
+              <option value="1.5">1.5 秒</option>
+              <option value="2">2 秒</option>
+            </select>
           </div>
         </div>
 
@@ -1154,9 +1165,9 @@
     (function () {
       const STORAGE_KEY = 'hbm_finance_vo_video_v3';
       const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
-      const APP_VERSION = 'v2.21';
+      const APP_VERSION = 'v2.22';
       const APP_BUILD_DATE = '2026年12月30日';
-      const APP_CACHE_NAME = 'hbm-finance-shell-v2-21';
+      const APP_CACHE_NAME = 'hbm-finance-shell-v2-22';
       const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
       let DEFAULT_WA_PHONE = '';
       let waQueue = [];
@@ -1354,7 +1365,7 @@
         return {
           lastBackupDate: '',
           lastCashDepositCutoff: '',
-          prefs: { soundVolume: 50, defaultPeriod: '全部', autoParseOnPaste: true },
+          prefs: { soundVolume: 50, defaultPeriod: '全部', autoParseOnPaste: true, autoParseDelaySec: 1 },
           netAssetBase: (cfg && Number.isFinite(Number(cfg.netAssetBase))) ? Number(cfg.netAssetBase) : 0,
           accountingBase: (cfg && Number.isFinite(Number(cfg.accountingBase))) ? Number(cfg.accountingBase) : 0,
           staff: staffNames,
@@ -1389,6 +1400,7 @@
       let recordsEditMode = false;
       let selectedRecordIds = new Set();
       let pendingDailyParse = null;
+      let autoParseTimer = null;
       let modalConfirmCallback = null;
       let currentViewName = 'home';
       let currentNavTab = null;
@@ -1444,10 +1456,16 @@
 
       function formatHours(num) { return formatNum(num) + ' 小时'; }
 
-      function daysSince(isoDate) {
+      function signedDaysFromToday(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return NaN;
         const then = new Date(isoDate + 'T00:00:00');
-        const now = new Date('2026-12-27T00:00:00');
-        return Math.max(0, Math.round((now.getTime() - then.getTime()) / (1000 * 60 * 60 * 24)));
+        const now = new Date(getTodayIso() + 'T00:00:00');
+        return Math.round((now.getTime() - then.getTime()) / (1000 * 60 * 60 * 24));
+      }
+
+      function daysSince(isoDate) {
+        const d = signedDaysFromToday(isoDate);
+        return Number.isFinite(d) ? Math.max(0, d) : 0;
       }
 
       function announce(message) {
@@ -1464,12 +1482,15 @@
 
       function ensurePrefs() {
         if (!state.prefs || typeof state.prefs !== 'object') {
-          state.prefs = { soundVolume: 50, defaultPeriod: '全部', autoParseOnPaste: true };
+          state.prefs = { soundVolume: 50, defaultPeriod: '全部', autoParseOnPaste: true, autoParseDelaySec: 1 };
         }
         if (!Number.isFinite(Number(state.prefs.soundVolume))) state.prefs.soundVolume = 50;
         state.prefs.soundVolume = Math.max(0, Math.min(100, Math.round(Number(state.prefs.soundVolume) / 10) * 10));
         if (!state.prefs.defaultPeriod) state.prefs.defaultPeriod = '全部';
         if (typeof state.prefs.autoParseOnPaste !== 'boolean') state.prefs.autoParseOnPaste = true;
+        const allowedDelays = [0, 0.5, 1, 1.5, 2];
+        const curDelay = Number(state.prefs.autoParseDelaySec);
+        state.prefs.autoParseDelaySec = allowedDelays.indexOf(curDelay) !== -1 ? curDelay : 1;
         return state.prefs;
       }
 
@@ -1489,7 +1510,21 @@
         const parts = isoDate.split('-');
         const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
         const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-        return Number(parts[1]) + '月' + Number(parts[2]) + '号，' + weekdays[dt.getDay()];
+        const rel = getRelativeDayLabel(isoDate);
+        return Number(parts[1]) + '月' + Number(parts[2]) + '号，' + weekdays[dt.getDay()] + (rel ? '，' + rel : '');
+      }
+
+      function getWeekBoundsMonSun(anchorIso) {
+        const base = (anchorIso && /^\d{4}-\d{2}-\d{2}$/.test(anchorIso)) ? anchorIso : getTodayIso();
+        const parts = base.split('-');
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const offsetFromMon = (dt.getDay() + 6) % 7;
+        const startDt = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - offsetFromMon);
+        const endDt = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + 6);
+        const toIso = function (d) {
+          return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        };
+        return { startIso: toIso(startDt), endIso: toIso(endDt) };
       }
 
       function formatWeekRangeCN(startIso, endIso) {
@@ -2195,6 +2230,8 @@
         if (dp) dp.value = p.defaultPeriod;
         const ap = document.getElementById('general-auto-paste');
         if (ap) ap.checked = !!p.autoParseOnPaste;
+        const ad = document.getElementById('general-auto-paste-delay');
+        if (ad) ad.value = String(p.autoParseDelaySec);
       }
 
       document.getElementById('btn-vol-down').addEventListener('click', function () {
@@ -2228,6 +2265,13 @@
         p.autoParseOnPaste = !!this.checked;
         saveState();
         announce(p.autoParseOnPaste ? '已开启粘贴后自动识别日报。' : '已关闭粘贴后自动识别日报。');
+      });
+
+      document.getElementById('general-auto-paste-delay').addEventListener('change', function () {
+        const p = ensurePrefs();
+        p.autoParseDelaySec = Number(this.value);
+        saveState();
+        announce(p.autoParseDelaySec === 0 ? '粘贴后自动识别延迟已设为立即识别。' : ('粘贴后自动识别延迟已设为 ' + p.autoParseDelaySec + ' 秒。'));
       });
       document.getElementById('btn-param-staff-hub').addEventListener('click', function () { openParamEditor('param-panel-staff-hub'); });
       document.getElementById('btn-param-emp-min').addEventListener('click', function () { openParamEditor('param-panel-emp-min'); });
@@ -2592,9 +2636,7 @@
           const unitStr = rec.category === '脚底' || rec.category === '身体' ? '台' : '小时';
           const catLabel = rec.category === '小时' ? '其他' : rec.category;
           const shortDate = formatShortDate(rec.date);
-          const relLabel = getRelativeDayLabel(rec.date);
-          const tailDate = relLabel || rec.date.replace(/-/g, '/');
-          const lineText = shortDate + '，' + rec.target + ' ' + catLabel + ' ' + formatNum(rec.value) + ' ' + unitStr + '，' + tailDate;
+          const lineText = shortDate + '，' + rec.target + ' ' + catLabel + ' ' + formatNum(rec.value) + ' ' + unitStr;
 
           if (staffEditMode) {
             const label = document.createElement('label');
@@ -2821,21 +2863,18 @@
             btnNext.disabled = recordsCursorDate >= mb.lastIso;
           }
         } else if (currentRecordsPeriod === '周') {
-          const dayNum = Number(recordsCursorDate.slice(8, 10));
-          const wStartDay = Math.floor((dayNum - 1) / 7) * 7 + 1;
-          const wEndDay = Math.min(mb.lastDay, wStartDay + 6);
-          const ymPrefix = recordsCursorDate.slice(0, 7) + '-';
-          weekStartIso = ymPrefix + String(wStartDay).padStart(2, '0');
-          weekEndIso = ymPrefix + String(wEndDay).padStart(2, '0');
+          const wb = getWeekBoundsMonSun(recordsCursorDate);
+          weekStartIso = wb.startIso;
+          weekEndIso = wb.endIso;
           if (pager) pager.classList.remove('hidden');
           if (pagerLabel) pagerLabel.textContent = formatWeekRangeCN(weekStartIso, weekEndIso);
           if (btnPrev) {
             btnPrev.textContent = '上一周';
-            btnPrev.disabled = wStartDay <= 1;
+            btnPrev.disabled = false;
           }
           if (btnNext) {
             btnNext.textContent = '下一周';
-            btnNext.disabled = wEndDay >= mb.lastDay;
+            btnNext.disabled = false;
           }
         } else {
           if (pager) pager.classList.add('hidden');
@@ -3183,28 +3222,71 @@
 
         const afterTtlMatch = upperRaw.match(/(?:TTL|TOTAL)[^\n]*\n([\s\S]*)/);
         let incomeTotalAmount = 0;
+        let expectedReportSum = null;
+        let truncatedDuplicate = false;
+        const monthWordRe = /\b(?:JAN|JANUARY|FEB|FEBRUARY|MAR|MARCH|APR|APRIL|MAY|JUN|JUNE|JUL|JULY|AUG|AUGUST|SEP|SEPT|SEPTEMBER|OCT|OCTOBER|NOV|NOVEMBER|DEC|DECEMBER)\b/;
+        const isStandaloneDateOrIn = function (s) {
+          if (/^IN$/.test(s)) return true;
+          if (/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(s)) return true;
+          if (/^\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}$/.test(s)) return true;
+          if (/^\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*[日号]?$/.test(s)) return true;
+          if (/^\d{1,2}\s*月\s*\d{1,2}\s*[日号]?$/.test(s)) return true;
+          if (monthWordRe.test(s) && /\d/.test(s) && !/^-?[A-Z][,.:/-]*\d/.test(s.replace(/\s+/g, ''))) return true;
+          return false;
+        };
         if (afterTtlMatch && afterTtlMatch[1]) {
-          afterTtlMatch[1].split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (pLine) {
+          const pLines = afterTtlMatch[1].split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+          for (let pi = 0; pi < pLines.length; pi++) {
+            const pLine = pLines[pi];
+            if (isStandaloneDateOrIn(pLine)) {
+              truncatedDuplicate = true;
+              break;
+            }
+            const sumM = pLine.match(/^\d[\d.,+\s]*=\s*([\d,]+(?:\.\d+)?)$/);
+            if (sumM && expectedReportSum === null) {
+              expectedReportSum = Number(sumM[1].replace(/,/g, ''));
+              continue;
+            }
+            const hasGluedDate = monthWordRe.test(pLine) || /\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b/.test(pLine) || /\d{1,2}\s*月\s*\d{1,2}\s*[日号]?/.test(pLine);
             const cleaned = pLine.replace(/\s+/g, '');
-            if (!/^-?[A-Z][,.:/-]*\d/.test(cleaned)) return;
+            if (!/^-?[A-Z][,.:/-]*\d/.test(cleaned)) {
+              if (hasGluedDate) { truncatedDuplicate = true; break; }
+              continue;
+            }
             const codeM = cleaned.match(/[A-Z]+/);
             const numM = cleaned.match(/\d[\d,]*(?:\.\d+)?/);
-            if (!codeM || !numM) return;
+            if (!codeM || !numM) continue;
             const code = codeM[0];
-            if (!PAYMENT_GROUP[code]) return;
-            let amt = Number(numM[0].replace(/,/g, ''));
+            if (!PAYMENT_GROUP[code]) continue;
+            let rawNumStr = numM[0].replace(/,/g, '');
+            if (hasGluedDate) {
+              truncatedDuplicate = true;
+              const gluedDayMatch = pLine.match(/(\d{1,2})(?:ST|ND|RD|TH)?[\s-]+(?:JAN|JANUARY|FEB|FEBRUARY|MAR|MARCH|APR|APRIL|MAY|JUN|JUNE|JUL|JULY|AUG|AUGUST|SEP|SEPT|SEPTEMBER|OCT|OCTOBER|NOV|NOVEMBER|DEC|DECEMBER)\b/);
+              if (expectedReportSum !== null) {
+                const need = Math.round((expectedReportSum - incomeTotalAmount) * 100) / 100;
+                const cand1 = rawNumStr.length > 1 ? Number(rawNumStr.slice(0, -1)) : NaN;
+                const cand2 = rawNumStr.length > 2 ? Number(rawNumStr.slice(0, -2)) : NaN;
+                if (Number.isFinite(cand2) && Math.abs(cand2 - need) < 0.01) rawNumStr = rawNumStr.slice(0, -2);
+                else if (Number.isFinite(cand1) && Math.abs(cand1 - need) < 0.01) rawNumStr = rawNumStr.slice(0, -1);
+                else if (gluedDayMatch && rawNumStr.endsWith(gluedDayMatch[1]) && rawNumStr.length > gluedDayMatch[1].length) rawNumStr = rawNumStr.slice(0, -gluedDayMatch[1].length);
+              } else if (gluedDayMatch && rawNumStr.endsWith(gluedDayMatch[1]) && rawNumStr.length > gluedDayMatch[1].length) {
+                rawNumStr = rawNumStr.slice(0, -gluedDayMatch[1].length);
+              }
+            }
+            let amt = Number(rawNumStr);
             if (cleaned.startsWith('-C')) amt = -amt;
             amt = Math.round(amt * 100) / 100;
             paymentItems.push({ code: code, channel: PAYMENT_GROUP[code], amount: amt });
             incomeTotalAmount = Math.round((incomeTotalAmount + amt) * 100) / 100;
-          });
+            if (hasGluedDate) break;
+          }
         }
 
         if (!inMatch && !ttlLineMatch && !paymentItems.length) return null;
         const workTotalHours = Math.round(workItems.reduce(function (acc, x) { return acc + x.value; }, 0) * 10) / 10;
         return {
           date: dateIso,
-          dateFound: dateFound, workItems: workItems, skippedOff: skippedOff, workTotalHours: workTotalHours,
+          dateFound: dateFound, truncatedDuplicate: truncatedDuplicate, workItems: workItems, skippedOff: skippedOff, workTotalHours: workTotalHours,
           massageItems: massageItems, massageGrouped: massageGrouped, ttlExpectedCount: ttlExpectedCount,
           massageTotalCount: massageTotalCount, massageTotalAmount: massageTotalAmount,
           paymentItems: paymentItems, incomeTotalAmount: incomeTotalAmount, raw: raw
@@ -3326,6 +3408,8 @@
         document.getElementById('write-panel-manual').classList.add('hidden');
         document.getElementById('btn-write-back-menu').classList.add('hidden');
         document.getElementById('btn-write-home').classList.remove('hidden');
+        document.getElementById('btn-parse-daily').classList.add('hidden');
+        if (autoParseTimer) { clearTimeout(autoParseTimer); autoParseTimer = null; }
       }
 
       function openWritePanel(panelId, headingText, presetLedger, presetCategory) {
@@ -3344,6 +3428,19 @@
           renderCategoryOptions();
           if (presetCategory) document.getElementById('entry-category').value = presetCategory;
           document.getElementById('manual-panel-heading').textContent = headingText || '手动记一笔';
+        }
+        const parseBtn = document.getElementById('btn-parse-daily');
+        if (parseBtn) parseBtn.classList.toggle('hidden', panelId !== 'write-panel-daily');
+        if (panelId === 'write-panel-daily') {
+          if (autoParseTimer) { clearTimeout(autoParseTimer); autoParseTimer = null; }
+          const clipEl = document.getElementById('clipboard-input');
+          if (clipEl) clipEl.value = '';
+          const pr = document.getElementById('parse-result');
+          if (pr) pr.classList.add('hidden');
+          const pcw = document.getElementById('parse-confirm-wrap');
+          if (pcw) pcw.classList.add('hidden');
+          setTimeout(function () { if (clipEl) clipEl.focus(); }, 30);
+          return;
         }
         if (panelId === 'write-panel-acc11') { renderAcc11Checklist(); }
         if (panelId === 'write-panel-acc12') { renderAcc12Selectors(); }
@@ -4517,7 +4614,7 @@
 
         const writeItems = [
           { label: '速日记录统计', onClick: function () { announce('速日记录统计：待接入 03 速记文件夹。'); } },
-          { label: '速记工量按摩收入', onClick: quickParseFromClipboardOrOpenDaily },
+          { label: '速记工量按摩收入', onClick: function () { openWritePanel('write-panel-daily'); } },
           { label: '写工作量', onClick: function () { openWritePanel('write-panel-manual', '写工作量', '员工台数', '小时'); } },
           { label: '写按摩类', onClick: function () { openWritePanel('write-panel-manual', '写按摩类', '按摩类', '其他'); } },
           { label: '写日收入', onClick: function () { openWritePanel('write-panel-manual', '写日收入', '月账本 A 收入', '现金'); } },
@@ -4709,41 +4806,40 @@
 
       function getRelativeDayLabel(isoDate) {
         if (!isoDate) return '';
-        const d = daysSince(isoDate);
+        const d = signedDaysFromToday(isoDate);
         if (d === 0) return '今天';
         if (d === 1) return '昨天';
-        if (d === 2) return '前天';
         return '';
       }
 
-      function formatDailyRow(shortDate, mainText, relLabel) {
-        return relLabel ? shortDate + '，' + mainText + '，' + relLabel : shortDate + '，' + mainText;
+      function formatDailyRow(shortDate, mainText) {
+        return shortDate + '，' + mainText;
       }
 
       function buildDailySteps(result) {
         const shortDate = formatShortDate(result.date);
-        const relLabel = getRelativeDayLabel(result.date);
+        const dupNote = result.truncatedDuplicate ? '检测到多份内容，已只读取第 1 份日报。' : '';
 
         const workRows = result.workItems.slice().reverse().map(function (w) {
-          return formatDailyRow(shortDate, w.label, relLabel);
+          return formatDailyRow(shortDate, w.label);
         });
 
         const groupOrder = ['配套', '精油', '身体', '脚底', '其他'];
         const massageRows = [];
         groupOrder.forEach(function (grp) {
           if (result.massageGrouped[grp]) {
-            massageRows.push(formatDailyRow(shortDate, grp + ' ' + formatNum(result.massageGrouped[grp]) + ' 台', relLabel));
+            massageRows.push(formatDailyRow(shortDate, grp + ' ' + formatNum(result.massageGrouped[grp]) + ' 台'));
           }
         });
         Object.keys(result.massageGrouped).forEach(function (grp) {
           if (groupOrder.indexOf(grp) === -1) {
-            massageRows.push(formatDailyRow(shortDate, grp + ' ' + formatNum(result.massageGrouped[grp]) + ' 台', relLabel));
+            massageRows.push(formatDailyRow(shortDate, grp + ' ' + formatNum(result.massageGrouped[grp]) + ' 台'));
           }
         });
 
         const payRows = result.paymentItems.slice().reverse().map(function (pay) {
           const displayChannel = pay.channel === '电子支付' ? 'e-pay' : pay.channel;
-          return formatDailyRow(shortDate, displayChannel + ' ' + formatRM(pay.amount), relLabel);
+          return formatDailyRow(shortDate, displayChannel + ' ' + formatRM(pay.amount));
         });
 
         const diffWorkTtl = result.ttlExpectedCount !== null ? Math.round((result.workTotalHours - result.ttlExpectedCount) * 10) / 10 : 0;
@@ -4768,7 +4864,7 @@
         return [
           {
             title: '工作量，一共 ' + formatNum(result.workTotalHours) + ' 台',
-            meta: '第 1 步，共 3 步。' + (result.dateFound === false ? '未识别到日期，已暂用今天，请核对。' : '') + step1Check + (result.skippedOff.length ? '（已跳过休息：' + result.skippedOff.join('、') + '）' : ''),
+            meta: '第 1 步，共 3 步。' + dupNote + (result.dateFound === false ? '未识别到日期，已暂用今天，请核对。' : '') + step1Check + (result.skippedOff.length ? '（已跳过休息：' + result.skippedOff.join('、') + '）' : ''),
             checkOk: step1Ok,
             rows: workRows.length ? workRows : ['无工作量记录']
           },
@@ -4854,50 +4950,13 @@
         }
       });
 
-      document.getElementById('btn-fill-sample-27').addEventListener('click', function () {
-        document.getElementById('clipboard-input').value = '27 Dec 2026\nIn\nM-3.5\nS-7\nB-2\nW-off\nL-1.5\nF-off\nT-3\nA-1.5\nI-1.5\nJ-off\nTtl-12.5G-6R-1.5P=20\n1025+588=1,613\nE-1179\nC-434';
-        announce('已填入 2026 年 12 月 27 日示例日报。');
-      });
-
-      document.getElementById('btn-fill-sample').addEventListener('click', function () {
-        document.getElementById('clipboard-input').value = '26 Dec 2026\nIn\nM-3.5\nS-4.5 F\nB-1.5\nW-off\nL-1.5\nF-off\nT-3\nA-4.5\nI-3.5 F\nJ-off\nTtl-19.5G-1.5R-2F-1P=24\n1599+147+112=1,858\nE-1107\nC-751';
-        announce('已填入 2026 年 12 月 26 日示例日报。');
-      });
-      document.getElementById('btn-fill-sample-25').addEventListener('click', function () {
-        document.getElementById('clipboard-input').value = '25 Dec 2026\nIn\nM-3.5\nS-2.5\nB-off\nW-off\nL-1.5\nF-off\nT-2.5 B\nA-off\nI-3\nJ-9\nTtl-10G-10.5R-1B-1.5P=23\n820+1029+59=1,908\nE-1161\nC-747';
-        announce('已填入 2026 年 12 月 25 日示例日报。');
-      });
-
-      function quickParseFromClipboardOrOpenDaily() {
-        unlockAudioCtx();
-        const fallbackToManual = function (msg) {
-          openWritePanel('write-panel-daily');
-          if (msg) announce(msg);
-        };
-        if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
-          fallbackToManual('当前浏览器不支持自动读取剪贴板，请手动粘贴日报文字。');
-          return;
-        }
-        navigator.clipboard.readText().then(function (clipText) {
-          const clean = (clipText || '').trim();
-          const result = parseDailyText(clean);
-          if (!result) {
-            document.getElementById('clipboard-input').value = clean;
-            fallbackToManual('剪贴板里没有识别到标准日报格式，请手动粘贴或检查内容。');
-            return;
-          }
-          document.getElementById('clipboard-input').value = clean;
-          pendingDailyParse = result;
-          dailySteps = buildDailySteps(result);
-          openDailyStep(0);
-        }).catch(function () {
-          fallbackToManual('未能自动读取剪贴板，请手动粘贴日报文字。');
-        });
-      }
-
       document.getElementById('clipboard-input').addEventListener('paste', function () {
-        if (!ensurePrefs().autoParseOnPaste) return;
-        setTimeout(function () {
+        const p = ensurePrefs();
+        if (!p.autoParseOnPaste) return;
+        if (autoParseTimer) clearTimeout(autoParseTimer);
+        const delayMs = Math.max(0, Math.round(p.autoParseDelaySec * 1000));
+        autoParseTimer = setTimeout(function () {
+          autoParseTimer = null;
           const val = (document.getElementById('clipboard-input').value || '').trim();
           if (!val) return;
           unlockAudioCtx();
@@ -4907,10 +4966,11 @@
             dailySteps = buildDailySteps(res);
             openDailyStep(0);
           }
-        }, 60);
+        }, Math.max(40, delayMs));
       });
 
       document.getElementById('btn-parse-daily').addEventListener('click', function () {
+        if (autoParseTimer) { clearTimeout(autoParseTimer); autoParseTimer = null; }
         unlockAudioCtx();
         const result = parseDailyText(document.getElementById('clipboard-input').value);
         const box = document.getElementById('parse-result');
@@ -5156,91 +5216,7 @@
       renderFilterCategories();
       renderBossPayroll();
       renderFolder01Menus();
-      function handleIncomingShortcutHash() {
-        const rawHash = (window.location.hash || '').replace(/^#/, '');
-        if (!rawHash) return false;
-        const eqIdx = rawHash.indexOf('=');
-        const action = (eqIdx >= 0 ? rawHash.slice(0, eqIdx) : rawHash).toLowerCase().trim();
-        const encodedPayload = eqIdx >= 0 ? rawHash.slice(eqIdx + 1) : '';
-        const allowed = ['daily', 'text', 'cash', 'noncash', 'advance', 'acc'];
-        if (allowed.indexOf(action) === -1) return false;
-
-        let payload = '';
-        if (encodedPayload) {
-          try {
-            payload = decodeURIComponent(encodedPayload.replace(/\+/g, ' ')).trim();
-          } catch (err) {
-            payload = encodedPayload.trim();
-          }
-        }
-
-        // 读取后立刻擦除地址栏井号内容，不在浏览器历史或服务器留下任何数据
-        try {
-          if (window.history && typeof window.history.replaceState === 'function') {
-            window.history.replaceState(null, '', window.location.pathname + window.location.search);
-          }
-        } catch (err) {}
-
-        unlockAudioCtx();
-
-        if (action === 'daily' || action === 'text') {
-          if (!payload) {
-            openWritePanel('write-panel-daily');
-            announce('已打开速记日报页面，没有收到文字内容，请手动粘贴。');
-            return true;
-          }
-          const clipEl = document.getElementById('clipboard-input');
-          if (clipEl) clipEl.value = payload;
-          const result = parseDailyText(payload);
-          if (!result) {
-            openWritePanel('write-panel-daily');
-            announce('已填入来自快捷指令的文字，但未识别到标准日报格式，请检查。');
-            return true;
-          }
-          pendingDailyParse = result;
-          dailySteps = buildDailySteps(result);
-          openDailyStep(0);
-          return true;
-        }
-
-        if (action === 'cash') {
-          openWritePanel('write-panel-manual', '写现金支出', '月账本 A 支出', '普通开销');
-          const noteEl = document.getElementById('entry-note');
-          if (noteEl && payload) noteEl.value = payload;
-          announce('已打开写现金支出' + (payload ? '，并自动填入备注。' : '。'));
-          return true;
-        }
-
-        if (action === 'noncash') {
-          openWritePanel('write-panel-manual', '写非现支出', '月账本 A 支出', '其他支出');
-          const noteEl = document.getElementById('entry-note');
-          if (noteEl && payload) noteEl.value = payload;
-          announce('已打开写非现支出' + (payload ? '，并自动填入备注。' : '。'));
-          return true;
-        }
-
-        if (action === 'advance') {
-          openWritePanel('write-panel-manual', '写员工现金支出', '月账本 A 支出', '员工预支工资');
-          const noteEl = document.getElementById('entry-note');
-          if (noteEl && payload) noteEl.value = payload;
-          announce('已打开写员工预支工资' + (payload ? '，并自动填入备注。' : '。'));
-          return true;
-        }
-
-        if (action === 'acc') {
-          openWritePanel('write-panel-acc12');
-          const accNoteEl = document.getElementById('acc12-note');
-          if (accNoteEl && payload) accNoteEl.value = payload;
-          announce('已打开写会计支出' + (payload ? '，并自动填入备注。' : '。'));
-          return true;
-        }
-
-        return false;
-      }
-
-      window.addEventListener('hashchange', handleIncomingShortcutHash);
       renderAll();
-      handleIncomingShortcutHash();
       updateLocalConfigStatus();
       runStartupDataSelfCheck();
     })();
