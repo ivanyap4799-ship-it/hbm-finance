@@ -90,11 +90,12 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .app-header h1 {
-      margin: 0;
+    .page-inline-title {
+      margin: 0 0 10px;
       font-size: 20px;
       font-weight: 700;
     }
+    .app-header { display: none; }
 
     .subtitle {
       margin: 4px 0 0;
@@ -485,12 +486,9 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <div class="app-shell">
-    <div class="app-header">
-      <h1 id="page-heading" tabindex="-1">HBM 账本目录</h1>
-    </div>
-
-    <div class="app-main">
+    <div class="app-main" data-zone="content">
       <div id="view-home">
+        <h1 id="home-heading" tabindex="-1" class="page-inline-title">HBM 账本目录</h1>
         <div id="backup-reminder" class="notice-bar hidden">
           <p id="backup-reminder-text"></p>
           <div class="btn-row">
@@ -503,7 +501,7 @@
       </div>
 
       <div id="view-workload" class="hidden">
-        <div class="btn-row" style="margin-top: 0;">
+        <div class="sticky-bar" data-zone="top">
           <button type="button" id="btn-workload-home" class="btn">返回首页</button>
           <button type="button" id="btn-workload-massage" class="btn">查看按摩记录</button>
         </div>
@@ -515,7 +513,7 @@
       </div>
 
       <div id="view-staff-detail" class="hidden">
-        <div id="staff-action-bar" class="sticky-bar">
+        <div id="staff-action-bar" class="sticky-bar" data-zone="top">
           <button type="button" id="btn-staff-back" class="btn">返回</button>
           <button type="button" id="btn-staff-category" class="btn">分类：全部</button>
           <button type="button" id="btn-staff-edit" class="btn">编辑</button>
@@ -543,7 +541,7 @@
       </div>
 
       <div id="view-records" class="hidden">
-        <div id="records-action-bar" class="sticky-bar">
+        <div id="records-action-bar" class="sticky-bar" data-zone="top">
           <button type="button" id="btn-records-home" class="btn" aria-label="返回首页">←</button>
           <button type="button" id="btn-records-category" class="btn" aria-label="分类：全部">分类</button>
           <button type="button" id="btn-records-period" class="btn" aria-label="时段：全部">时段</button>
@@ -567,17 +565,17 @@
       </div>
 
       <div id="view-category-picker" class="hidden">
+        <div class="sticky-bar" data-zone="top">
+          <button type="button" id="btn-category-picker-cancel" class="btn">取消</button>
+        </div>
         <div class="panel">
           <h2 id="category-picker-heading" tabindex="-1">选择分类</h2>
           <ul id="category-picker-list" class="list-stack" style="margin-top: 12px;"></ul>
-          <div class="btn-row" style="margin-top: 16px;">
-            <button type="button" id="btn-category-picker-cancel" class="btn">取消</button>
-          </div>
         </div>
       </div>
 
       <div id="view-reports" class="hidden">
-        <div class="btn-row" style="margin-top: 0;">
+        <div class="sticky-bar" data-zone="top">
           <button type="button" id="btn-reports-home" class="btn">返回首页</button>
           <button type="button" id="btn-reports-back-menu" class="btn hidden">返回报表文档菜单</button>
         </div>
@@ -604,7 +602,7 @@
       </div>
 
       <div id="view-write" class="hidden">
-        <div class="sticky-bar">
+        <div class="sticky-bar" data-zone="top">
           <button type="button" id="btn-write-home" class="btn">返回</button>
           <button type="button" id="btn-write-back-menu" class="btn hidden">返回</button>
           <button type="button" id="btn-parse-daily" class="btn btn-primary hidden">识别日报</button>
@@ -617,7 +615,7 @@
           <h2 tabindex="-1">速记日报</h2>
           <div class="field-group">
             <label for="clipboard-input">粘贴日报文字</label>
-            <textarea id="clipboard-input" placeholder="在这里粘贴日报文字，粘贴后将自动识别，也可点顶部控制栏的识别日报按钮。"></textarea>
+            <textarea id="clipboard-input" aria-label="请粘贴日报内容" placeholder="请粘贴日报内容"></textarea>
           </div>
           <div id="parse-result" class="parse-box hidden" aria-live="polite"></div>
           <div id="parse-confirm-wrap" class="btn-row hidden">
@@ -629,7 +627,7 @@
           <h2 tabindex="-1">老板薪会计支出（默认全选）</h2>
           <div class="field-group">
             <label for="payroll-date">发薪日期</label>
-            <input type="date" id="payroll-date" value="2026-12-27">
+            <input type="date" id="payroll-date">
           </div>
           <div id="boss-checkbox-list" class="list-stack"></div>
           <div class="btn-row">
@@ -652,7 +650,7 @@
           </div>
           <div class="field-group">
             <label for="acc11-date">写入日期</label>
-            <input type="date" id="acc11-date" value="2026-12-29">
+            <input type="date" id="acc11-date">
           </div>
           <div id="acc11-checklist" class="list-stack"></div>
           <div class="btn-row">
@@ -721,7 +719,7 @@
           </div>
           <div class="field-group">
             <label for="acc12-date">业务日期</label>
-            <input type="date" id="acc12-date" value="2026-12-29">
+            <input type="date" id="acc12-date">
           </div>
           <div class="field-group">
             <label for="acc12-note">备注（选填）</label>
@@ -765,7 +763,7 @@
             </div>
             <div class="field-group">
               <label for="entry-date">业务日期</label>
-              <input type="date" id="entry-date" value="2026-12-27">
+              <input type="date" id="entry-date">
             </div>
             <div class="field-group">
               <label for="entry-note">原始备注（选填）</label>
@@ -779,7 +777,7 @@
       </div>
 
       <div id="view-settings" class="hidden">
-        <div class="btn-row" style="margin-top: 0;">
+        <div class="sticky-bar" data-zone="top">
           <button type="button" id="btn-settings-home" class="btn">返回首页</button>
         </div>
         <div class="panel">
@@ -798,7 +796,7 @@
       </div>
 
       <div id="view-param-editor" class="hidden">
-        <div class="btn-row" style="margin-top: 0;">
+        <div class="sticky-bar" data-zone="top">
           <button type="button" id="btn-param-back-settings" class="btn">返回设置</button>
         </div>
 
@@ -835,13 +833,22 @@
             </div>
           </div>
           <div class="field-group" style="margin-top: 14px;">
+            <p id="general-active-month-status" class="subtitle" style="margin-bottom: 6px;">当前工作月份：2026年12月</p>
+            <p class="subtitle" style="margin-bottom: 8px;">不会因手机日期跨月自动切换，月底完成后在“本地备份与恢复”中开启新月份。</p>
+          </div>
+          <div class="field-group" style="margin-top: 14px;">
             <label for="general-default-period">默认记录时段</label>
             <select id="general-default-period">
-              <option value="全部">全部</option>
               <option value="月">月</option>
               <option value="周">周</option>
               <option value="日">日</option>
             </select>
+          </div>
+          <div class="field-group" style="margin-top: 14px;">
+            <label class="checkbox-item" for="general-zone-sound">
+              <input id="general-zone-sound" type="checkbox" checked>
+              <span>跨区域滑动轻音效提示</span>
+            </label>
           </div>
           <div class="field-group" style="margin-top: 14px;">
             <label class="checkbox-item" for="general-auto-paste">
@@ -1017,27 +1024,19 @@
 
         <div id="param-panel-backup" class="panel hidden">
           <h2 tabindex="-1">本地备份与恢复</h2>
+          <p id="backup-active-month-status" class="subtitle"></p>
           <p id="last-backup-status" class="subtitle"></p>
           <div class="btn-row">
             <button type="button" id="btn-export-json" class="btn btn-primary">导出备份文件</button>
             <button type="button" id="btn-undo-import" class="btn">撤销上次导入</button>
           </div>
           <div class="field-group" style="margin-top: 14px;">
-            <label for="import-json-file">从备份文件恢复（推荐，直接选择导出的 JSON 文件）</label>
+            <label for="import-json-file">从备份文件恢复（选择导出的 JSON 文件）</label>
             <input id="import-json-file" type="file" accept=".json,application/json">
           </div>
           <div class="btn-row" style="margin-top: 12px;">
-            <button type="button" id="btn-toggle-paste-backup" class="btn">展开备用文本粘贴恢复</button>
+            <button type="button" id="btn-rollover-month" class="btn btn-primary">导出存档并开启新月份</button>
             <button type="button" id="btn-reset-demo" class="btn btn-danger">清空本地账本记录</button>
-          </div>
-          <div id="backup-paste-wrap" class="hidden" style="margin-top: 12px;">
-            <div class="field-group">
-              <label for="import-json-input">备用方式：粘贴备份 JSON 文本</label>
-              <textarea id="import-json-input" placeholder="把之前导出的备份 JSON 文字粘贴到这里"></textarea>
-            </div>
-            <div class="btn-row">
-              <button type="button" id="btn-import-json" class="btn">从文本恢复数据</button>
-            </div>
           </div>
         </div>
 
@@ -1068,7 +1067,7 @@
       </div>
 
       <div id="view-salary" class="hidden">
-        <div class="btn-row" style="margin-top: 0;">
+        <div class="sticky-bar" data-zone="top">
           <button type="button" id="btn-salary-home" class="btn">回到主页</button>
         </div>
         <div class="panel">
@@ -1079,7 +1078,7 @@
       </div>
 
       <div id="view-cash" class="hidden">
-        <div class="btn-row" style="margin-top: 0;">
+        <div class="sticky-bar" data-zone="top">
           <button type="button" id="btn-cash-back" class="btn">返回</button>
           <button type="button" id="btn-cash-report" class="btn btn-primary">生成报表</button>
         </div>
@@ -1149,11 +1148,11 @@
       <button type="button" id="btn-records-delete" class="btn btn-danger" disabled>删除</button>
     </div>
 
-    <div id="main-bottom-nav" class="bottom-nav">
+    <div id="main-bottom-nav" class="bottom-nav" data-zone="bottom">
       <div class="bottom-nav-inner">
+        <button type="button" class="nav-btn" data-tab="write" aria-label="写入"><span class="nav-icon" aria-hidden="true">＋</span><span class="nav-text">写入</span></button>
         <button type="button" class="nav-btn" data-tab="records" aria-label="记录"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-text">记录</span></button>
         <button type="button" class="nav-btn" data-tab="reports" aria-label="报表"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">报表</span></button>
-        <button type="button" class="nav-btn" data-tab="write" aria-label="写入"><span class="nav-icon" aria-hidden="true">＋</span><span class="nav-text">写入</span></button>
         <button type="button" class="nav-btn" data-tab="settings" aria-label="设置"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-text">设置</span></button>
       </div>
     </div>
@@ -1165,9 +1164,9 @@
     (function () {
       const STORAGE_KEY = 'hbm_finance_vo_video_v3';
       const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
-      const APP_VERSION = 'v2.22';
+      const APP_VERSION = 'v2.23';
       const APP_BUILD_DATE = '2026年12月30日';
-      const APP_CACHE_NAME = 'hbm-finance-shell-v2-22';
+      const APP_CACHE_NAME = 'hbm-finance-shell-v2-23';
       const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
       let DEFAULT_WA_PHONE = '';
       let waQueue = [];
@@ -1392,7 +1391,7 @@
       let currentRecordsLedger = '全部';
       let currentRecordsCategory = '全部';
       let currentRecordsSubFilter = '全部';
-      let currentRecordsPeriod = '全部';
+      let currentRecordsPeriod = '月';
       let recordsCursorDate = '';
       let currentRecordsReturnView = 'home';
       let currentRecordsReturnTab = null;
@@ -1480,14 +1479,113 @@
         try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(35); } catch (err) {}
       }
 
+      function formatActiveMonthCN(ym) {
+        if (!ym || !/^\d{4}-\d{2}$/.test(ym)) ym = getTodayIso().slice(0, 7);
+        return Number(ym.slice(0, 4)) + '年' + Number(ym.slice(5, 7)) + '月';
+      }
+
+      function getNextMonthYM(ym) {
+        const base = (ym && /^\d{4}-\d{2}$/.test(ym)) ? ym : getTodayIso().slice(0, 7);
+        let y = Number(base.slice(0, 4));
+        let m = Number(base.slice(5, 7)) + 1;
+        if (m > 12) { m = 1; y += 1; }
+        return y + '-' + String(m).padStart(2, '0');
+      }
+
+      function ensureActiveMonth() {
+        if (!state || typeof state !== 'object') return getTodayIso().slice(0, 7);
+        if (!state.activeMonth || !/^\d{4}-\d{2}$/.test(state.activeMonth)) {
+          const activeRecs = (typeof getActiveRecords === 'function') ? getActiveRecords() : [];
+          const latest = (typeof getLatestDate === 'function') ? getLatestDate(activeRecs) : '';
+          state.activeMonth = (latest && latest.length >= 7) ? latest.slice(0, 7) : getTodayIso().slice(0, 7);
+        }
+        return state.activeMonth;
+      }
+
+      function getActiveMonthBounds() {
+        const ym = ensureActiveMonth();
+        const y = Number(ym.slice(0, 4));
+        const m = Number(ym.slice(5, 7));
+        const lastDay = new Date(y, m, 0).getDate();
+        return {
+          ym: ym,
+          year: y,
+          month: m,
+          firstIso: ym + '-01',
+          lastIso: ym + '-' + String(lastDay).padStart(2, '0')
+        };
+      }
+
+      function isDateInActiveMonth(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
+        return isoDate.slice(0, 7) === ensureActiveMonth();
+      }
+
+      function getDefaultDateInActiveMonth() {
+        const mb = getActiveMonthBounds();
+        const today = getTodayIso();
+        if (today >= mb.firstIso && today <= mb.lastIso) return today;
+        return mb.lastIso;
+      }
+
+      function syncActiveMonthDateInputs() {
+        const mb = getActiveMonthBounds();
+        const defDate = getDefaultDateInActiveMonth();
+        ['payroll-date', 'acc11-date', 'acc12-date', 'entry-date'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.setAttribute('min', mb.firstIso);
+          el.setAttribute('max', mb.lastIso);
+          if (!el.value || el.value < mb.firstIso || el.value > mb.lastIso) {
+            el.value = defDate;
+          }
+        });
+        const mText = '当前工作月份：' + formatActiveMonthCN(mb.ym);
+        const gs = document.getElementById('general-active-month-status');
+        if (gs) gs.textContent = mText;
+        const bs = document.getElementById('backup-active-month-status');
+        if (bs) bs.textContent = mText + '（手机实际日期跨月时不会自动切换）';
+      }
+
+      function isWeeklyCashLockedView() {
+        return currentRecordsLedger === '周现金 B' && (currentRecordsCategory === '周收入' || currentRecordsCategory === '周支出');
+      }
+
+      function playZoneTransitionSound(toZone) {
+        try {
+          const p = ensurePrefs();
+          if (!p.zoneSoundEnabled) return;
+          const volFactor = (Number(p.soundVolume) || 0) / 100;
+          if (volFactor <= 0) return;
+          const ctx = unlockAudioCtx();
+          if (!ctx || ctx.state !== 'running') return;
+          const now = ctx.currentTime + 0.005;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const isBottom = toZone === 'bottom';
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isBottom ? 440 : 660, now);
+          const peak = Math.min(0.16, volFactor * (isBottom ? 0.14 : 0.12));
+          const dur = isBottom ? 0.065 : 0.055;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.01);
+        } catch (err) {}
+      }
+
       function ensurePrefs() {
         if (!state.prefs || typeof state.prefs !== 'object') {
-          state.prefs = { soundVolume: 50, defaultPeriod: '全部', autoParseOnPaste: true, autoParseDelaySec: 1 };
+          state.prefs = { soundVolume: 50, defaultPeriod: '月', autoParseOnPaste: true, autoParseDelaySec: 1, zoneSoundEnabled: true };
         }
         if (!Number.isFinite(Number(state.prefs.soundVolume))) state.prefs.soundVolume = 50;
         state.prefs.soundVolume = Math.max(0, Math.min(100, Math.round(Number(state.prefs.soundVolume) / 10) * 10));
-        if (!state.prefs.defaultPeriod) state.prefs.defaultPeriod = '全部';
+        if (!state.prefs.defaultPeriod || state.prefs.defaultPeriod === '全部') state.prefs.defaultPeriod = '月';
         if (typeof state.prefs.autoParseOnPaste !== 'boolean') state.prefs.autoParseOnPaste = true;
+        if (typeof state.prefs.zoneSoundEnabled !== 'boolean') state.prefs.zoneSoundEnabled = true;
         const allowedDelays = [0, 0.5, 1, 1.5, 2];
         const curDelay = Number(state.prefs.autoParseDelaySec);
         state.prefs.autoParseDelaySec = allowedDelays.indexOf(curDelay) !== -1 ? curDelay : 1;
@@ -1652,10 +1750,9 @@
 
       function getRecordsPeriodOptions() {
         return [
-          { value: '全部', label: '全部' },
-          { value: '日', label: '日（最新一天）' },
-          { value: '周', label: '周（上次存现后）' },
-          { value: '月', label: '月（最新月份）' }
+          { value: '月', label: '月（当前工作月）' },
+          { value: '周', label: '周（按月截断）' },
+          { value: '日', label: '日（当前工作月）' }
         ];
       }
 
@@ -1748,9 +1845,16 @@
         };
         const appMain = document.querySelector('.app-main');
         if (appMain) appMain.scrollTop = 0;
-        const h = document.getElementById('page-heading');
-        h.textContent = titleMap[viewName] || 'HBM 账本目录';
-        h.focus();
+        document.title = (titleMap[viewName] || 'HBM 账本目录') + ' - HBM 财务';
+        const activeViewEl = document.getElementById('view-' + viewName);
+        if (activeViewEl) {
+          const vh = activeViewEl.querySelector('h1, h2');
+          if (vh) {
+            if (!vh.hasAttribute('tabindex')) vh.setAttribute('tabindex', '-1');
+            vh.focus();
+          }
+        }
+        if (typeof syncActiveMonthDateInputs === 'function') syncActiveMonthDateInputs();
       }
 
       function openFilteredRecords(ledger, category, returnView, returnTab) {
@@ -1759,6 +1863,11 @@
         currentRecordsSubFilter = '全部';
         currentRecordsReturnView = returnView || 'home';
         currentRecordsReturnTab = returnTab !== undefined ? returnTab : null;
+        if (currentRecordsLedger === '周现金 B' && (currentRecordsCategory === '周收入' || currentRecordsCategory === '周支出')) {
+          currentRecordsPeriod = '周';
+        } else if (!currentRecordsPeriod || currentRecordsPeriod === '全部') {
+          currentRecordsPeriod = ensurePrefs().defaultPeriod || '月';
+        }
         recordsEditMode = false;
         selectedRecordIds.clear();
         renderRecords();
@@ -2232,6 +2341,9 @@
         if (ap) ap.checked = !!p.autoParseOnPaste;
         const ad = document.getElementById('general-auto-paste-delay');
         if (ad) ad.value = String(p.autoParseDelaySec);
+        const zs = document.getElementById('general-zone-sound');
+        if (zs) zs.checked = !!p.zoneSoundEnabled;
+        if (typeof syncActiveMonthDateInputs === 'function') syncActiveMonthDateInputs();
       }
 
       document.getElementById('btn-vol-down').addEventListener('click', function () {
@@ -2259,6 +2371,16 @@
         saveState();
         announce('默认记录时段已设为：' + p.defaultPeriod + '。');
       });
+
+      const generalZoneSound = document.getElementById('general-zone-sound');
+      if (generalZoneSound) {
+        generalZoneSound.addEventListener('change', function () {
+          const p = ensurePrefs();
+          p.zoneSoundEnabled = !!generalZoneSound.checked;
+          saveState();
+          announce(p.zoneSoundEnabled ? '已开启跨区域轻音效提示。' : '已关闭跨区域轻音效提示。');
+        });
+      }
 
       document.getElementById('general-auto-paste').addEventListener('change', function () {
         const p = ensurePrefs();
@@ -2738,9 +2860,10 @@
             btnSelAll.textContent = (totalVis > 0 && count >= totalVis) ? '取消全选' : '全选';
           }
         } else {
+          const hideFilters = isWeeklyCashLockedView();
           btnHome.classList.remove('hidden');
-          btnCat.classList.remove('hidden');
-          if (btnPeriod) btnPeriod.classList.remove('hidden');
+          btnCat.classList.toggle('hidden', hideFilters);
+          if (btnPeriod) btnPeriod.classList.toggle('hidden', hideFilters);
           btnEdit.classList.remove('hidden');
           if (btnSelAll) btnSelAll.classList.add('hidden');
           if (countEl) countEl.classList.add('hidden');
@@ -2838,9 +2961,13 @@
 
       function renderRecords() {
         const allActive = getActiveRecords();
-        const latestDate = getLatestDate(allActive) || getTodayIso();
-        if (!recordsCursorDate || !/^\d{4}-\d{2}-\d{2}$/.test(recordsCursorDate)) recordsCursorDate = latestDate;
-        const mb = getMonthBounds(latestDate);
+        const mb = getActiveMonthBounds();
+        const latestDate = mb.lastIso;
+        const monthActive = allActive.filter(function (r) { return r && r.date && r.date.slice(0, 7) === mb.ym; });
+        const latestInMonth = getLatestDate(monthActive) || getDefaultDateInActiveMonth();
+        if (!recordsCursorDate || !/^\d{4}-\d{2}-\d{2}$/.test(recordsCursorDate) || recordsCursorDate.slice(0, 7) !== mb.ym) {
+          recordsCursorDate = latestInMonth;
+        }
         if (recordsCursorDate < mb.firstIso) recordsCursorDate = mb.firstIso;
         if (recordsCursorDate > mb.lastIso) recordsCursorDate = mb.lastIso;
 
@@ -2864,17 +2991,17 @@
           }
         } else if (currentRecordsPeriod === '周') {
           const wb = getWeekBoundsMonSun(recordsCursorDate);
-          weekStartIso = wb.startIso;
-          weekEndIso = wb.endIso;
+          weekStartIso = wb.startIso < mb.firstIso ? mb.firstIso : wb.startIso;
+          weekEndIso = wb.endIso > mb.lastIso ? mb.lastIso : wb.endIso;
           if (pager) pager.classList.remove('hidden');
           if (pagerLabel) pagerLabel.textContent = formatWeekRangeCN(weekStartIso, weekEndIso);
           if (btnPrev) {
             btnPrev.textContent = '上一周';
-            btnPrev.disabled = false;
+            btnPrev.disabled = weekStartIso <= mb.firstIso;
           }
           if (btnNext) {
             btnNext.textContent = '下一周';
-            btnNext.disabled = false;
+            btnNext.disabled = weekEndIso >= mb.lastIso;
           }
         } else {
           if (pager) pager.classList.add('hidden');
@@ -2886,7 +3013,9 @@
           } else if (currentRecordsPeriod === '周') {
             if (!r.date || r.date < weekStartIso || r.date > weekEndIso) return false;
           } else if (currentRecordsPeriod === '月') {
-            if (!r.date || r.date.slice(0, 7) !== latestDate.slice(0, 7)) return false;
+            if (!r.date || r.date.slice(0, 7) !== mb.ym) return false;
+          } else {
+            if (!r.date || r.date.slice(0, 7) !== mb.ym) return false;
           }
           if (currentRecordsLedger === '全部') {
             if (currentRecordsCategory !== '全部' && r.ledger !== currentRecordsCategory) return false;
@@ -3318,13 +3447,12 @@
         state.lastBackupDate = today;
         saveState();
         const payload = JSON.stringify(state, null, 2);
-        document.getElementById('import-json-input').value = payload;
         try {
           const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'hbm_backup_' + today + '.json';
+          a.download = 'hbm_backup_' + ensureActiveMonth() + '_' + today + '.json';
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -3439,7 +3567,12 @@
           if (pr) pr.classList.add('hidden');
           const pcw = document.getElementById('parse-confirm-wrap');
           if (pcw) pcw.classList.add('hidden');
-          setTimeout(function () { if (clipEl) clipEl.focus(); }, 30);
+          setTimeout(function () {
+            if (clipEl) {
+              clipEl.focus();
+              announce('请粘贴日报内容');
+            }
+          }, 40);
           return;
         }
         if (panelId === 'write-panel-acc11') { renderAcc11Checklist(); }
@@ -3803,8 +3936,7 @@
         const list = getCashList(currentCashMode);
         const total = sumCashList(list);
         const isHand = currentCashMode === 'hand';
-        const heading = document.getElementById('page-heading');
-        if (heading) heading.textContent = isHand ? '手上现金明细' : '总现金项目明细';
+        document.title = (isHand ? '手上现金明细' : '总现金项目明细') + ' - HBM 财务';
         const titleEl = document.getElementById('cash-view-title');
         if (titleEl) titleEl.textContent = isHand ? '手上现金（按股东记录）' : '总现金汇总（现金总结）';
         const sumEl = document.getElementById('cash-total-summary');
@@ -4109,7 +4241,8 @@
       document.getElementById('btn-acc11-commit').addEventListener('click', function () {
         const cat = document.getElementById('acc11-category').value;
         const route = ACC11_ROUTE_MAP[cat] || ACC11_ROUTE_MAP['月定会计支出'];
-        const date = document.getElementById('acc11-date').value || '2026-12-29';
+        const date = document.getElementById('acc11-date').value || getDefaultDateInActiveMonth();
+        if (!isDateInActiveMonth(date)) { announce('日期不属于当前工作月份（' + formatActiveMonthCN(ensureActiveMonth()) + '），已拦截。'); return; }
         const presets = ensureAcc11Presets();
         const list = presets[cat] || [];
         const checked = Array.from(document.querySelectorAll('#acc11-checklist input[type="checkbox"]:checked'));
@@ -4159,7 +4292,8 @@
         const subitem = document.getElementById('acc12-subitem').value || '';
         if (subitem) target = (target ? (target + ' ') : '') + subitem;
         const amount = round2(Number(document.getElementById('acc12-amount').value) || 0);
-        const date = document.getElementById('acc12-date').value || '2026-12-29';
+        const date = document.getElementById('acc12-date').value || getDefaultDateInActiveMonth();
+        if (!isDateInActiveMonth(date)) { announce('日期不属于当前工作月份（' + formatActiveMonthCN(ensureActiveMonth()) + '），已拦截。'); return; }
         const note = (document.getElementById('acc12-note').value || '').trim();
         if (!amount || amount <= 0) { announce('请输入大于 0 的支出金额。'); return; }
         state.records.push({
@@ -4728,15 +4862,29 @@
         setTimeout(function () { document.getElementById('records-heading').focus(); }, 100);
       });
       document.getElementById('btn-period-prev').addEventListener('click', function () {
-        const delta = currentRecordsPeriod === '周' ? -7 : -1;
-        recordsCursorDate = addDaysIso(recordsCursorDate || getTodayIso(), delta);
+        const mb = getActiveMonthBounds();
+        if (currentRecordsPeriod === '周') {
+          const wb = getWeekBoundsMonSun(recordsCursorDate || mb.lastIso);
+          const prevEnd = addDaysIso(wb.startIso, -1);
+          recordsCursorDate = prevEnd < mb.firstIso ? mb.firstIso : prevEnd;
+        } else {
+          const prevDay = addDaysIso(recordsCursorDate || mb.lastIso, -1);
+          recordsCursorDate = prevDay < mb.firstIso ? mb.firstIso : prevDay;
+        }
         renderRecords();
         const lbl = document.getElementById('records-period-label');
         announce((lbl ? lbl.textContent + '。' : '') + document.getElementById('records-heading').textContent);
       });
       document.getElementById('btn-period-next').addEventListener('click', function () {
-        const delta = currentRecordsPeriod === '周' ? 7 : 1;
-        recordsCursorDate = addDaysIso(recordsCursorDate || getTodayIso(), delta);
+        const mb = getActiveMonthBounds();
+        if (currentRecordsPeriod === '周') {
+          const wb = getWeekBoundsMonSun(recordsCursorDate || mb.lastIso);
+          const nextStart = addDaysIso(wb.endIso, 1);
+          recordsCursorDate = nextStart > mb.lastIso ? mb.lastIso : nextStart;
+        } else {
+          const nextDay = addDaysIso(recordsCursorDate || mb.lastIso, 1);
+          recordsCursorDate = nextDay > mb.lastIso ? mb.lastIso : nextDay;
+        }
         renderRecords();
         const lbl = document.getElementById('records-period-label');
         announce((lbl ? lbl.textContent + '。' : '') + document.getElementById('records-heading').textContent);
@@ -4962,6 +5110,15 @@
           unlockAudioCtx();
           const res = parseDailyText(val);
           if (res) {
+            if (!isDateInActiveMonth(res.date)) {
+              const box = document.getElementById('parse-result');
+              if (box) {
+                box.classList.remove('hidden');
+                box.innerHTML = '<p>检测到日期 ' + formatChineseDate(res.date) + ' 不属于当前工作月份（' + formatActiveMonthCN(ensureActiveMonth()) + '），已拦截避免混账。</p>';
+              }
+              announce('日期不属于当前工作月份，已拦截避免混账。');
+              return;
+            }
             pendingDailyParse = res;
             dailySteps = buildDailySteps(res);
             openDailyStep(0);
@@ -4982,6 +5139,13 @@
           announce('没有识别到标准日报格式。');
           return;
         }
+        if (!isDateInActiveMonth(result.date)) {
+          box.classList.remove('hidden');
+          confirmWrap.classList.add('hidden');
+          box.innerHTML = '<p>检测到日期 ' + formatChineseDate(result.date) + ' 不属于当前工作月份（' + formatActiveMonthCN(ensureActiveMonth()) + '），已拦截避免混账。</p>';
+          announce('日期不属于当前工作月份，已拦截避免混账。');
+          return;
+        }
         box.classList.add('hidden');
         confirmWrap.classList.add('hidden');
         pendingDailyParse = result;
@@ -4992,7 +5156,8 @@
       document.getElementById('btn-commit-daily').addEventListener('click', commitPendingDaily);
 
       document.getElementById('btn-commit-payroll').addEventListener('click', function () {
-        const payDate = document.getElementById('payroll-date').value || '2026-12-27';
+        const payDate = document.getElementById('payroll-date').value || getDefaultDateInActiveMonth();
+        if (!isDateInActiveMonth(payDate)) { announce('日期不属于当前工作月份（' + formatActiveMonthCN(ensureActiveMonth()) + '），已拦截。'); return; }
         const checked = Array.prototype.slice.call(document.querySelectorAll('#boss-checkbox-list input[type="checkbox"]:checked'));
         if (!checked.length) { announce('未选择任何老板薪项目。'); return; }
         const groupId = 'g-boss-' + Date.now();
@@ -5015,7 +5180,8 @@
         const category = document.getElementById('entry-category').value;
         const target = document.getElementById('entry-target').value.trim();
         const amountRaw = Number(document.getElementById('entry-amount').value);
-        const date = document.getElementById('entry-date').value || '2026-12-27';
+        const date = document.getElementById('entry-date').value || getDefaultDateInActiveMonth();
+        if (!isDateInActiveMonth(date)) { announce('日期不属于当前工作月份（' + formatActiveMonthCN(ensureActiveMonth()) + '），已拦截。'); return; }
         const note = document.getElementById('entry-note').value.trim();
         if (!Number.isFinite(amountRaw) || amountRaw <= 0) { announce('请输入大于 0 的数字。'); return; }
         const isHours = ledger === '员工台数' || ledger === '按摩类';
@@ -5143,65 +5309,46 @@
         });
       }
 
-      const btnTogglePasteBackup = document.getElementById('btn-toggle-paste-backup');
-      if (btnTogglePasteBackup) {
-        btnTogglePasteBackup.addEventListener('click', function () {
-          const wrap = document.getElementById('backup-paste-wrap');
-          if (!wrap) return;
-          const nowHidden = wrap.classList.toggle('hidden');
-          btnTogglePasteBackup.textContent = nowHidden ? '展开备用文本粘贴恢复' : '收起备用文本粘贴恢复';
+      const btnRolloverMonth = document.getElementById('btn-rollover-month');
+      if (btnRolloverMonth) {
+        btnRolloverMonth.addEventListener('click', function () {
+          const curYm = ensureActiveMonth();
+          const nextYm = getNextMonthYM(curYm);
+          openModal(
+            '开启新月份（' + formatActiveMonthCN(nextYm) + '）？',
+            '将先自动导出 ' + formatActiveMonthCN(curYm) + ' 备份文件，然后清空本月流水记录并切换到 ' + formatActiveMonthCN(nextYm) + '。员工名单、费率、扣款规则、商家与设置全部保留不动。',
+            '确认导出并开启',
+            function () {
+              doExportBackup();
+              state.records = [];
+              state.activeMonth = nextYm;
+              recordsCursorDate = nextYm + '-01';
+              saveState();
+              syncActiveMonthDateInputs();
+              renderAll();
+              announce('已导出备份并开启新月份 ' + formatActiveMonthCN(nextYm) + '。');
+            }
+          );
         });
       }
 
-      document.getElementById('btn-import-json').addEventListener('click', function () {
-        const raw = document.getElementById('import-json-input').value.trim();
-        if (!raw) { announce('请先粘贴备份文字。'); return; }
-        try {
-          const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.records)) throw new Error('格式错误');
-          const curCount = countActiveRecords(state.records);
-          const newCount = countActiveRecords(parsed.records);
-          const curLatest = getLatestRecordDate(state.records);
-          const newLatest = getLatestRecordDate(parsed.records);
-          const isCountLess = curCount > 0 && newCount < curCount;
-          const isDateOlder = Boolean(curLatest && newLatest && newLatest < curLatest);
-          if (isCountLess || isDateOlder) {
-            const msg = '这份备份有 ' + newCount + ' 条（最新 ' + (newLatest || '无日期') + '），当前本机有 ' + curCount + ' 条（最新 ' + (curLatest || '无日期') + '）。确定要覆盖吗？';
-            openModal('检测到可能较旧的备份', msg, '好', function () {
-              applyBackupImport(parsed);
-            });
-            return;
+      // Cross-zone subtle sound transition listener (all pages)
+      let __lastFocusedZone = null;
+      document.addEventListener('focusin', function (e) {
+        const t = e.target;
+        if (!t || typeof t.closest !== 'function') return;
+        const zoneEl = t.closest('[data-zone]');
+        const newZone = zoneEl ? zoneEl.getAttribute('data-zone') : null;
+        if (!newZone) return;
+        if (__lastFocusedZone && __lastFocusedZone !== newZone) {
+          if (__lastFocusedZone === 'top' && newZone === 'content') {
+            playZoneTransitionSound('content');
+          } else if (__lastFocusedZone === 'content' && newZone === 'bottom') {
+            playZoneTransitionSound('bottom');
           }
-          applyBackupImport(parsed);
-        } catch (err) {
-          announce('备份文本格式不正确。');
         }
-      });
-
-      const btnUndoImport = document.getElementById('btn-undo-import');
-      if (btnUndoImport) {
-        btnUndoImport.addEventListener('click', function () {
-          try {
-            const rawSnap = localStorage.getItem(SNAPSHOT_STORAGE_KEY);
-            if (!rawSnap) {
-              announce('当前没有可撤销的覆盖前快照。');
-              return;
-            }
-            const snap = JSON.parse(rawSnap);
-            if (!snap || !snap.state || !Array.isArray(snap.state.records)) {
-              announce('快照数据不完整，无法回退。');
-              return;
-            }
-            state = snap.state;
-            saveState();
-            renderAll();
-            updateLocalConfigStatus();
-            announce('已撤销上次导入并回到覆盖前状态，共 ' + getActiveRecords().length + ' 条有效记录。');
-          } catch (err) {
-            announce('读取快照失败，未能撤销。');
-          }
-        });
-      }
+        __lastFocusedZone = newZone;
+      }, true);
 
       document.getElementById('btn-reset-demo').addEventListener('click', function () {
         openModal('清空当前本地账本记录？', '清空前建议先导出备份。基础配置不会被清空。', '好', function () {
@@ -5216,6 +5363,8 @@
       renderFilterCategories();
       renderBossPayroll();
       renderFolder01Menus();
+      ensureActiveMonth();
+      syncActiveMonthDateInputs();
       renderAll();
       updateLocalConfigStatus();
       runStartupDataSelfCheck();
