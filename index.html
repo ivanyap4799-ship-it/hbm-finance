@@ -1154,9 +1154,9 @@
     (function () {
       const STORAGE_KEY = 'hbm_finance_vo_video_v3';
       const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
-      const APP_VERSION = 'v2.20';
+      const APP_VERSION = 'v2.21';
       const APP_BUILD_DATE = '2026年12月30日';
-      const APP_CACHE_NAME = 'hbm-finance-shell-v2-20';
+      const APP_CACHE_NAME = 'hbm-finance-shell-v2-21';
       const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
       let DEFAULT_WA_PHONE = '';
       let waQueue = [];
@@ -1192,8 +1192,18 @@
       let MASSAGE_PRICE = { G: 0, K: 0, R: 0, Z: 0, B: 0, F: 0, H: 0, V: 0, P: 0 };
       const PAYMENT_GROUP = { B: '银行', C: '业绩', E: '电子支付', V: '代金券' };
       const MONTH_EN = {
-        JAN: '01', FEB: '02', MAR: '03', APR: '04', MAY: '05', JUN: '06',
-        JUL: '07', AUG: '08', SEP: '09', SEPT: '09', OCT: '10', NOV: '11', DEC: '12'
+        JAN: '01', JANUARY: '01',
+        FEB: '02', FEBRUARY: '02',
+        MAR: '03', MARCH: '03',
+        APR: '04', APRIL: '04',
+        MAY: '05',
+        JUN: '06', JUNE: '06',
+        JUL: '07', JULY: '07',
+        AUG: '08', AUGUST: '08',
+        SEP: '09', SEPT: '09', SEPTEMBER: '09',
+        OCT: '10', OCTOBER: '10',
+        NOV: '11', NOVEMBER: '11',
+        DEC: '12', DECEMBER: '12'
       };
 
       function normalizeWaPhone(raw) {
@@ -3084,11 +3094,13 @@
           if (cnFull) { dateIso = cnFull[1] + '-' + String(cnFull[2]).padStart(2, '0') + '-' + String(cnFull[3]).padStart(2, '0'); dateFound = true; break; }
           const cnShort = line.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?/);
           if (cnShort) { dateIso = curYear + '-' + String(cnShort[1]).padStart(2, '0') + '-' + String(cnShort[2]).padStart(2, '0'); dateFound = true; break; }
-          const enFull = up.match(/\b(\d{1,2})\s+([A-Z]{3,4})\s+(\d{4})\b/);
+          const enFull = up.match(/\b(\d{1,2})(?:ST|ND|RD|TH)?[\s-]+([A-Z]{3,9})\.?,?\s+(\d{4})\b/);
           if (enFull && MONTH_EN[enFull[2]]) { dateIso = enFull[3] + '-' + MONTH_EN[enFull[2]] + '-' + String(enFull[1]).padStart(2, '0'); dateFound = true; break; }
-          const enShort1 = up.match(/\b(\d{1,2})\s+([A-Z]{3,4})\b/);
+          const enFull2 = up.match(/\b([A-Z]{3,9})\.?\s+(\d{1,2})(?:ST|ND|RD|TH)?,?\s+(\d{4})\b/);
+          if (enFull2 && MONTH_EN[enFull2[1]]) { dateIso = enFull2[3] + '-' + MONTH_EN[enFull2[1]] + '-' + String(enFull2[2]).padStart(2, '0'); dateFound = true; break; }
+          const enShort1 = up.match(/\b(\d{1,2})(?:ST|ND|RD|TH)?[\s-]+([A-Z]{3,9})\.?\b/);
           if (enShort1 && MONTH_EN[enShort1[2]]) { dateIso = curYear + '-' + MONTH_EN[enShort1[2]] + '-' + String(enShort1[1]).padStart(2, '0'); dateFound = true; break; }
-          const enShort2 = up.match(/\b([A-Z]{3,4})\s+(\d{1,2})\b/);
+          const enShort2 = up.match(/\b([A-Z]{3,9})\.?\s+(\d{1,2})(?:ST|ND|RD|TH)?\b/);
           if (enShort2 && MONTH_EN[enShort2[1]]) { dateIso = curYear + '-' + MONTH_EN[enShort2[1]] + '-' + String(enShort2[2]).padStart(2, '0'); dateFound = true; break; }
           const dmyFull = line.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})\b/);
           if (dmyFull) {
