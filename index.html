@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>HBM 财务账本（v2.27）</title>
+<title>HBM 财务账本（v2.28）</title>
 <style>
 :root {
   --bg: #f5f6f8;
@@ -99,7 +99,7 @@ html, body {
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 14px 16px calc(54px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 16px 14px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -172,8 +172,8 @@ html, body {
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 13px 15px;
-  min-height: 52px;
+  padding: 10px 14px;
+  min-height: 44px;
   font-size: 16px;
   font-weight: 600;
   font-family: inherit;
@@ -225,8 +225,8 @@ input[type="tel"],
 select,
 textarea {
   width: 100%;
-  min-height: 46px;
-  padding: 10px 12px;
+  min-height: 42px;
+  padding: 8px 12px;
   font-size: 16px;
   font-family: inherit;
   color: var(--text);
@@ -246,8 +246,8 @@ textarea { min-height: 112px; resize: vertical; }
 }
 
 .btn {
-  min-height: 48px;
-  padding: 10px 16px;
+  min-height: 44px;
+  padding: 8px 14px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-alt);
@@ -275,11 +275,11 @@ textarea { min-height: 112px; resize: vertical; }
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 14px;
+  padding: 10px 14px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 12px;
-  min-height: 52px;
+  min-height: 44px;
   cursor: pointer;
 }
 
@@ -315,10 +315,7 @@ textarea { min-height: 112px; resize: vertical; }
 
 /* Unified compact bottom navigation bar across all pages */
 .bottom-nav {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex: 0 0 auto;
   width: 100%;
   background: var(--surface);
   border-top: 1px solid var(--border);
@@ -330,13 +327,13 @@ textarea { min-height: 112px; resize: vertical; }
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 2px 8px calc(2px + env(safe-area-inset-bottom, 0px));
+  gap: 6px;
+  padding: 4px 8px 6px;
 }
 
 .nav-btn {
-  height: 34px;
-  max-height: 36px;
+  height: 40px;
+  max-height: 42px;
   min-height: 0;
   padding: 1px 4px;
   margin: 0;
@@ -410,8 +407,8 @@ textarea { min-height: 112px; resize: vertical; }
 
 .sticky-bar .btn {
   flex: 0 0 auto;
-  min-height: 36px;
-  padding: 6px 12px;
+  min-height: 38px;
+  padding: 6px 10px;
   font-size: 14px;
 }
 
@@ -446,19 +443,17 @@ textarea { min-height: 112px; resize: vertical; }
 }
 
 .edit-bottom-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex: 0 0 auto;
+  width: 100%;
   z-index: 40;
-  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 14px;
   background: var(--surface);
   border-top: 1px solid var(--border);
 }
 
 .edit-bottom-bar .btn {
   width: 100%;
-  min-height: 48px;
+  min-height: 44px;
   font-size: 16px;
   font-weight: 700;
 }
@@ -1214,6 +1209,7 @@ textarea { min-height: 112px; resize: vertical; }
     <!-- 速记 3 步核对 -->
     <div id="view-daily-step" class="hidden">
       <div class="panel">
+        <button type="button" id="btn-daily-step-date" class="row-btn" style="margin-bottom: 10px;">日期</button>
         <h2 id="daily-step-title" tabindex="-1">工作量</h2>
         <p id="daily-step-meta" class="subtitle"></p>
         <ul id="daily-step-list" class="list-stack" style="margin-top: 12px;" aria-live="polite"></ul>
@@ -1231,7 +1227,7 @@ textarea { min-height: 112px; resize: vertical; }
         <p id="record-edit-hint" class="subtitle hidden" style="margin-top: 6px;"></p>
         <ul class="list-stack" style="margin-top: 12px;">
           <li><button type="button" id="btn-record-edit-date" class="row-btn">日期</button></li>
-          <li><button type="button" id="btn-record-edit-staff" class="row-btn">员工</button></li>
+          <li id="record-edit-staff-row"><button type="button" id="btn-record-edit-staff" class="row-btn">员工</button></li>
           <li><button type="button" id="btn-record-edit-category" class="row-btn">分类</button></li>
         </ul>
         <div class="field-block" style="margin-top: 12px;">
@@ -1265,9 +1261,9 @@ textarea { min-height: 112px; resize: vertical; }
 (function () {
   const STORAGE_KEY = 'hbm_finance_vo_video_v3';
   const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
-  const APP_VERSION = 'v2.27';
+  const APP_VERSION = 'v2.28';
   const APP_BUILD_DATE = '2026年12月31日';
-  const APP_CACHE_NAME = 'hbm-finance-shell-v2-27';
+  const APP_CACHE_NAME = 'hbm-finance-shell-v2-28';
   const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
   let DEFAULT_WA_PHONE = '';
   let waQueue = [];
@@ -2763,41 +2759,89 @@ textarea { min-height: 112px; resize: vertical; }
     showView('category-picker', null);
   }
 
-  /* 共用单条记录编辑弹窗（编辑旧记录 + 速记异常行补全） */
+  const INCOME_CHANNEL_LABELS = {
+    '现金': '现金 Cash',
+    '银行': '银行 Bank',
+    '电子支付': '电子支付 e-Pay',
+    '代金券': '代金券 Voucher',
+    '业绩': '业绩'
+  };
+
+  function getActiveMonthDateOptions() {
+    const mb = getActiveMonthBounds();
+    const days = [];
+    const maxDay = Number(mb.lastIso.slice(8, 10));
+    for (let d = 1; d <= maxDay; d++) {
+      const iso = mb.ym + '-' + String(d).padStart(2, '0');
+      days.push({ value: iso, label: formatShortDate(iso) });
+    }
+    return days;
+  }
+
+  function openDateListPicker(title, hint, currentIso, onSelect, backView, backLabel) {
+    openListPicker(title || '选择日期', hint || '', getActiveMonthDateOptions(), currentIso, onSelect, backView || 'records', backLabel || '返回上一页');
+  }
+
+  /* 共用单条记录编辑弹窗（工作量 / 按摩类 / 收入，编辑旧记录 + 速记异常行补全） */
   let recordEditState = null;
 
   function refreshRecordEditUI() {
     if (!recordEditState) return;
     const isAnomaly = recordEditState.mode === 'anomaly';
-    document.getElementById('record-edit-title').textContent = isAnomaly ? '请补全这一行' : '编辑工作量记录';
+    const ledger = recordEditState.ledger || '员工台数';
+    const titleMap = { '员工台数': '编辑工作量记录', '按摩类': '编辑按摩类记录', '收入': '编辑收入记录' };
+    document.getElementById('record-edit-title').textContent = isAnomaly ? '请补全这一行' : (titleMap[ledger] || '编辑记录');
     const hintEl = document.getElementById('record-edit-hint');
     if (recordEditState.hint) { hintEl.textContent = recordEditState.hint; hintEl.classList.remove('hidden'); }
     else { hintEl.textContent = ''; hintEl.classList.add('hidden'); }
     document.getElementById('btn-record-edit-date').textContent = '日期：' + formatShortDate(recordEditState.date);
-    document.getElementById('btn-record-edit-staff').textContent = '员工：' + (recordEditState.staff || '请选择员工');
-    const catDisplay = recordEditState.category === '其他' ? '小时' : recordEditState.category;
-    document.getElementById('btn-record-edit-category').textContent = '分类：' + catDisplay;
-    const unit = (catDisplay === '脚底' || catDisplay === '身体') ? '台' : '小时';
-    document.getElementById('record-edit-unit-label').textContent = '数量（' + unit + '）';
+    const staffRow = document.getElementById('record-edit-staff-row');
+    if (ledger === '员工台数') {
+      staffRow.classList.remove('hidden');
+      document.getElementById('btn-record-edit-staff').textContent = '员工：' + (recordEditState.staff || '请选择员工');
+    } else {
+      staffRow.classList.add('hidden');
+    }
+    let catLabel = recordEditState.category;
+    if (ledger === '员工台数' && catLabel === '其他') catLabel = '小时';
+    if (ledger === '收入') {
+      document.getElementById('btn-record-edit-category').textContent = '渠道：' + (INCOME_CHANNEL_LABELS[catLabel] || catLabel);
+      document.getElementById('record-edit-unit-label').textContent = '金额（RM）';
+    } else if (ledger === '按摩类') {
+      document.getElementById('btn-record-edit-category').textContent = '分类：' + catLabel;
+      document.getElementById('record-edit-unit-label').textContent = '数量（台）';
+    } else {
+      document.getElementById('btn-record-edit-category').textContent = '分类：' + catLabel;
+      const unit = (catLabel === '脚底' || catLabel === '身体') ? '台' : '小时';
+      document.getElementById('record-edit-unit-label').textContent = '数量（' + unit + '）';
+    }
     document.getElementById('record-edit-value').value = recordEditState.value !== null && recordEditState.value !== undefined && recordEditState.value !== '' ? String(recordEditState.value) : '';
     document.getElementById('btn-record-edit-save').textContent = isAnomaly ? '加入并继续' : '保存';
     const secBtn = document.getElementById('btn-record-edit-secondary');
-    secBtn.textContent = isAnomaly ? '跳过这一行' : '删除这条';
+    secBtn.textContent = isAnomaly ? '忽略这一行' : '删除这条';
   }
 
-  function openWorkloadEditDialog(rec, hintText) {
+  function openRecordEditDialog(rec, hintText, returnView) {
+    const ledger = rec.ledger || '员工台数';
+    let initCat = rec.category || (ledger === '收入' ? '现金' : (ledger === '按摩类' ? '其他' : '小时'));
+    if (ledger === '员工台数' && initCat === '其他') initCat = '小时';
     recordEditState = {
       mode: 'edit',
+      ledger: ledger,
       recordId: rec.id,
       date: rec.date,
-      staff: rec.target,
-      category: (rec.category === '其他' ? '小时' : rec.category) || '小时',
+      staff: rec.target || '',
+      category: initCat,
       value: rec.value,
       hint: '原有记录：' + hintText,
-      returnView: 'staff-detail'
+      returnView: returnView || 'records'
     };
     refreshRecordEditUI();
     showView('record-edit', null);
+  }
+
+  function openWorkloadEditDialog(rec, hintText) {
+    openRecordEditDialog(rec, hintText, 'staff-detail');
   }
 
   function openAnomalyEditDialog(rawLine, defaultDate, onDone) {
@@ -2805,6 +2849,7 @@ textarea { min-height: 112px; resize: vertical; }
     const guessedStaff = STAFF_MAP[safe.charAt(0)] || '';
     recordEditState = {
       mode: 'anomaly',
+      ledger: '员工台数',
       rawLine: rawLine,
       date: defaultDate,
       staff: guessedStaff || ((state.staff || [])[0] || ''),
@@ -2965,6 +3010,11 @@ textarea { min-height: 112px; resize: vertical; }
           updateRecordsActionBar();
         });
         label.appendChild(cb); label.appendChild(span); li.appendChild(label);
+      } else if (rec.ledger === '员工台数' || rec.ledger === '按摩类' || rec.ledger === '收入') {
+        const rowBtn = document.createElement('button');
+        rowBtn.type = 'button'; rowBtn.className = 'row-btn'; rowBtn.textContent = mainLine;
+        rowBtn.addEventListener('click', function () { openRecordEditDialog(rec, mainLine, 'records'); });
+        li.appendChild(rowBtn);
       } else {
         li.className = 'row-btn'; li.textContent = mainLine;
       }
@@ -3920,6 +3970,10 @@ textarea { min-height: 112px; resize: vertical; }
     if (!dailySteps.length || index < 0 || index >= dailySteps.length) return;
     dailyStepIndex = index;
     const step = dailySteps[index];
+    const dateBtn = document.getElementById('btn-daily-step-date');
+    if (dateBtn && pendingDailyParse) {
+      dateBtn.textContent = '日报日期：' + formatShortDate(pendingDailyParse.date) + '（点按更改）';
+    }
     document.getElementById('daily-step-title').textContent = step.title;
     document.getElementById('daily-step-meta').textContent = step.meta;
     const listEl = document.getElementById('daily-step-list');
@@ -4136,13 +4190,12 @@ textarea { min-height: 112px; resize: vertical; }
   /* 记录明细 日/周 标题点选跳转 */
   document.getElementById('records-period-label').addEventListener('click', function () {
     if (currentRecordsPeriod === '日') {
-      const picker = document.getElementById('records-day-picker-input');
-      if (picker) {
-        if (typeof picker.showPicker === 'function') {
-          try { picker.showPicker(); return; } catch (err) {}
-        }
-        picker.focus(); picker.click();
-      }
+      openDateListPicker('选择日期', '当前记录日期：' + formatShortDate(recordsCursorDate), recordsCursorDate, function (val) {
+        recordsCursorDate = val;
+        recordsEditMode = false; selectedRecordIds.clear();
+        renderRecords(); showView('records', 'records');
+        announce('已切换到日期：' + formatShortDate(val) + '。');
+      }, 'records', '返回记录页');
     } else if (currentRecordsPeriod === '周') {
       openWeekPicker();
     }
@@ -4202,14 +4255,7 @@ textarea { min-height: 112px; resize: vertical; }
 
   document.getElementById('btn-record-edit-date').addEventListener('click', function () {
     if (!recordEditState) return;
-    const mb = getActiveMonthBounds();
-    const days = [];
-    const maxDay = Number(mb.lastIso.slice(8, 10));
-    for (let d = 1; d <= maxDay; d++) {
-      const iso = mb.ym + '-' + String(d).padStart(2, '0');
-      days.push({ value: iso, label: formatShortDate(iso) });
-    }
-    openListPicker('选择日期', recordEditState.hint, days, recordEditState.date, function (val) {
+    openDateListPicker('选择日期', recordEditState.hint, recordEditState.date, function (val) {
       recordEditState.date = val; refreshRecordEditUI(); showView('record-edit', null);
       announce('已选日期：' + formatShortDate(val) + '。');
     }, 'record-edit', '返回编辑页');
@@ -4227,9 +4273,18 @@ textarea { min-height: 112px; resize: vertical; }
 
   document.getElementById('btn-record-edit-category').addEventListener('click', function () {
     if (!recordEditState) return;
-    openListPicker('选择分类', recordEditState.hint, ['小时', '脚底', '身体'], recordEditState.category, function (val) {
+    const ledger = recordEditState.ledger || '员工台数';
+    let opts = ['小时', '脚底', '身体'];
+    let pickerTitle = '选择分类';
+    if (ledger === '按摩类') {
+      opts = ['配套', '精油', '身体', '脚底', '其他'];
+    } else if (ledger === '收入') {
+      pickerTitle = '选择渠道';
+      opts = Object.keys(INCOME_CHANNEL_LABELS).map(function (k) { return { value: k, label: INCOME_CHANNEL_LABELS[k] }; });
+    }
+    openListPicker(pickerTitle, recordEditState.hint, opts, recordEditState.category, function (val, lbl) {
       recordEditState.category = val; refreshRecordEditUI(); showView('record-edit', null);
-      announce('已选分类：' + val + '。');
+      announce('已选择：' + lbl + '。');
     }, 'record-edit', '返回编辑页');
   });
 
@@ -4242,16 +4297,19 @@ textarea { min-height: 112px; resize: vertical; }
     if (recordEditState.mode === 'edit') {
       const targetRec = state.records.find(function (r) { return r.id === recordEditState.recordId; });
       if (targetRec) {
+        const ledger = recordEditState.ledger || targetRec.ledger;
         targetRec.date = recordEditState.date;
-        targetRec.target = recordEditState.staff;
+        if (ledger === '员工台数') targetRec.target = recordEditState.staff;
         targetRec.category = recordEditState.category;
         targetRec.value = round2(numVal);
-        targetRec.unit = (recordEditState.category === '脚底' || recordEditState.category === '身体') ? '台' : '小时';
+        if (ledger === '收入') targetRec.unit = 'RM';
+        else if (ledger === '按摩类') targetRec.unit = '台';
+        else targetRec.unit = (recordEditState.category === '脚底' || recordEditState.category === '身体') ? '台' : '小时';
         saveState(); renderAll();
       }
       const rv = recordEditState.returnView || 'staff-detail';
       recordEditState = null;
-      showView(rv, null);
+      showView(rv, rv === 'records' ? 'records' : null);
       announce('已保存修改。');
     } else if (recordEditState.mode === 'anomaly') {
       const st = recordEditState;
@@ -4271,11 +4329,12 @@ textarea { min-height: 112px; resize: vertical; }
     if (!recordEditState) return;
     if (recordEditState.mode === 'edit') {
       const recId = recordEditState.recordId;
-      openModal('删除这条工作量记录？', '删除后会移入 30 天回收站，可在设置里恢复。', '好', function () {
+      const rv = recordEditState.returnView || 'staff-detail';
+      openModal('删除这条记录？', '删除后会移入 30 天回收站，可在设置里恢复。', '好', function () {
         const nowIso = new Date().toISOString();
         state.records.forEach(function (r) { if (r.id === recId && !r.deletedAt) r.deletedAt = nowIso; });
         recordEditState = null;
-        saveState(); renderAll(); showView('staff-detail', null); announce('已移入 30 天回收站。');
+        saveState(); renderAll(); showView(rv, rv === 'records' ? 'records' : null); announce('已移入 30 天回收站。');
       });
     } else if (recordEditState.mode === 'anomaly') {
       const cb = recordEditState.onAnomalyDone;
@@ -4587,6 +4646,15 @@ textarea { min-height: 112px; resize: vertical; }
   });
 
   document.getElementById('btn-daily-step-cancel').addEventListener('click', function () { pendingDailyParse = null; dailySteps = []; dailyStepIndex = 0; showView('write', 'write'); });
+  document.getElementById('btn-daily-step-date').addEventListener('click', function () {
+    if (!pendingDailyParse) return;
+    openDateListPicker('选择日报日期', '当前日报日期：' + formatShortDate(pendingDailyParse.date), pendingDailyParse.date, function (val) {
+      pendingDailyParse.date = val;
+      dailySteps = buildDailySteps(pendingDailyParse);
+      openDailyStep(dailyStepIndex);
+      announce('已更新日报日期：' + formatShortDate(val) + '。');
+    }, 'daily-step', '返回核对页');
+  });
   document.getElementById('btn-daily-step-next').addEventListener('click', function () { if (dailyStepIndex < dailySteps.length - 1) openDailyStep(dailyStepIndex + 1); else commitPendingDaily(); });
   document.getElementById('btn-commit-daily').addEventListener('click', commitPendingDaily);
 
@@ -4599,6 +4667,14 @@ textarea { min-height: 112px; resize: vertical; }
       const val = (document.getElementById('clipboard-input').value || '').trim(); if (!val) return;
       const res = parseDailyText(val);
       if (res) {
+        if (!res.dateFound) {
+          pendingDailyParse = res;
+          openDateListPicker('请先选择日报日期', '未识别到日期，请先选择当月日期再继续核对', getDefaultDateInActiveMonth(), function (val) {
+            pendingDailyParse.date = val; pendingDailyParse.dateFound = true;
+            dailySteps = buildDailySteps(pendingDailyParse); openDailyStep(0);
+          }, 'write', '返回写入页');
+          return;
+        }
         if (!isDateInActiveMonth(res.date)) { announce('日期不属于当前工作月份，已拦截避免混账。'); return; }
         pendingDailyParse = res; dailySteps = buildDailySteps(res); openDailyStep(0);
       }
@@ -4611,6 +4687,14 @@ textarea { min-height: 112px; resize: vertical; }
     const result = parseDailyText(document.getElementById('clipboard-input').value);
     const box = document.getElementById('parse-result');
     if (!result) { box.classList.remove('hidden'); box.innerHTML = '<p>没有识别到标准日报格式。</p>'; announce('没有识别到标准日报格式。'); return; }
+    if (!result.dateFound) {
+      box.classList.add('hidden'); pendingDailyParse = result;
+      openDateListPicker('请先选择日报日期', '未识别到日期，请先选择当月日期再继续核对', getDefaultDateInActiveMonth(), function (val) {
+        pendingDailyParse.date = val; pendingDailyParse.dateFound = true;
+        dailySteps = buildDailySteps(pendingDailyParse); openDailyStep(0);
+      }, 'write', '返回写入页');
+      return;
+    }
     if (!isDateInActiveMonth(result.date)) { box.classList.remove('hidden'); box.innerHTML = '<p>检测到日期不属于当前工作月份，已拦截避免混账。</p>'; announce('日期不属于当前工作月份，已拦截。'); return; }
     box.classList.add('hidden'); pendingDailyParse = result; dailySteps = buildDailySteps(result); openDailyStep(0);
   });
