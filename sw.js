@@ -1,64 +1,66 @@
-const CACHE_NAME = 'hbm-finance-shell-v2-25';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'hbm-finance-shell-v2-26';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json'
+];
 
-self.addEventListener('install', function (event) {
+self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(ASSETS);
-    }).then(function () {
-      return self.skipWaiting();
-    })
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener('activate', function (event) {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(
-        keys.filter(function (k) { return k !== CACHE_NAME; }).map(function (k) { return caches.delete(k); })
-      );
-    }).then(function () {
-      return self.clients.claim();
-    })
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key.startsWith('hbm-finance-shell-') && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', function (event) {
-  if (event.request.method !== 'GET') return;
-  const reqUrl = new URL(event.request.url);
-  const isSameOrigin = reqUrl.origin === self.location.origin;
-  const isHtmlNav = event.request.mode === 'navigate' ||
-    (isSameOrigin && (reqUrl.pathname.endsWith('/') || reqUrl.pathname.endsWith('.html')));
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
 
-  // Network-first for HTML navigation so updates appear immediately when online
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isHtmlNav = req.mode === 'navigate' ||
+    (req.headers.get('accept') || '').includes('text/html') ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/');
+
   if (isHtmlNav) {
     event.respondWith(
-      fetch(event.request, { cache: 'no-cache' }).then(function (resp) {
-        if (resp && resp.status === 200) {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then(function (cache) { cache.put('./index.html', copy); });
-        }
-        return resp;
-      }).catch(function () {
-        return caches.match(event.request).then(function (c) {
-          return c || caches.match('./index.html');
-        });
-      })
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
     );
     return;
   }
 
-  // Cache-first for static assets like manifest.json
   event.respondWith(
-    caches.match(event.request).then(function (cached) {
-      return cached || fetch(event.request).then(function (resp) {
-        if (resp && resp.status === 200 && resp.type === 'basic') {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then(function (cache) { cache.put(event.request, copy); });
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
-        return resp;
-      }).catch(function () {
-        return caches.match('./index.html');
+        return res;
       });
     })
   );
