@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hbm-finance-shell-v2-28';
+const CACHE_NAME = 'hbm-finance-shell-v2-29';
 const CORE_ASSETS = [
   './',
   './index.html',

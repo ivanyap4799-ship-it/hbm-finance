@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>HBM 财务账本（v2.28）</title>
+<title>HBM 财务账本（v2.29）</title>
 <style>
 :root {
   --bg: #f5f6f8;
@@ -513,8 +513,7 @@ textarea { min-height: 112px; resize: vertical; }
   <div class="app-main" data-zone="content">
     <!-- 首页 -->
     <div id="view-home">
-      <h1 id="home-heading" tabindex="-1" class="page-inline-title">HBM 账本目录</h1>
-      <div id="backup-reminder" class="notice-bar hidden">
+            <div id="backup-reminder" class="notice-bar hidden">
         <p id="backup-reminder-text"></p>
         <div class="btn-row">
           <button type="button" id="btn-quick-backup" class="btn btn-primary">一键导出备份</button>
@@ -598,8 +597,7 @@ textarea { min-height: 112px; resize: vertical; }
         <button type="button" id="btn-more-home" class="btn">返回首页</button>
       </div>
       <div class="panel">
-        <h2 tabindex="-1">更多记录菜单</h2>
-        <ul id="more-menu-list" class="list-stack"></ul>
+                <ul id="more-menu-list" class="list-stack"></ul>
       </div>
     </div>
 
@@ -615,8 +613,7 @@ textarea { min-height: 112px; resize: vertical; }
         <button type="button" id="btn-records-edit-done" class="btn hidden">完成</button>
       </div>
       <div class="panel">
-        <h2 id="records-heading" tabindex="-1">记录</h2>
-        <div id="records-period-pager" class="period-pager hidden">
+                <div id="records-period-pager" class="period-pager hidden">
           <button type="button" id="btn-period-prev" class="btn">前一天</button>
           <button type="button" id="records-period-label" class="period-pager-label"></button>
           <button type="button" id="btn-period-next" class="btn">后一天</button>
@@ -649,8 +646,7 @@ textarea { min-height: 112px; resize: vertical; }
         <button type="button" id="btn-reports-seq-send" class="btn btn-primary hidden">顺序连发 1/4</button>
       </div>
       <div id="reports-menu-panel" class="panel">
-        <h2 tabindex="-1">报表与文档菜单</h2>
-        <ul id="reports-menu-list" class="list-stack"></ul>
+                <ul id="reports-menu-list" class="list-stack"></ul>
       </div>
       <div id="reports-output-panel" class="panel hidden">
         <h2 id="reports-output-title" tabindex="-1">报表预览</h2>
@@ -675,9 +671,22 @@ textarea { min-height: 112px; resize: vertical; }
         <button type="button" id="btn-parse-daily" class="btn btn-primary hidden">识别日报</button>
       </div>
       <div id="write-menu-panel" class="panel">
-        <h2 tabindex="-1">写记录菜单</h2>
-        <ul id="write-menu-list" class="list-stack"></ul>
+                <ul id="write-menu-list" class="list-stack"></ul>
       </div>
+      <div id="write-panel-quickstat" class="panel hidden">
+        <h2 tabindex="-1">速日记录统计（不入账）</h2>
+        <p id="quickstat-price-warn" class="subtitle hidden" style="margin-top: 4px;"></p>
+        <div class="field-group">
+          <label for="quickstat-input">请粘贴日报内容</label>
+          <textarea id="quickstat-input" rows="3" aria-label="请粘贴日报内容" placeholder="请粘贴日报内容"></textarea>
+        </div>
+        <div id="quickstat-result" class="parse-box hidden" aria-live="polite"></div>
+        <div id="quickstat-actions" class="btn-row hidden">
+          <button type="button" id="btn-quickstat-copy" class="btn">复制统计文本</button>
+          <button type="button" id="btn-quickstat-whatsapp" class="btn btn-primary">发往 WhatsApp</button>
+        </div>
+      </div>
+
       <div id="write-panel-daily" class="panel hidden">
         <h2 tabindex="-1">速记日报</h2>
         <div class="field-group">
@@ -1261,9 +1270,9 @@ textarea { min-height: 112px; resize: vertical; }
 (function () {
   const STORAGE_KEY = 'hbm_finance_vo_video_v3';
   const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
-  const APP_VERSION = 'v2.28';
+  const APP_VERSION = 'v2.29';
   const APP_BUILD_DATE = '2026年12月31日';
-  const APP_CACHE_NAME = 'hbm-finance-shell-v2-28';
+  const APP_CACHE_NAME = 'hbm-finance-shell-v2-29';
   const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
   let DEFAULT_WA_PHONE = '';
   let waQueue = [];
@@ -1272,7 +1281,7 @@ textarea { min-height: 112px; resize: vertical; }
   let currentReportTabs = [];
 
   const LEDGER_CATEGORIES = {
-    '收入': ['现金', '银行', '电子支付', '代金券', '业绩'],
+    '收入': ['cash', 'bank', 'e-pay', 'voucher', '业绩'],
     '支出': ['普通开销', '员工工资补贴', '其他支出', '员工预支工资'],
     '会计支出': ['现金支出', '银行支出', '老板薪'],
     '员工台数': ['小时', '脚底', '身体'],
@@ -1297,7 +1306,9 @@ textarea { min-height: 112px; resize: vertical; }
   const MASSAGE_GROUP = { G: '其他', K: '其他', R: '精油', Z: '精油', B: '身体', F: '脚底', H: '其他', V: '其他', P: '配套' };
   const MASSAGE_UNIT = { G: 1, K: 1, R: 1, Z: 1, B: 1, F: 1, H: 0.5, V: 0.5, P: 1 };
   let MASSAGE_PRICE = { G: 0, K: 0, R: 0, Z: 0, B: 0, F: 0, H: 0, V: 0, P: 0 };
-  const PAYMENT_GROUP = { B: '银行', C: '业绩', E: '电子支付', V: '代金券' };
+  const PAYMENT_GROUP = { B: 'bank', C: '业绩', E: 'e-pay', V: 'voucher' };
+  const PAYMENT_ALIAS_MAP = { '现金': 'cash', '银行': 'bank', '电子支付': 'e-pay', '代金券': 'voucher', 'cash': 'cash', 'bank': 'bank', 'e-pay': 'e-pay', 'voucher': 'voucher', '业绩': '业绩' };
+  function normalizePaymentName(name) { return PAYMENT_ALIAS_MAP[name] || name; }
   const MONTH_EN = {
     JAN: '01', JANUARY: '01',
     FEB: '02', FEBRUARY: '02',
@@ -2098,10 +2109,13 @@ textarea { min-height: 112px; resize: vertical; }
     document.title = (titleMap[viewName] || 'HBM 账本目录') + ' - HBM 财务';
     const activeViewEl = document.getElementById('view-' + viewName);
     if (activeViewEl) {
-      const vh = activeViewEl.querySelector('h1, h2');
-      if (vh) {
-        if (!vh.hasAttribute('tabindex')) vh.setAttribute('tabindex', '-1');
-        vh.focus();
+      let focusTarget = null;
+      if (viewName === 'home') focusTarget = activeViewEl.querySelector('.ledger-switch-bar button[aria-current="true"]') || activeViewEl.querySelector('.ledger-switch-bar button');
+      else if (viewName === 'records' || viewName === 'write' || viewName === 'reports' || viewName === 'more-menu') focusTarget = activeViewEl.querySelector('button:not(.hidden)');
+      else focusTarget = activeViewEl.querySelector('h1, h2');
+      if (focusTarget) {
+        if (!focusTarget.hasAttribute('tabindex') && focusTarget.tagName !== 'BUTTON') focusTarget.setAttribute('tabindex', '-1');
+        focusTarget.focus();
       }
     }
     syncActiveMonthDateInputs();
@@ -2502,7 +2516,11 @@ textarea { min-height: 112px; resize: vertical; }
 
     const list = document.getElementById('workload-staff-list');
     list.innerHTML = '';
-    (state.staff || []).forEach(function (name) {
+    const wlOrder = (state.staff || []).slice();
+    const wlSeen = {};
+    wlOrder.forEach(function (n) { wlSeen[n] = true; });
+    allW.forEach(function (r) { if (r.target && !wlSeen[r.target]) { wlOrder.push(r.target); wlSeen[r.target] = true; } });
+    wlOrder.forEach(function (name) {
       const s = summarizeWorkloadRecords(allW.filter(function (r) { return r.target === name; }));
       const li = document.createElement('li');
       const btn = document.createElement('button');
@@ -2860,6 +2878,27 @@ textarea { min-height: 112px; resize: vertical; }
       onAnomalyDone: onDone
     };
     refreshRecordEditUI();
+    showView('record-edit', null);
+  }
+
+
+  function openDailyInlineEdit(ledger, opts, onDone) {
+    recordEditState = {
+      mode: opts.isAnomaly ? 'anomaly' : 'daily-inline',
+      ledger: ledger,
+      date: opts.date,
+      staff: opts.staff || ((state.staff || [])[0] || ''),
+      category: opts.category || (ledger === '收入' ? 'cash' : (ledger === '按摩类' ? '其他' : '小时')),
+      value: opts.value !== undefined ? opts.value : '',
+      hint: opts.hint || '',
+      returnView: 'daily-step',
+      onAnomalyDone: onDone
+    };
+    refreshRecordEditUI();
+    if (!opts.isAnomaly) {
+      document.getElementById('btn-record-edit-save').textContent = '保存';
+      document.getElementById('btn-record-edit-secondary').textContent = '移除这一条';
+    }
     showView('record-edit', null);
   }
 
@@ -3264,9 +3303,9 @@ textarea { min-height: 112px; resize: vertical; }
     massageGroups.forEach(function (g) {
       const val = round2(sumLedger(monthRecs, '按摩类', g));
       massageTotal = round2(massageTotal + val);
-      massageLines.push(g + ' ' + formatNum(val) + '台');
+      massageLines.push(g + ' ' + formatNum(val) + '小时');
     });
-    massageLines.push('全部一共 ' + formatNum(massageTotal) + '台');
+    massageLines.push('全部一共 ' + formatNum(massageTotal) + '小时');
 
     const weekIncRecs = monthRecs.filter(function (r) { return r.ledger === '收入' && recordMatchesPeriod(r, '周', latest); });
     const weekExpRecs = monthRecs.filter(function (r) { return r.ledger === '支出' && recordMatchesPeriod(r, '周', latest); });
@@ -3716,12 +3755,12 @@ textarea { min-height: 112px; resize: vertical; }
     });
 
     const writeItems = [
-      { label: '速日记录统计', onClick: function () { announce('速日记录统计：待核对 03 速记文件夹后接入。'); } },
+      { label: '速日记录统计', onClick: function () { openWritePanel('write-panel-quickstat'); } },
       { label: '速记工量按摩收入', onClick: function () { openWritePanel('write-panel-daily'); } },
       { label: '写工作量', onClick: function () { openWritePanel('write-panel-manual', '写工作量', '员工台数', '小时'); } },
       { label: '写按摩类', onClick: function () { openWritePanel('write-panel-manual', '写按摩类', '按摩类', '其他'); } },
-      { label: '写日收入', onClick: function () { openWritePanel('write-panel-manual', '写日收入', '收入', '现金'); } },
-      { label: '写额外收入', onClick: function () { openWritePanel('write-panel-manual', '写额外收入', '收入', '银行'); } },
+      { label: '写日收入', onClick: function () { openWritePanel('write-panel-manual', '写日收入', '收入', 'cash'); } },
+      { label: '写额外收入', onClick: function () { openWritePanel('write-panel-manual', '写额外收入', '收入', 'bank'); } },
       { label: '收支会计快菜单', onClick: function () { openWritePanel('write-panel-acc11'); } },
       { label: '写现金支出', onClick: function () { openWritePanel('write-panel-manual', '写现金支出', '支出', '普通开销'); } },
       { label: '写非现支出', onClick: function () { openWritePanel('write-panel-manual', '写非现支出', '支出', '其他支出'); } },
@@ -3754,7 +3793,7 @@ textarea { min-height: 112px; resize: vertical; }
 
   function openWritePanel(panelId, headingText, presetLedger, presetCategory) {
     document.getElementById('write-menu-panel').classList.add('hidden');
-    ['write-panel-daily', 'write-panel-payroll', 'write-panel-acc11', 'write-panel-acc12', 'write-panel-manual'].forEach(function (id) {
+    ['write-panel-quickstat', 'write-panel-daily', 'write-panel-payroll', 'write-panel-acc11', 'write-panel-acc12', 'write-panel-manual'].forEach(function (id) {
       document.getElementById(id).classList.add('hidden');
     });
     document.getElementById('btn-write-back-menu').classList.remove('hidden');
@@ -3849,6 +3888,8 @@ textarea { min-height: 112px; resize: vertical; }
     const workItems = [];
     const skippedOff = [];
     const anomalies = [];
+    const massageAnomalies = [];
+    const incomeAnomalies = [];
     const massageItems = [];
     const massageGrouped = {};
     const paymentItems = [];
@@ -3857,7 +3898,7 @@ textarea { min-height: 112px; resize: vertical; }
     if (inMatch && inMatch[1]) {
       inMatch[1].split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (wLine) {
         if (/P\d{3}/.test(wLine)) return;
-        const safeLine = wLine.replace(/^[Ff]/, '?').replace(/^[Bb]/, '!');
+        const safeLine = wLine.replace(/--+/g, '-').replace(/^[Ff]/, '?').replace(/^[Bb]/, '!');
         const initial = safeLine.charAt(0);
         const knownStaff = !!STAFF_MAP[initial];
         const staffName = STAFF_MAP[initial] || initial;
@@ -3895,7 +3936,11 @@ textarea { min-height: 112px; resize: vertical; }
       for (const m of ttlLineMatch[1].matchAll(/(\d+(?:\.\d+)?)([A-Z])/g)) {
         const qty = Number(m[1]);
         const code = m[2];
-        const group = MASSAGE_GROUP[code] || '其他';
+        if (!MASSAGE_GROUP[code]) {
+          massageAnomalies.push(m[0]);
+          continue;
+        }
+        const group = MASSAGE_GROUP[code];
         const unit = MASSAGE_UNIT[code] !== undefined ? MASSAGE_UNIT[code] : 1;
         const price = MASSAGE_PRICE[code] !== undefined ? MASSAGE_PRICE[code] : 0;
         const hours = Math.round(qty * unit * 10) / 10;
@@ -3922,13 +3967,17 @@ textarea { min-height: 112px; resize: vertical; }
         const cleaned = pLine.replace(/\s+/g, '');
         if (!/^-?[A-Z][,.:/-]*\d/.test(cleaned)) {
           if (monthWordRe.test(pLine)) { truncatedDuplicate = true; break; }
+          if (/\d/.test(cleaned)) incomeAnomalies.push(pLine);
           continue;
         }
         const codeM = cleaned.match(/[A-Z]+/);
         const numM = cleaned.match(/\d[\d,]*(?:\.\d+)?/);
-        if (!codeM || !numM || !PAYMENT_GROUP[codeM[0]]) continue;
+        if (!codeM || !numM || !PAYMENT_GROUP[codeM[0]]) {
+          incomeAnomalies.push(pLine);
+          continue;
+        }
         let amt = Number(numM[0].replace(/,/g, ''));
-        if (cleaned.startsWith('-C')) amt = -amt;
+        if (cleaned.includes('-C')) amt = -amt;
         amt = round2(amt);
         paymentItems.push({ code: codeM[0], channel: PAYMENT_GROUP[codeM[0]], amount: amt });
         incomeTotalAmount = round2(incomeTotalAmount + amt);
@@ -3937,7 +3986,7 @@ textarea { min-height: 112px; resize: vertical; }
 
     if (!inMatch && !ttlLineMatch && !paymentItems.length) return null;
     const workTotalHours = Math.round(workItems.reduce(function (acc, x) { return acc + x.value; }, 0) * 10) / 10;
-    return { date: dateIso, dateFound, truncatedDuplicate, workItems, skippedOff, anomalies, workTotalHours, massageItems, massageGrouped, ttlExpectedCount, massageTotalCount, massageTotalAmount, paymentItems, incomeTotalAmount, raw };
+    return { date: dateIso, dateFound, truncatedDuplicate, workItems, skippedOff, anomalies, massageAnomalies, incomeAnomalies, workTotalHours, massageItems, massageGrouped, ttlExpectedCount, massageTotalCount, massageTotalAmount, paymentItems, incomeTotalAmount, raw };
   }
 
   let dailySteps = [];
@@ -3948,9 +3997,9 @@ textarea { min-height: 112px; resize: vertical; }
     const workRows = result.workItems.slice().reverse().map(function (w) { return shortDate + '，' + w.label; });
     const groupOrder = ['配套', '精油', '身体', '脚底', '其他'];
     const massageRows = [];
-    groupOrder.forEach(function (grp) { if (result.massageGrouped[grp]) massageRows.push(shortDate + '，' + grp + ' ' + formatNum(result.massageGrouped[grp]) + ' 台'); });
+    groupOrder.forEach(function (grp) { if (result.massageGrouped[grp]) massageRows.push(shortDate + '，' + grp + ' ' + formatNum(result.massageGrouped[grp]) + ' 小时'); });
     const payRows = result.paymentItems.slice().reverse().map(function (pay) {
-      return shortDate + '，' + (pay.channel === '电子支付' ? 'e-pay' : pay.channel) + ' ' + formatRM(pay.amount);
+      return shortDate + '，' + normalizePaymentName(pay.channel) + ' ' + formatRM(pay.amount);
     });
     const diffWorkTtl = result.ttlExpectedCount !== null ? Math.round((result.workTotalHours - result.ttlExpectedCount) * 10) / 10 : 0;
     const step1Ok = diffWorkTtl === 0;
@@ -3961,7 +4010,7 @@ textarea { min-height: 112px; resize: vertical; }
     const step3Ok = diffRm === 0;
     return [
       { title: '工作量，一共 ' + formatNum(result.workTotalHours) + ' 台', meta: '第 1 步，共 3 步。' + (step1Ok ? '校验通过' : '校验提醒：差 ' + Math.abs(diffWorkTtl) + ' 台'), checkOk: step1Ok, rows: workRows.length ? workRows : ['无工作量记录'] },
-      { title: '按摩记录，一共 ' + formatNum(result.massageTotalCount) + ' 台', meta: '第 2 步，共 3 步。' + (step2Ok ? '校验通过' : '校验提醒：与员工台数差 ' + Math.abs(diffMassageWork) + ' 台'), checkOk: step2Ok, rows: massageRows.length ? massageRows : ['无按摩记录'] },
+      { title: '按摩记录，一共 ' + formatNum(result.massageTotalCount) + ' 小时', meta: '第 2 步，共 3 步。' + (step2Ok ? '校验通过' : '校验提醒：与员工台数差 ' + Math.abs(diffMassageWork) + ' 台'), checkOk: step2Ok, rows: massageRows.length ? massageRows : ['无按摩记录'] },
       { title: '月收入，一共 ' + formatRM(result.incomeTotalAmount), meta: '第 3 步，共 3 步。' + (step3Ok ? '校验通过' : '校验提醒：差 ' + formatRM(Math.abs(diffRm))), checkOk: step3Ok, rows: payRows.length ? payRows : ['无收入记录'] }
     ];
   }
@@ -3978,29 +4027,150 @@ textarea { min-height: 112px; resize: vertical; }
     document.getElementById('daily-step-meta').textContent = step.meta;
     const listEl = document.getElementById('daily-step-list');
     listEl.innerHTML = '';
-    step.rows.forEach(function (text) {
-      const li = document.createElement('li'); li.className = 'row-btn'; li.textContent = text; listEl.appendChild(li);
-    });
-    if (index === 0 && pendingDailyParse && Array.isArray(pendingDailyParse.anomalies) && pendingDailyParse.anomalies.length) {
-      pendingDailyParse.anomalies.forEach(function (rawLine, ai) {
-        const li = document.createElement('li');
-        const btn = document.createElement('button');
-        btn.type = 'button'; btn.className = 'row-btn';
-        btn.textContent = '异常待补全：' + rawLine + '（点按补全）';
-        btn.addEventListener('click', function () {
-          openAnomalyEditDialog(rawLine, pendingDailyParse.date, function (fixedItem) {
-            if (pendingDailyParse) {
-              pendingDailyParse.anomalies.splice(ai, 1);
-              if (fixedItem) {
-                pendingDailyParse.workItems.push(fixedItem);
-                pendingDailyParse.workTotalHours = Math.round(pendingDailyParse.workItems.reduce(function (acc, x) { return acc + x.value; }, 0) * 10) / 10;
+    function recalcDailyTotals(p) {
+      p.workTotalHours = Math.round(p.workItems.reduce(function (acc, x) { return acc + (Number(x.value) || 0); }, 0) * 10) / 10;
+      p.incomeTotalAmount = round2(p.paymentItems.reduce(function (acc, x) { return acc + (Number(x.amount) || 0); }, 0));
+    }
+    if (index === 0 && pendingDailyParse) {
+      const revIdx = pendingDailyParse.workItems.map(function (item, idx) { return { item: item, idx: idx }; }).reverse();
+      if (!revIdx.length) {
+        const li = document.createElement('li'); li.className = 'row-btn'; li.textContent = '无工作量记录'; listEl.appendChild(li);
+      } else {
+        revIdx.forEach(function (entry) {
+          const w = entry.item;
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'row-btn';
+          btn.textContent = formatShortDate(pendingDailyParse.date) + '，' + w.label;
+          btn.addEventListener('click', function () {
+            openDailyInlineEdit('员工台数', { date: pendingDailyParse.date, staff: w.staff, category: w.category, value: w.value, hint: '核对中条目：' + w.label }, function (res) {
+              if (!pendingDailyParse) return;
+              if (res === null) { pendingDailyParse.workItems.splice(entry.idx, 1); }
+              else {
+                const u = (res.category === '脚底' || res.category === '身体') ? '台' : '小时';
+                pendingDailyParse.workItems[entry.idx] = { staff: res.staff, category: res.category, value: res.value, label: res.staff + ' ' + (u === '台' ? (res.category + ' ' + formatNum(res.value) + ' 台') : formatHours(res.value)) };
+              }
+              recalcDailyTotals(pendingDailyParse);
+              dailySteps = buildDailySteps(pendingDailyParse);
+              openDailyStep(0);
+            });
+          });
+          li.appendChild(btn); listEl.appendChild(li);
+        });
+      }
+      if (Array.isArray(pendingDailyParse.anomalies) && pendingDailyParse.anomalies.length) {
+        pendingDailyParse.anomalies.forEach(function (rawLine, ai) {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'row-btn';
+          btn.textContent = '异常待补全：' + rawLine + '（点按补全）';
+          btn.addEventListener('click', function () {
+            openAnomalyEditDialog(rawLine, pendingDailyParse.date, function (fixedItem) {
+              if (pendingDailyParse) {
+                pendingDailyParse.anomalies.splice(ai, 1);
+                if (fixedItem) pendingDailyParse.workItems.push(fixedItem);
+                recalcDailyTotals(pendingDailyParse);
+                dailySteps = buildDailySteps(pendingDailyParse);
+              }
+              openDailyStep(0);
+            });
+          });
+          li.appendChild(btn); listEl.appendChild(li);
+        });
+      }
+    } else if (index === 1 && pendingDailyParse) {
+      const groupOrder = ['配套', '精油', '身体', '脚底', '其他'];
+      const activeGrps = groupOrder.filter(function (g) { return pendingDailyParse.massageGrouped[g]; });
+      if (!activeGrps.length) {
+        const li = document.createElement('li'); li.className = 'row-btn'; li.textContent = '无按摩记录'; listEl.appendChild(li);
+      } else {
+        activeGrps.forEach(function (grp) {
+          const val = pendingDailyParse.massageGrouped[grp];
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'row-btn';
+          btn.textContent = formatShortDate(pendingDailyParse.date) + '，' + grp + ' ' + formatNum(val) + ' 小时';
+          btn.addEventListener('click', function () {
+            openDailyInlineEdit('按摩类', { date: pendingDailyParse.date, staff: '', category: grp, value: val, hint: '核对中按摩类：' + grp }, function (res) {
+              if (!pendingDailyParse) return;
+              delete pendingDailyParse.massageGrouped[grp];
+              if (res !== null) pendingDailyParse.massageGrouped[res.category] = round2((pendingDailyParse.massageGrouped[res.category] || 0) + res.value);
+              pendingDailyParse.massageTotalCount = Math.round(Object.keys(pendingDailyParse.massageGrouped).reduce(function (a, k) { return a + (Number(pendingDailyParse.massageGrouped[k]) || 0); }, 0) * 10) / 10;
+              dailySteps = buildDailySteps(pendingDailyParse);
+              openDailyStep(1);
+            });
+          });
+          li.appendChild(btn); listEl.appendChild(li);
+        });
+      }
+      if (Array.isArray(pendingDailyParse.massageAnomalies) && pendingDailyParse.massageAnomalies.length) {
+        pendingDailyParse.massageAnomalies.forEach(function (rawLine, ai) {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'row-btn';
+          btn.textContent = '异常待补全：' + rawLine + '（点按补全）';
+          btn.addEventListener('click', function () {
+            openDailyInlineEdit('按摩类', { date: pendingDailyParse.date, staff: '', category: '其他', value: '', hint: '速记异常按摩码：' + rawLine, isAnomaly: true }, function (res) {
+              if (!pendingDailyParse) return;
+              pendingDailyParse.massageAnomalies.splice(ai, 1);
+              if (res !== null) {
+                pendingDailyParse.massageGrouped[res.category] = round2((pendingDailyParse.massageGrouped[res.category] || 0) + res.value);
+                pendingDailyParse.massageTotalCount = Math.round(Object.keys(pendingDailyParse.massageGrouped).reduce(function (a, k) { return a + (Number(pendingDailyParse.massageGrouped[k]) || 0); }, 0) * 10) / 10;
               }
               dailySteps = buildDailySteps(pendingDailyParse);
-            }
-            openDailyStep(0);
+              openDailyStep(1);
+            });
           });
+          li.appendChild(btn); listEl.appendChild(li);
         });
-        li.appendChild(btn); listEl.appendChild(li);
+      }
+    } else if (index === 2 && pendingDailyParse) {
+      const revIdx = pendingDailyParse.paymentItems.map(function (item, idx) { return { item: item, idx: idx }; }).reverse();
+      if (!revIdx.length) {
+        const li = document.createElement('li'); li.className = 'row-btn'; li.textContent = '无收入记录'; listEl.appendChild(li);
+      } else {
+        revIdx.forEach(function (entry) {
+          const pay = entry.item;
+          const ch = normalizePaymentName(pay.channel);
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'row-btn';
+          btn.textContent = formatShortDate(pendingDailyParse.date) + '，' + ch + ' ' + formatRM(pay.amount);
+          btn.addEventListener('click', function () {
+            openDailyInlineEdit('收入', { date: pendingDailyParse.date, staff: '', category: ch, value: pay.amount, hint: '核对中收入：' + ch }, function (res) {
+              if (!pendingDailyParse) return;
+              if (res === null) { pendingDailyParse.paymentItems.splice(entry.idx, 1); }
+              else { pendingDailyParse.paymentItems[entry.idx] = { code: pay.code || '', channel: res.category, amount: round2(res.value) }; }
+              recalcDailyTotals(pendingDailyParse);
+              dailySteps = buildDailySteps(pendingDailyParse);
+              openDailyStep(2);
+            });
+          });
+          li.appendChild(btn); listEl.appendChild(li);
+        });
+      }
+      if (Array.isArray(pendingDailyParse.incomeAnomalies) && pendingDailyParse.incomeAnomalies.length) {
+        pendingDailyParse.incomeAnomalies.forEach(function (rawLine, ai) {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'row-btn';
+          btn.textContent = '异常待补全：' + rawLine + '（点按补全）';
+          btn.addEventListener('click', function () {
+            openDailyInlineEdit('收入', { date: pendingDailyParse.date, staff: '', category: 'cash', value: '', hint: '速记异常收入行：' + rawLine, isAnomaly: true }, function (res) {
+              if (!pendingDailyParse) return;
+              pendingDailyParse.incomeAnomalies.splice(ai, 1);
+              if (res !== null) pendingDailyParse.paymentItems.push({ code: '', channel: res.category, amount: round2(res.value) });
+              recalcDailyTotals(pendingDailyParse);
+              dailySteps = buildDailySteps(pendingDailyParse);
+              openDailyStep(2);
+            });
+          });
+          li.appendChild(btn); listEl.appendChild(li);
+        });
+      }
+    } else {
+      step.rows.forEach(function (text) {
+        const li = document.createElement('li'); li.className = 'row-btn'; li.textContent = text; listEl.appendChild(li);
       });
     }
     showView('daily-step', 'write');
@@ -4014,13 +4184,17 @@ textarea { min-height: 112px; resize: vertical; }
     const ts = Date.now();
     const groupId = 'g-daily-' + ts;
     let added = 0;
-    p.workItems.forEach(function (w, i) { state.records.push({ id: 'r-' + ts + '-w-' + i, groupId, date: p.date, ledger: '员工台数', category: w.category, target: w.staff, value: w.value, unit: '小时', note: '日报拆分', deletedAt: null }); added++; });
+    p.workItems.forEach(function (w, i) { const wUnit = (w.category === '脚底' || w.category === '身体') ? '台' : '小时'; state.records.push({ id: 'r-' + ts + '-w-' + i, groupId, date: p.date, ledger: '员工台数', category: w.category, target: w.staff, value: w.value, unit: wUnit, note: '日报拆分', deletedAt: null }); added++; });
     Object.keys(p.massageGrouped).forEach(function (grp, i) { state.records.push({ id: 'r-' + ts + '-m-' + i, groupId, date: p.date, ledger: '按摩类', category: grp, target: '日报入库', value: p.massageGrouped[grp], unit: '小时', note: '日报汇总', deletedAt: null }); added++; });
     p.paymentItems.forEach(function (pay, i) { state.records.push({ id: 'r-' + ts + '-pA-' + i, groupId, date: p.date, ledger: '收入', category: pay.channel, target: '日报入库', value: pay.amount, unit: 'RM', note: 'HBM 账本', deletedAt: null }); added++; });
     pendingDailyParse = null; dailySteps = []; dailyStepIndex = 0;
     document.getElementById('parse-result').classList.add('hidden');
     document.getElementById('parse-confirm-wrap').classList.add('hidden');
-    saveState(); renderAll(); showView('write', 'write');
+    saveState(); renderAll(); document.getElementById('write-panel-daily').classList.add('hidden');
+    document.getElementById('write-menu-panel').classList.remove('hidden');
+    document.getElementById('btn-write-back-menu').classList.add('hidden');
+    document.getElementById('btn-write-home').classList.remove('hidden');
+    showView('write', 'write');
     announce('已完成 3 步确认，写入 ' + added + ' 条关联记录。');
   }
 
@@ -4291,8 +4465,9 @@ textarea { min-height: 112px; resize: vertical; }
   document.getElementById('btn-record-edit-save').addEventListener('click', function () {
     if (!recordEditState) return;
     const numVal = Number(document.getElementById('record-edit-value').value);
-    if (!Number.isFinite(numVal) || numVal <= 0) {
-      announce('请输入大于 0 的数量。'); document.getElementById('record-edit-value').focus(); return;
+    const allowNeg = recordEditState.ledger === '收入';
+    if (!Number.isFinite(numVal) || (!allowNeg && numVal <= 0) || (allowNeg && numVal === 0)) {
+      announce(allowNeg ? '请输入非零金额。' : '请输入大于 0 的数量。'); document.getElementById('record-edit-value').focus(); return;
     }
     if (recordEditState.mode === 'edit') {
       const targetRec = state.records.find(function (r) { return r.id === recordEditState.recordId; });
@@ -4311,6 +4486,11 @@ textarea { min-height: 112px; resize: vertical; }
       recordEditState = null;
       showView(rv, rv === 'records' ? 'records' : null);
       announce('已保存修改。');
+    } else if (recordEditState.mode === 'daily-inline') {
+      const cb = recordEditState.onAnomalyDone;
+      const item = { staff: recordEditState.staff, category: recordEditState.category, value: round2(numVal) };
+      recordEditState = null;
+      if (typeof cb === 'function') cb(item);
     } else if (recordEditState.mode === 'anomaly') {
       const st = recordEditState;
       const unitStr = (st.category === '脚底' || st.category === '身体') ? '台' : '小时';
@@ -4336,7 +4516,7 @@ textarea { min-height: 112px; resize: vertical; }
         recordEditState = null;
         saveState(); renderAll(); showView(rv, rv === 'records' ? 'records' : null); announce('已移入 30 天回收站。');
       });
-    } else if (recordEditState.mode === 'anomaly') {
+    } else if (recordEditState.mode === 'daily-inline' || recordEditState.mode === 'anomaly') {
       const cb = recordEditState.onAnomalyDone;
       recordEditState = null;
       if (typeof cb === 'function') cb(null);
@@ -4859,6 +5039,97 @@ textarea { min-height: 112px; resize: vertical; }
   renderAll();
   updateLocalConfigStatus();
   runStartupDataSelfCheck();
+  /* 速日记录统计（不入账、共用 parseDailyText、发往 WhatsApp） */
+  function formatQuickStatText(res) {
+    const qtyOrder = ['G', 'K', 'R', 'Z', 'B', 'F', 'H', 'V', 'P'];
+    const qtyMap = {};
+    const amtList = [];
+    (res.massageItems || []).forEach(function (it) {
+      qtyMap[it.code] = Math.round(((qtyMap[it.code] || 0) + it.qty) * 10) / 10;
+      if (it.amount) amtList.push(round2(it.amount));
+    });
+    const qtyParts = [];
+    qtyOrder.forEach(function (code) {
+      if (qtyMap[code]) qtyParts.push(formatNum(qtyMap[code]) + code);
+    });
+    const lines = [];
+    lines.push('Total ' + qtyParts.join('/') + ' =' + formatNum(res.massageTotalCount));
+    if (amtList.length) lines.push(amtList.map(function (a) { return formatNum(a); }).join('+') + '=' + formatNum(res.massageTotalAmount));
+    const payOrder = ['E', 'B', 'C', 'V'];
+    const payMap = {};
+    (res.paymentItems || []).forEach(function (p) {
+      const code = p.code || '';
+      if (code) payMap[code] = round2((payMap[code] || 0) + p.amount);
+    });
+    payOrder.forEach(function (code) {
+      if (payMap[code] !== undefined) lines.push(code + ' ' + formatNum(payMap[code]));
+    });
+    const diff = round2(res.incomeTotalAmount - res.massageTotalAmount);
+    lines.push('收入合计 ' + formatRM(res.incomeTotalAmount) + ' / 差额 ' + formatRM(diff));
+    return { text: lines.join('\n'), diff: diff };
+  }
+
+  let lastQuickStatText = '';
+  function handleQuickStatInput() {
+    const el = document.getElementById('quickstat-input');
+    const resBox = document.getElementById('quickstat-result');
+    const actBox = document.getElementById('quickstat-actions');
+    const warnEl = document.getElementById('quickstat-price-warn');
+    if (!el || !resBox || !actBox) return;
+    const allZeroPrices = Object.keys(MASSAGE_PRICE).every(function (k) { return !Number(MASSAGE_PRICE[k]); });
+    if (warnEl) {
+      if (allZeroPrices) {
+        warnEl.textContent = '提示：尚未载入本机按摩单价，当前按摩金额按 0 计算。';
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+    }
+    const raw = (el.value || '').trim();
+    if (!raw) { resBox.classList.add('hidden'); actBox.classList.add('hidden'); lastQuickStatText = ''; return; }
+    const parsed = parseDailyText(raw);
+    if (!parsed) {
+      resBox.textContent = '未能识别日报内容，请检查格式。';
+      resBox.classList.remove('hidden');
+      actBox.classList.add('hidden');
+      return;
+    }
+    const out = formatQuickStatText(parsed);
+    lastQuickStatText = out.text;
+    resBox.innerHTML = '';
+    out.text.split('\n').forEach(function (line) {
+      const div = document.createElement('div');
+      div.textContent = line;
+      resBox.appendChild(div);
+    });
+    resBox.classList.remove('hidden');
+    actBox.classList.remove('hidden');
+    if (out.diff === 0) playCheckSound(true);
+    announce(out.diff === 0 ? '对平，差额为 0。' : '注意，收入与按摩金额差 ' + formatRM(Math.abs(out.diff)) + '。');
+  }
+
+  const qsInput = document.getElementById('quickstat-input');
+  if (qsInput) {
+    qsInput.addEventListener('paste', function () { setTimeout(handleQuickStatInput, 80); });
+    qsInput.addEventListener('input', handleQuickStatInput);
+  }
+  const qsCopy = document.getElementById('btn-quickstat-copy');
+  if (qsCopy) {
+    qsCopy.addEventListener('click', function () {
+      if (!lastQuickStatText) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastQuickStatText).then(function () { announce('已复制速日统计文本。'); }).catch(function () { announce('复制失败，请手动长按复制。'); });
+      }
+    });
+  }
+  const qsWa = document.getElementById('btn-quickstat-whatsapp');
+  if (qsWa) {
+    qsWa.addEventListener('click', function () {
+      if (!lastQuickStatText) return;
+      window.open('https://wa.me/?text=' + encodeURIComponent(lastQuickStatText), '_blank');
+    });
+  }
+
 })();
 </script>
 </body>
