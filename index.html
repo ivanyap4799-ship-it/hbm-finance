@@ -830,6 +830,43 @@ textarea { min-height: 112px; resize: vertical; }
         </div>
       </div>
 
+      <div id="write-panel-mcf" class="panel hidden">
+        <h2 tabindex="-1">写月现金流</h2>
+        <p class="subtitle">一次粘贴 1 条消息自动识别，或手动选择分类与输入金额。含 salary 为 Salary out（负数）；含 bank 为 Bank in（负数）；纯日期加数字为 Cash in（保留原正负号，允许负数）；含 Daily sales 为业绩转现金参考项，不混入 Cash in。</p>
+        <div class="field-group" style="margin-top: 10px;">
+          <label for="mcf-paste-input">粘贴单条群聊消息</label>
+          <textarea id="mcf-paste-input" rows="3" placeholder="例如：30 号 换行 369，或 Salary cash out 换行 13645，或 bank in Rm 500"></textarea>
+        </div>
+        <div class="btn-row" style="margin-bottom: 10px;">
+          <button type="button" id="btn-mcf-parse" class="btn btn-primary">识别消息</button>
+        </div>
+        <div id="mcf-parse-msg" class="subtitle hidden" style="margin-bottom: 10px;"></div>
+        <div class="field-group">
+          <label for="mcf-date">日期</label>
+          <input id="mcf-date" type="date">
+        </div>
+        <div class="field-group">
+          <label for="mcf-category">分类</label>
+          <select id="mcf-category">
+            <option value="Cash in">Cash in（保留正负号）</option>
+            <option value="Bank in">Bank in（自动记负数）</option>
+            <option value="Salary out">Salary out（自动记负数）</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="mcf-amount">金额（RM）</label>
+          <input id="mcf-amount" type="number" step="0.01" inputmode="decimal" placeholder="例如 369 或 -200">
+        </div>
+        <div class="field-group">
+          <label for="mcf-note">备注（选填）</label>
+          <input id="mcf-note" type="text" placeholder="可记录计算来源">
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-mcf-save" class="btn btn-primary">保存月现金流</button>
+          <button type="button" id="btn-mcf-open-list" class="btn">查看月现金流</button>
+        </div>
+      </div>
+
       <div id="write-panel-manual" class="panel hidden">
         <h2 id="manual-panel-heading" tabindex="-1">手动记一笔</h2>
         <form id="manual-form">
@@ -934,7 +971,17 @@ textarea { min-height: 112px; resize: vertical; }
         </div>
         <div class="field-group" style="margin-top: 14px;">
           <p id="general-active-month-status" class="subtitle" style="margin-bottom: 6px;">当前工作月份：2026年12月</p>
-          <p class="subtitle" style="margin-bottom: 8px;">不会因手机日期跨月自动切换，月底完成后在“本地备份与恢复”中开启新月份。</p>
+          <p class="subtitle" style="margin-bottom: 8px;">不会因手机日期跨月自动切换。月底完成后可在此先自动备份并开启新月份；仅在当前账本为空时开放手动修改工作月份。</p>
+          <div class="btn-row" style="margin-bottom: 8px;">
+            <button type="button" id="btn-rollover-month" class="btn btn-primary">导出存档并开启新月份</button>
+          </div>
+          <div id="general-manual-month-wrap" class="hidden" style="margin-top: 8px;">
+            <label for="general-active-month-input">空账本手动设置工作月份</label>
+            <div class="btn-row" style="margin-top: 6px;">
+              <input id="general-active-month-input" type="month" style="flex: 1 1 auto;">
+              <button type="button" id="btn-apply-manual-month" class="btn">应用月份</button>
+            </div>
+          </div>
         </div>
         <div class="field-group" style="margin-top: 14px;">
           <label for="general-default-period">默认记录时段</label>
@@ -1143,7 +1190,6 @@ textarea { min-height: 112px; resize: vertical; }
           <input id="import-json-file" type="file" accept=".json,application/json">
         </div>
         <div class="btn-row" style="margin-top: 12px;">
-          <button type="button" id="btn-rollover-month" class="btn btn-primary">导出存档并开启新月份</button>
           <button type="button" id="btn-reset-demo" class="btn btn-danger">清空本地账本记录</button>
         </div>
       </div>
@@ -1190,15 +1236,29 @@ textarea { min-height: 112px; resize: vertical; }
       </div>
     </div>
 
-    <!-- 现金明细 -->
+    <!-- 现金流 3 标签视图（月现金流 / 手上现金 / 总现金） -->
     <div id="view-cash" class="hidden">
       <div class="sticky-bar" data-zone="top">
-        <button type="button" id="btn-cash-back" class="btn">返回首页</button>
+        <button type="button" id="btn-cash-back" class="btn btn-icon-compact" aria-label="返回首页"><span aria-hidden="true">←</span></button>
         <button type="button" id="btn-cash-report" class="btn btn-primary">生成报表</button>
       </div>
-      <div class="panel">
+      <div class="ledger-tab-bar" role="tablist" aria-label="现金流切换">
+        <button type="button" id="btn-cash-tab-monthly" class="btn" role="tab" data-cash-tab="monthly" aria-current="false">月现金流</button>
+        <button type="button" id="btn-cash-tab-hand" class="btn" role="tab" data-cash-tab="hand" aria-current="true">手上现金</button>
+        <button type="button" id="btn-cash-tab-total" class="btn" role="tab" data-cash-tab="total" aria-current="false">总现金</button>
+      </div>
+      <div id="cash-monthly-panel" class="panel hidden">
+        <ul id="cash-monthly-summary-list" class="list-stack" style="margin-bottom: 12px;"></ul>
+        <div class="btn-row" style="margin-bottom: 10px;">
+          <button type="button" id="btn-cash-monthly-filter-edit" class="btn">筛选与多选编辑</button>
+          <button type="button" id="btn-cash-monthly-write" class="btn btn-primary">写月现金流</button>
+        </div>
+        <ul id="cash-monthly-items-list" class="list-stack"></ul>
+      </div>
+      <div id="cash-items-panel" class="panel">
         <h2 id="cash-view-title" tabindex="-1">现金明细</h2>
         <p id="cash-total-summary" class="subtitle"></p>
+        <p id="cash-cross-ref" class="subtitle hidden" style="margin-top: 6px;"></p>
         <ul id="cash-items-list" class="list-stack" style="margin-top: 10px;"></ul>
       </div>
       <div id="cash-edit-panel" class="panel hidden">
@@ -1217,7 +1277,7 @@ textarea { min-height: 112px; resize: vertical; }
           <button type="button" id="btn-cash-cancel-edit" class="btn">取消选中</button>
         </div>
       </div>
-      <div class="panel">
+      <div id="cash-add-panel" class="panel">
         <h2 id="cash-add-title">新增项目</h2>
         <div class="field-group">
           <label for="cash-new-name">项目名称</label>
@@ -1306,7 +1366,7 @@ textarea { min-height: 112px; resize: vertical; }
 (function () {
   const STORAGE_KEY = 'hbm_finance_vo_video_v3';
   const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
-  const APP_VERSION = 'v2.30';
+  const APP_VERSION = 'v2.31';
   const APP_BUILD_DATE = '2027年01月01日';
   const APP_CACHE_NAME = 'hbm-finance-shell-v2-30';
   const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
@@ -1322,7 +1382,8 @@ textarea { min-height: 112px; resize: vertical; }
     '会计支出': ['现金支出', '银行支出', '老板薪'],
     '员工台数': ['其他', '脚底', '身体'],
     '按摩类': ['配套', '精油', '身体', '脚底', '其他'],
-    '配套余额': ['RM456', 'RM492', 'RM528', 'RM588', 'RM760', 'RM820', 'RM880', 'RM980']
+    '配套余额': ['RM456', 'RM492', 'RM528', 'RM588', 'RM760', 'RM820', 'RM880', 'RM980'],
+    '月现金流': ['Cash in', 'Bank in', 'Salary out']
   };
 
   let BOSS_PAYROLL_LIST = [];
@@ -2284,7 +2345,9 @@ textarea { min-height: 112px; resize: vertical; }
         { label: '上报会计师余额预计，' + formatRM(f08.updatedAccountingBalance), onClick: openAccountingProfit08Report }
       ];
     } else if (currentHomeLedgerTab === 'cash') {
+      const mcfSum = getMonthlyCashflowSummary(active);
       items = [
+        { label: '月现金流，Balance ' + formatRM(mcfSum.balance), onClick: function () { openCashView('monthly', 'home', null); } },
         { label: '手上现金合计，' + formatRM(handCashTotal), onClick: function () { openCashView('hand', 'home', null); } },
         { label: '实盘资金总计（现金加银行），' + formatRM(totalCashTotal), onClick: function () { openCashView('total', 'home', null); } },
         { label: '对照：HBM 账本净资产，' + formatRM(f08.latestNetAsset), onClick: openNetAsset08Report },
@@ -2299,10 +2362,10 @@ textarea { min-height: 112px; resize: vertical; }
         { label: '按摩记录，' + formatHours(massageTotal), onClick: function () { currentMassageReturnView = 'home'; renderMassageMenu(); showView('massage-menu', null); } },
         { label: '净资产，' + formatRM(f08.latestNetAsset), onClick: function () { openNetAsset08Report(); } },
         { label: '月收入，一共 ' + formatRM(incomeTotal), onClick: function () { openFilteredRecords('收入', '全部', 'home', null, '月'); } },
-        { label: 'cash ' + formatRM(sumLedger(active, '收入', '现金')), indent: true, onClick: function () { openFilteredRecords('收入', '现金', 'home', null, '月'); } },
-        { label: 'bank ' + formatRM(sumLedger(active, '收入', '银行')), indent: true, onClick: function () { openFilteredRecords('收入', '银行', 'home', null, '月'); } },
-        { label: 'e-pay ' + formatRM(sumLedger(active, '收入', '电子支付')), indent: true, onClick: function () { openFilteredRecords('收入', '电子支付', 'home', null, '月'); } },
-        { label: 'voucher ' + formatRM(sumLedger(active, '收入', '代金券')), indent: true, onClick: function () { openFilteredRecords('收入', '代金券', 'home', null, '月'); } },
+        { label: 'cash ' + formatRM(sumLedger(active, '收入', 'cash')), indent: true, onClick: function () { openFilteredRecords('收入', 'cash', 'home', null, '月'); } },
+        { label: 'bank ' + formatRM(sumLedger(active, '收入', 'bank')), indent: true, onClick: function () { openFilteredRecords('收入', 'bank', 'home', null, '月'); } },
+        { label: 'e-pay ' + formatRM(sumLedger(active, '收入', 'e-pay')), indent: true, onClick: function () { openFilteredRecords('收入', 'e-pay', 'home', null, '月'); } },
+        { label: 'voucher ' + formatRM(sumLedger(active, '收入', 'voucher')), indent: true, onClick: function () { openFilteredRecords('收入', 'voucher', 'home', null, '月'); } },
         { label: '业绩 ' + formatRM(sumLedger(active, '收入', '业绩')), indent: true, onClick: function () { openFilteredRecords('收入', '业绩', 'home', null, '月'); } },
         { label: '普通开销，' + formatRM(expenseA), onClick: function () { openFilteredRecords('支出', '全部', 'home', null, '月'); } },
         { label: '员工工资，' + formatRM(salary05Total), meta: (!SALARY_STAFF_LIST.length ? '尚未导入私人单价配置，点此查看说明' : '按实际台数计算，保底差额月底结算'), onClick: function () { renderSalaryMenu(); showView('salary', null); } }
@@ -2828,13 +2891,16 @@ textarea { min-height: 112px; resize: vertical; }
     setPickerHint(hint || '');
     const list = document.getElementById('category-picker-list');
     list.innerHTML = '';
+    let activeBtn = null;
     (options || []).forEach(function (opt) {
       const val = typeof opt === 'object' ? opt.value : opt;
       const lbl = typeof opt === 'object' ? opt.label : opt;
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'row-btn';
-      btn.textContent = (currentValue !== undefined && val === currentValue) ? lbl + '（当前）' : lbl;
+      const isCur = currentValue !== undefined && val === currentValue;
+      btn.textContent = isCur ? lbl + '（当前）' : lbl;
+      if (isCur) { btn.setAttribute('aria-current', 'true'); activeBtn = btn; }
       btn.addEventListener('click', function () {
         setPickerHint('');
         if (typeof onSelect === 'function') onSelect(val, lbl);
@@ -2842,13 +2908,19 @@ textarea { min-height: 112px; resize: vertical; }
       li.appendChild(btn); list.appendChild(li);
     });
     showView('category-picker', null);
+    if (activeBtn) {
+      setTimeout(function () {
+        try { activeBtn.scrollIntoView({ block: 'center' }); } catch (e) {}
+        try { activeBtn.focus(); } catch (e) {}
+      }, 30);
+    }
   }
 
   const INCOME_CHANNEL_LABELS = {
-    '现金': '现金 Cash',
-    '银行': '银行 Bank',
-    '电子支付': '电子支付 e-Pay',
-    '代金券': '代金券 Voucher',
+    'cash': 'cash（现金）',
+    'bank': 'bank（银行）',
+    'e-pay': 'e-pay（电子支付）',
+    'voucher': 'voucher（代金券）',
     '业绩': '业绩'
   };
 
@@ -3020,8 +3092,8 @@ textarea { min-height: 112px; resize: vertical; }
       const dayTxt = formatDayHeadingCN(recordsCursorDate);
       pagerLabel.textContent = dayTxt;
       pagerLabel.setAttribute('aria-label', dayTxt + '，点按选择日期');
-      btnPrev.textContent = '前一天'; btnPrev.disabled = recordsCursorDate <= mb.firstIso;
-      btnNext.textContent = '后一天'; btnNext.disabled = recordsCursorDate >= mb.lastIso;
+      btnPrev.setAttribute('aria-label', '前一天'); btnPrev.disabled = recordsCursorDate <= mb.firstIso;
+      btnNext.setAttribute('aria-label', '后一天'); btnNext.disabled = recordsCursorDate >= mb.lastIso;
     } else if (currentRecordsPeriod === '周') {
       const wb = getWeekBoundsMonSun(recordsCursorDate);
       weekStartIso = wb.startIso < mb.firstIso ? mb.firstIso : wb.startIso;
@@ -3030,8 +3102,8 @@ textarea { min-height: 112px; resize: vertical; }
       const wkTxt = formatWeekRangeCN(weekStartIso, weekEndIso);
       pagerLabel.textContent = wkTxt;
       pagerLabel.setAttribute('aria-label', wkTxt + '，点按选择任意周');
-      btnPrev.textContent = '上一周'; btnPrev.disabled = weekStartIso <= mb.firstIso;
-      btnNext.textContent = '下一周'; btnNext.disabled = weekEndIso >= mb.lastIso;
+      btnPrev.setAttribute('aria-label', '上一周'); btnPrev.disabled = weekStartIso <= mb.firstIso;
+      btnNext.setAttribute('aria-label', '下一周'); btnNext.disabled = weekEndIso >= mb.lastIso;
     } else {
       pager.classList.add('hidden');
     }
@@ -3061,11 +3133,11 @@ textarea { min-height: 112px; resize: vertical; }
     const baseName = currentRecordsLedger === '全部' ? '全部记录' : currentRecordsLedger;
     const catSuffix = currentRecordsCategory === '全部' ? '' : '，' + currentRecordsCategory;
     let totalSummary = '';
-    if (rmSum > 0 && hrSum === 0) totalSummary = '，一共 ' + formatRM(rmSum);
+    if ((rmSum !== 0 || currentRecordsLedger === '月现金流') && hrSum === 0) totalSummary = '，一共 ' + formatRM(rmSum);
     else if (hrSum > 0 && rmSum === 0) totalSummary = '，一共 ' + formatNum(hrSum) + ' 台';
     else totalSummary = '，共 ' + active.length + ' 条';
     lastRecordsHeadingText = baseName + catSuffix + '，' + currentRecordsPeriod + totalSummary;
-    const _recHead = document.getElementById('records-heading'); if (_recHead) _recHead.textContent = lastRecordsHeadingText;
+    // records-heading removed in unified top bar
 
     updateRecordsActionBar();
     window.__lastVisibleRecordIds = active.map(function (r) { return r.id; });
@@ -3215,16 +3287,16 @@ textarea { min-height: 112px; resize: vertical; }
     const latestD08 = getLatestDate(activeRecords);
     const latestM08 = latestD08 ? Number(latestD08.slice(5, 7)) : getActiveMonthBounds().month;
     const salaryTotal = round2(calculatePayroll05(activeRecords, latestM08).totalGross);
-    const voucherTotal = round2(sumLedger(activeRecords, '收入', '代金券'));
+    const voucherTotal = round2(sumLedger(activeRecords, '收入', 'voucher'));
     const totalProfitLoss = round2(incomeTotal - expenseTotal - salaryTotal - voucherTotal);
     const netAssetBase = round2(Number(state.netAssetBase) || 0);
     const latestNetAsset = round2(netAssetBase + totalProfitLoss);
     const pkg = calculatePackage07(activeRecords);
     const packageBalance = round2(pkg.totalRounded);
     const undistributedProfit = round2(latestNetAsset - packageBalance);
-    const accCash = round2(sumLedger(activeRecords, '收入', '现金'));
-    const accEpay = round2(sumLedger(activeRecords, '收入', '电子支付'));
-    const accBank = round2(sumLedger(activeRecords, '收入', '银行'));
+    const accCash = round2(sumLedger(activeRecords, '收入', 'cash'));
+    const accEpay = round2(sumLedger(activeRecords, '收入', 'e-pay'));
+    const accBank = round2(sumLedger(activeRecords, '收入', 'bank'));
     const accIncomeTotal = round2(accCash + accEpay + accBank);
     const accExpenseTotal = round2(sumLedger(activeRecords, '会计支出'));
     const accProfitLoss = round2(accIncomeTotal - accExpenseTotal);
@@ -3496,11 +3568,13 @@ textarea { min-height: 112px; resize: vertical; }
       [{ label: '当月盈亏报表', text: lines, phone: DEFAULT_WA_PHONE }],
       '结转更新净资产底数',
       function () {
+        const curYm = getActiveMonthBounds().ym;
+        const already = state.netAssetRolledMonth === curYm;
         openModal(
-          '确认将净资产底数更新为 ' + formatRM(res.latestNetAsset) + '？',
-          '确认后会把当期总盈亏 ' + formatRM(res.totalProfitLoss) + ' 结转进本机净资产底数。',
-          '好',
-          function () { state.netAssetBase = res.latestNetAsset; saveState(); renderAll(); announce('已结转更新净资产底数为 ' + formatRM(state.netAssetBase) + '。'); }
+          already ? '本月已结转过净资产，确认再次结转？' : ('确认将净资产底数更新为 ' + formatRM(res.latestNetAsset) + '？'),
+          already ? ('本月（' + formatActiveMonthCN(curYm) + '）已结转过一次，再次结转会重复叠加当期盈亏 ' + formatRM(res.totalProfitLoss) + '。') : ('确认后会把当期总盈亏 ' + formatRM(res.totalProfitLoss) + ' 结转进本机净资产底数。'),
+          already ? '仍然结转' : '好',
+          function () { state.netAssetBase = res.latestNetAsset; state.netAssetRolledMonth = curYm; saveState(); renderAll(); announce('已结转更新净资产底数为 ' + formatRM(state.netAssetBase) + '。'); }
         );
       }
     );
@@ -3523,11 +3597,13 @@ textarea { min-height: 112px; resize: vertical; }
       [{ label: '会计盈亏报表', text: lines, phone: DEFAULT_WA_PHONE }],
       '结转更新上报会计师底数',
       function () {
+        const curYm = getActiveMonthBounds().ym;
+        const already = state.accountingRolledMonth === curYm;
         openModal(
-          '确认将上报会计师底数更新为 ' + formatRM(res.updatedAccountingBalance) + '？',
-          '确认后会把当月会计盈亏 ' + formatRM(res.accProfitLoss) + ' 结转进本机上报会计师底数。',
-          '好',
-          function () { state.accountingBase = res.updatedAccountingBalance; saveState(); renderAll(); announce('已结转更新上报会计师底数为 ' + formatRM(state.accountingBase) + '。'); }
+          already ? '本月已结转过会计盈亏，确认再次结转？' : ('确认将上报会计师底数更新为 ' + formatRM(res.updatedAccountingBalance) + '？'),
+          already ? ('本月（' + formatActiveMonthCN(curYm) + '）已结转过一次，再次结转会重复叠加当月会计盈亏 ' + formatRM(res.accProfitLoss) + '。') : ('确认后会把当月会计盈亏 ' + formatRM(res.accProfitLoss) + ' 结转进本机上报会计师底数。'),
+          already ? '仍然结转' : '好',
+          function () { state.accountingBase = res.updatedAccountingBalance; state.accountingRolledMonth = curYm; saveState(); renderAll(); announce('已结转更新上报会计师底数为 ' + formatRM(state.accountingBase) + '。'); }
         );
       }
     );
@@ -3565,21 +3641,158 @@ textarea { min-height: 112px; resize: vertical; }
     openUnifiedReportView('总现金报表（08 预览）', [{ label: '总现金报表', text: lines, phone: DEFAULT_WA_PHONE }], '管理总现金明细', function () { openCashView('total', 'reports', 'reports'); });
   }
 
+  function getMonthlyCashflowSummary(records) {
+    const mb = getActiveMonthBounds();
+    const list = (records || getActiveRecords()).filter(function (r) {
+      return r && !r.deletedAt && r.ledger === '月现金流' && r.date && r.date.slice(0, 7) === mb.ym;
+    });
+    let cashIn = 0, bankIn = 0, salaryOut = 0;
+    list.forEach(function (r) {
+      const v = Number(r.value) || 0;
+      if (r.category === 'Bank in') bankIn = round2(bankIn + v);
+      else if (r.category === 'Salary out') salaryOut = round2(salaryOut + v);
+      else cashIn = round2(cashIn + v);
+    });
+    const balance = round2(cashIn + bankIn + salaryOut);
+    return { items: list, cashIn: cashIn, bankIn: bankIn, bankInTotal: round2(bankIn), salaryOut: salaryOut, balance: balance };
+  }
+
+  function getLatestBankInTotal(records) {
+    return round2(getMonthlyCashflowSummary(records).bankInTotal || 0);
+  }
+
+  function parseMonthlyCashflowMessage(rawText) {
+    const raw = (rawText || '').trim();
+    if (!raw) return null;
+    const low = raw.toLowerCase();
+    if (low.indexOf('daily sales') !== -1) {
+      return { kind: 'daily_sales', message: '检测到 Daily sales（业绩转现金参考项），不直接计入 Cash in 或 Balance，请手动扣除会计现金支出后再录入 Bank in。' };
+    }
+    const mb = getActiveMonthBounds();
+    let dateIso = getDefaultDateInActiveMonth();
+    const ymd = raw.match(/\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
+    const cnFull = raw.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?/);
+    const cnShort = raw.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?/);
+    const dayOnly = raw.match(/(?:^|\n)\s*(\d{1,2})\s*[日号]/);
+    if (ymd) dateIso = ymd[1] + '-' + String(ymd[2]).padStart(2, '0') + '-' + String(ymd[3]).padStart(2, '0');
+    else if (cnFull) dateIso = cnFull[1] + '-' + String(cnFull[2]).padStart(2, '0') + '-' + String(cnFull[3]).padStart(2, '0');
+    else if (cnShort) dateIso = mb.year + '-' + String(cnShort[1]).padStart(2, '0') + '-' + String(cnShort[2]).padStart(2, '0');
+    else if (dayOnly && Number(dayOnly[1]) >= 1 && Number(dayOnly[1]) <= 31) dateIso = mb.ym + '-' + String(dayOnly[1]).padStart(2, '0');
+
+    const numMatch = raw.match(/(-?[\d,]+(?:\.\d+)?)\s*$/);
+    const amount = numMatch ? round2(Number(numMatch[1].replace(/,/g, ''))) : NaN;
+    if (!Number.isFinite(amount)) {
+      return { kind: 'error', message: '没有识别到末尾金额，请检查格式或直接手动填写。' };
+    }
+    if (low.indexOf('salary') !== -1) {
+      return { kind: 'ok', date: dateIso, category: 'Salary out', amount: -Math.abs(amount), note: 'Salary cash out' };
+    }
+    if (low.indexOf('bank') !== -1) {
+      return { kind: 'ok', date: dateIso, category: 'Bank in', amount: -Math.abs(amount), note: 'Bank in' };
+    }
+    return { kind: 'ok', date: dateIso, category: 'Cash in', amount: amount, note: '' };
+  }
+
+  function openMonthlyCashflowReport() {
+    const mb = getActiveMonthBounds();
+    const s = getMonthlyCashflowSummary(getActiveRecords());
+    const mm = String(mb.month).padStart(2, '0');
+    const lines = [
+      'Cash Flow Of ' + mm + '/' + mb.year,
+      'Cash in Rm ' + s.cashIn.toFixed(2),
+      'Bank in Rm ' + s.bankIn.toFixed(2),
+      'Salary out Rm ' + s.salaryOut.toFixed(2),
+      'Balance Rm ' + s.balance.toFixed(2)
+    ];
+    showView('reports', 'reports');
+    openUnifiedReportView('月现金流报表（02 预览）', [{ label: '月现金流报表', text: lines, phone: DEFAULT_WA_PHONE }]);
+  }
+
   function openCashView(mode, returnView, returnTab) {
-    currentCashMode = mode === 'total' ? 'total' : 'hand';
+    currentCashMode = (mode === 'total' || mode === 'monthly') ? mode : 'hand';
     currentCashReturnView = returnView || 'write';
     currentCashReturnTab = (returnTab === undefined) ? currentCashReturnView : returnTab;
     selectedCashItemId = null;
     const backBtn = document.getElementById('btn-cash-back');
-    if (backBtn) backBtn.textContent = getViewBackLabel(currentCashReturnView);
+    if (backBtn) backBtn.setAttribute('aria-label', getViewBackLabel(currentCashReturnView));
     showView('cash', currentCashReturnTab);
     renderCashView();
   }
 
   function renderCashView() {
+    const isMonthly = currentCashMode === 'monthly';
+    const isHand = currentCashMode === 'hand';
+    const isTotal = currentCashMode === 'total';
+    ['monthly', 'hand', 'total'].forEach(function (t) {
+      const tb = document.getElementById('btn-cash-tab-' + t);
+      if (tb) tb.setAttribute('aria-current', t === currentCashMode ? 'true' : 'false');
+    });
+    const mPanel = document.getElementById('cash-monthly-panel');
+    const itemsPanel = document.getElementById('cash-items-panel');
+    const editPanel = document.getElementById('cash-edit-panel');
+    const addPanel = document.getElementById('cash-add-panel');
+    const crossRef = document.getElementById('cash-cross-ref');
+    const activeAll = getActiveRecords();
+    const mcf = getMonthlyCashflowSummary(activeAll);
+
+    if (isMonthly) {
+      document.title = '月现金流 - HBM 财务';
+      if (mPanel) mPanel.classList.remove('hidden');
+      if (itemsPanel) itemsPanel.classList.add('hidden');
+      if (editPanel) editPanel.classList.add('hidden');
+      if (addPanel) addPanel.classList.add('hidden');
+      const sumUl = document.getElementById('cash-monthly-summary-list');
+      if (sumUl) {
+        sumUl.innerHTML = '';
+        [
+          'Cash in，' + formatRM(mcf.cashIn),
+          'Bank in，' + formatRM(mcf.bankIn),
+          'Salary out，' + formatRM(mcf.salaryOut),
+          'Balance，' + formatRM(mcf.balance)
+        ].forEach(function (txt) {
+          const li = document.createElement('li');
+          const d = document.createElement('div'); d.className = 'row-btn'; d.textContent = txt;
+          li.appendChild(d); sumUl.appendChild(li);
+        });
+      }
+      const listUl = document.getElementById('cash-monthly-items-list');
+      if (listUl) {
+        listUl.innerHTML = '';
+        const sorted = mcf.items.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
+        if (!sorted.length) {
+          const li = document.createElement('li'); li.className = 'subtitle'; li.textContent = '本月暂无月现金流记录。'; listUl.appendChild(li);
+        } else {
+          sorted.forEach(function (rec) {
+            const li = document.createElement('li');
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'row-btn';
+            b.textContent = formatShortDate(rec.date) + '，' + rec.category + '，' + formatRM(rec.value) + (rec.note ? '（' + rec.note + '）' : '');
+            b.addEventListener('click', function () {
+              openFilteredRecords('月现金流', rec.category || '全部', 'home', null, '月');
+            });
+            li.appendChild(b); listUl.appendChild(li);
+          });
+        }
+      }
+      return;
+    }
+
+    if (mPanel) mPanel.classList.add('hidden');
+    if (itemsPanel) itemsPanel.classList.remove('hidden');
+    if (addPanel) addPanel.classList.remove('hidden');
     const list = getCashList(currentCashMode);
     const total = sumCashList(list);
-    const isHand = currentCashMode === 'hand';
+    if (crossRef) {
+      if (isHand) {
+        crossRef.textContent = '对照：本月月现金流 Balance ' + formatRM(mcf.balance);
+        crossRef.classList.remove('hidden');
+      } else {
+        const mb = getActiveMonthBounds();
+        const f08 = calculateFolder08(activeAll.filter(function (r) { return r && r.date && r.date.slice(0, 7) === mb.ym; }));
+        const diffCash = round2(total - f08.latestNetAsset);
+        crossRef.textContent = '对照：本月 Bank in 总额 ' + formatRM(mcf.bankInTotal) + '；月底对账差额（实盘减净资产）' + formatRM(diffCash);
+        crossRef.classList.remove('hidden');
+      }
+    }
     document.title = (isHand ? '手上现金明细' : '总现金项目明细') + ' - HBM 财务';
     document.getElementById('cash-view-title').textContent = isHand ? '手上现金（按股东记录）' : '总现金汇总（现金总结）';
     document.getElementById('cash-total-summary').textContent = '共 ' + list.length + ' 项，当前合计：' + formatRM(total) + '。点选某一项即可更新余额。';
@@ -3798,10 +4011,10 @@ textarea { min-height: 112px; resize: vertical; }
           '按摩记录：' + formatHours(sumLedger(active, '按摩类')),
           '净资产底数：' + formatRM(state.netAssetBase),
           '月收入：' + formatRM(sumLedger(active, '收入')),
-          '现金：' + formatRM(sumLedger(active, '收入', '现金')),
-          '银行：' + formatRM(sumLedger(active, '收入', '银行')),
-          '电子支付：' + formatRM(sumLedger(active, '收入', '电子支付')),
-          '代金券：' + formatRM(sumLedger(active, '收入', '代金券')),
+          'cash：' + formatRM(sumLedger(active, '收入', 'cash')),
+          'bank：' + formatRM(sumLedger(active, '收入', 'bank')),
+          'e-pay：' + formatRM(sumLedger(active, '收入', 'e-pay')),
+          'voucher：' + formatRM(sumLedger(active, '收入', 'voucher')),
           '业绩：' + formatRM(sumLedger(active, '收入', '业绩')),
           '普通开销：' + formatRM(active.filter(function (r) { return r.ledger === '支出' && r.category !== '员工预支工资'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0)),
           '员工预支工资：' + formatRM(active.filter(isSalaryAdvanceRecord).reduce(function (a, r) { return a + Number(r.value || 0); }, 0)),
@@ -3810,7 +4023,7 @@ textarea { min-height: 112px; resize: vertical; }
         openUnifiedReportView('月度总报表', [{ label: '月度总报表', text: lines, phone: DEFAULT_WA_PHONE }]);
       }},
       { label: '批量存文档（导出 JSON 备份）', onClick: doExportBackup },
-      { label: '月现金流报表', onClick: function () { announce('月现金流报表：待核对 02 月现金流文件夹后接入。'); } },
+      { label: '月现金流报表', onClick: openMonthlyCashflowReport },
       { label: '银行现金报表', onClick: function () { announce('银行现金报表：待核对 01 文件夹公式后接入。'); } },
       { label: '存公司日程文档', onClick: function () { announce('存公司日程文档：待接入归档流程。'); } }
     ];
@@ -3834,7 +4047,7 @@ textarea { min-height: 112px; resize: vertical; }
       { label: '写非现支出', onClick: function () { openWritePanel('write-panel-manual', '写非现支出', '支出', '其他支出'); } },
       { label: '写会计支出', onClick: function () { openWritePanel('write-panel-acc12'); } },
       { label: '写员工现金支出', onClick: function () { openWritePanel('write-panel-manual', '写员工现金支出', '支出', '员工预支工资'); } },
-      { label: '写月现金流', onClick: function () { announce('写月现金流：待核对 02 月现金流文件夹后接入。'); } },
+      { label: '写月现金流', onClick: function () { const el = document.getElementById('mcf-date'); if (el) el.value = getDefaultDateInActiveMonth(); const msg = document.getElementById('mcf-parse-msg'); if (msg) msg.classList.add('hidden'); openWritePanel('write-panel-mcf'); } },
       { label: '银行发薪取值菜单', onClick: function () { announce('银行发薪取值菜单：待接入 05 与 12 文件夹。'); } },
       { label: '写公司日程', onClick: function () { announce('写公司日程：待接入日历写入。'); } },
       { label: '更新手上现金', onClick: function () { openCashView('hand', 'write', 'write'); } },
@@ -3915,7 +4128,8 @@ textarea { min-height: 112px; resize: vertical; }
     if (!raw) return null;
     const lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
     const todayIso = getTodayIso();
-    const curYear = todayIso.slice(0, 4);
+    const _mbParse = getActiveMonthBounds();
+    const curYear = String(_mbParse.year);
     let dateIso = todayIso;
     let dateFound = false;
     for (let i = 0; i < lines.length; i++) {
@@ -3947,7 +4161,7 @@ textarea { min-height: 112px; resize: vertical; }
       }
       const dayOnly = line.match(/^\s*(\d{1,2})\s*[日号]\s*$/);
       if (dayOnly && Number(dayOnly[1]) >= 1 && Number(dayOnly[1]) <= 31) {
-        dateIso = todayIso.slice(0, 8) + String(dayOnly[1]).padStart(2, '0');
+        dateIso = _mbParse.ym + '-' + String(dayOnly[1]).padStart(2, '0');
         dateFound = true; break;
       }
     }
@@ -4682,7 +4896,7 @@ textarea { min-height: 112px; resize: vertical; }
 
   document.getElementById('btn-records-back-top').addEventListener('click', function () {
     const appMain = document.querySelector('.app-main'); if (appMain) appMain.scrollTop = 0;
-    const _topTarget = document.getElementById('records-heading') || document.querySelector('#view-records button:not(.hidden)'); if (_topTarget) _topTarget.focus();
+    const _topTarget = document.querySelector('#view-records button:not(.hidden)'); if (_topTarget) _topTarget.focus();
   });
 
   /* 现金明细操作 */
@@ -4690,7 +4904,11 @@ textarea { min-height: 112px; resize: vertical; }
     const nameEl = document.getElementById('cash-new-name'); const balEl = document.getElementById('cash-new-balance');
     const name = (nameEl.value || '').trim(); const bal = round2(Number(balEl.value) || 0);
     if (!name) { announce('请先填写项目名称。'); nameEl.focus(); return; }
-    getCashList(currentCashMode).push({ id: 'cash-' + currentCashMode + '-' + Date.now(), name: name, balance: bal });
+    const _curList = getCashList(currentCashMode);
+    if (_curList.some(function (x) { return (x.name || '').trim().toLowerCase() === name.toLowerCase(); })) {
+      announce('已存在同名项目“' + name + '”，请勿重复添加。'); nameEl.focus(); return;
+    }
+    _curList.push({ id: 'cash-' + currentCashMode + '-' + Date.now(), name: name, balance: bal });
     nameEl.value = ''; balEl.value = ''; saveState(); renderCashView(); announce('已添加 ' + name + '。');
   });
   document.getElementById('btn-cash-apply-add').addEventListener('click', function () {
@@ -4859,7 +5077,7 @@ textarea { min-height: 112px; resize: vertical; }
     const cat = document.getElementById('acc11-category').value;
     const route = ACC11_ROUTE_MAP[cat] || ACC11_ROUTE_MAP['月定会计支出'];
     const date = document.getElementById('acc11-date').value || getDefaultDateInActiveMonth();
-    if (!isDateInActiveMonth(date)) { announce('日期不属于当前工作月份，已拦截。'); return; }
+    if (!isDateInActiveMonth(date)) { announce('识别到日期是 ' + date + '，当前工作月份是 ' + formatActiveMonthCN(ensureActiveMonth()) + '，已拦截避免混账。'); return; }
     const list = ensureAcc11Presets()[cat] || [];
     const checked = Array.from(document.querySelectorAll('#acc11-checklist input[type="checkbox"]:checked'));
     if (!checked.length) return;
@@ -4885,7 +5103,7 @@ textarea { min-height: 112px; resize: vertical; }
     if (subitem) target = (target ? target + ' ' : '') + subitem;
     const amount = round2(Number(document.getElementById('acc12-amount').value) || 0);
     const date = document.getElementById('acc12-date').value || getDefaultDateInActiveMonth();
-    if (!isDateInActiveMonth(date)) { announce('日期不属于当前工作月份，已拦截。'); return; }
+    if (!isDateInActiveMonth(date)) { announce('识别到日期是 ' + date + '，当前工作月份是 ' + formatActiveMonthCN(ensureActiveMonth()) + '，已拦截避免混账。'); return; }
     if (!amount || amount <= 0) { announce('请输入大于 0 的支出金额。'); return; }
     state.records.push({ id: 'r-acc12-' + Date.now(), groupId: 'acc12-' + Date.now(), date, ledger: '会计支出', category, target: target || category, value: amount, unit: 'RM', note: document.getElementById('acc12-note').value.trim(), deletedAt: null });
     document.getElementById('acc12-amount').value = ''; document.getElementById('acc12-note').value = '';
@@ -4928,7 +5146,7 @@ textarea { min-height: 112px; resize: vertical; }
     const target = document.getElementById('entry-target').value.trim();
     const amountRaw = Number(document.getElementById('entry-amount').value);
     const date = document.getElementById('entry-date').value || getDefaultDateInActiveMonth();
-    if (!isDateInActiveMonth(date)) { announce('日期不属于当前工作月份，已拦截。'); return; }
+    if (!isDateInActiveMonth(date)) { announce('识别到日期是 ' + date + '，当前工作月份是 ' + formatActiveMonthCN(ensureActiveMonth()) + '，已拦截避免混账。'); return; }
     if (!Number.isFinite(amountRaw) || amountRaw <= 0) { announce('请输入大于 0 的数字。'); return; }
     const isHours = ledger === '员工台数' || ledger === '按摩类';
     state.records.push({ id: 'r-man-' + Date.now(), groupId: null, date, ledger, category, target, value: isHours ? amountRaw : round2(amountRaw), unit: isHours ? '小时' : 'RM', note: document.getElementById('entry-note').value.trim(), deletedAt: null });
@@ -4938,7 +5156,7 @@ textarea { min-height: 112px; resize: vertical; }
 
   document.getElementById('btn-commit-payroll').addEventListener('click', function () {
     const payDate = document.getElementById('payroll-date').value || getDefaultDateInActiveMonth();
-    if (!isDateInActiveMonth(payDate)) { announce('日期不属于当前工作月份，已拦截。'); return; }
+    if (!isDateInActiveMonth(payDate)) { announce('识别到日期是 ' + payDate + '，当前工作月份是 ' + formatActiveMonthCN(ensureActiveMonth()) + '，已拦截避免混账。'); return; }
     const checked = Array.from(document.querySelectorAll('#boss-checkbox-list input[type="checkbox"]:checked'));
     if (!checked.length) return;
     const gid = 'g-boss-' + Date.now(); let total = 0;
@@ -4979,7 +5197,7 @@ textarea { min-height: 112px; resize: vertical; }
           }, 'write', '返回写入页');
           return;
         }
-        if (!isDateInActiveMonth(res.date)) { announce('日期不属于当前工作月份，已拦截避免混账。'); return; }
+        if (!isDateInActiveMonth(res.date)) { announce('识别到日期是 ' + res.date + '，当前工作月份是 ' + formatActiveMonthCN(ensureActiveMonth()) + '，已拦截避免混账。请核对日期或前往设置开启新月份。'); return; }
         pendingDailyParse = res; dailySteps = buildDailySteps(res); openDailyStep(0);
       }
     }, Math.max(40, Math.round(p.autoParseDelaySec * 1000)));
@@ -4999,7 +5217,7 @@ textarea { min-height: 112px; resize: vertical; }
       }, 'write', '返回写入页');
       return;
     }
-    if (!isDateInActiveMonth(result.date)) { box.classList.remove('hidden'); box.innerHTML = '<p>检测到日期不属于当前工作月份，已拦截避免混账。</p>'; announce('日期不属于当前工作月份，已拦截。'); return; }
+    if (!isDateInActiveMonth(result.date)) { const _mm = '识别到日期是 ' + result.date + '，当前工作月份是 ' + formatActiveMonthCN(ensureActiveMonth()) + '，已拦截避免混账。请核对日期或前往设置开启新月份。'; box.classList.remove('hidden'); box.innerHTML = '<p>' + _mm + '</p>'; announce(_mm); return; }
     box.classList.add('hidden'); pendingDailyParse = result; dailySteps = buildDailySteps(result); openDailyStep(0);
   });
 
@@ -5073,7 +5291,7 @@ textarea { min-height: 112px; resize: vertical; }
         migrateLegacyLedgers(parsed.records);
         if (!Array.isArray(parsed.closedDates)) parsed.closedDates = [];
         try { localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify({ savedAt: new Date().toISOString(), state })); } catch (err) {}
-        state = parsed; saveState(); renderAll(); updateLocalConfigStatus();
+        state = parsed; ensureActiveMonth(); recordsCursorDate = getDefaultDateInActiveMonth(); syncActiveMonthDateInputs(); saveState(); renderAll(); updateLocalConfigStatus();
         announce('已恢复数据，共 ' + getActiveRecords().length + ' 条有效记录。');
       } catch (err) { announce('所选备份文件格式不正确。'); }
       e.target.value = '';
@@ -5094,6 +5312,110 @@ textarea { min-height: 112px; resize: vertical; }
       state = createInitialState(); saveState(); renderAll(); announce('已清空本地账本记录。');
     });
   });
+
+
+  /* v2.31: 现金流 3 标签切换、月现金流录入与空账本手动改月份 */
+  ['monthly', 'hand', 'total'].forEach(function (t) {
+    const btn = document.getElementById('btn-cash-tab-' + t);
+    if (btn) btn.addEventListener('click', function () {
+      currentCashMode = t;
+      selectedCashItemId = null;
+      renderCashView();
+      btn.focus();
+      announce(t === 'monthly' ? '月现金流' : (t === 'hand' ? '手上现金' : '总现金'));
+    });
+  });
+
+  const btnCashMonthlyFilterEdit = document.getElementById('btn-cash-monthly-filter-edit');
+  if (btnCashMonthlyFilterEdit) btnCashMonthlyFilterEdit.addEventListener('click', function () {
+    openFilteredRecords('月现金流', '全部', 'home', null, '月');
+  });
+  const btnCashMonthlyWrite = document.getElementById('btn-cash-monthly-write');
+  if (btnCashMonthlyWrite) btnCashMonthlyWrite.addEventListener('click', function () {
+    const el = document.getElementById('mcf-date'); if (el) el.value = getDefaultDateInActiveMonth();
+    const msg = document.getElementById('mcf-parse-msg'); if (msg) msg.classList.add('hidden');
+    showView('write', 'write');
+    openWritePanel('write-panel-mcf');
+  });
+
+  const btnCashRepOld = document.getElementById('btn-cash-report');
+  if (btnCashRepOld) {
+    btnCashRepOld.addEventListener('click', function (ev) {
+      if (currentCashMode === 'monthly') {
+        ev.stopImmediatePropagation();
+        openMonthlyCashflowReport();
+      }
+    }, true);
+  }
+
+  const btnMcfParse = document.getElementById('btn-mcf-parse');
+  if (btnMcfParse) btnMcfParse.addEventListener('click', function () {
+    const raw = (document.getElementById('mcf-paste-input').value || '').trim();
+    const msgEl = document.getElementById('mcf-parse-msg');
+    const res = parseMonthlyCashflowMessage(raw);
+    if (!res) { msgEl.textContent = '请先粘贴消息内容。'; msgEl.classList.remove('hidden'); announce('请先粘贴消息内容。'); return; }
+    if (res.kind === 'daily_sales' || res.kind === 'error') {
+      msgEl.textContent = res.message; msgEl.classList.remove('hidden'); announce(res.message); return;
+    }
+    document.getElementById('mcf-date').value = res.date;
+    document.getElementById('mcf-category').value = res.category;
+    document.getElementById('mcf-amount').value = String(res.amount);
+    document.getElementById('mcf-note').value = res.note || '';
+    const okMsg = '已识别：' + res.date + '，' + res.category + '，' + formatRM(res.amount) + '。请核对后点保存。';
+    msgEl.textContent = okMsg; msgEl.classList.remove('hidden'); announce(okMsg);
+  });
+
+  const btnMcfSave = document.getElementById('btn-mcf-save');
+  if (btnMcfSave) btnMcfSave.addEventListener('click', function () {
+    const date = document.getElementById('mcf-date').value || getDefaultDateInActiveMonth();
+    if (!isDateInActiveMonth(date)) {
+      announce('识别到日期是 ' + date + '，当前工作月份是 ' + formatActiveMonthCN(ensureActiveMonth()) + '，已拦截避免混账。');
+      return;
+    }
+    const category = document.getElementById('mcf-category').value || 'Cash in';
+    const rawAmt = Number(document.getElementById('mcf-amount').value);
+    if (!Number.isFinite(rawAmt)) { announce('请输入有效金额。'); return; }
+    const val = (category === 'Bank in' || category === 'Salary out') ? -Math.abs(round2(rawAmt)) : round2(rawAmt);
+    const note = (document.getElementById('mcf-note').value || '').trim();
+    state.records.push({ id: 'r-mcf-' + Date.now(), groupId: null, date: date, ledger: '月现金流', category: category, target: category, value: val, unit: 'RM', note: note, deletedAt: null });
+    document.getElementById('mcf-paste-input').value = '';
+    document.getElementById('mcf-amount').value = '';
+    document.getElementById('mcf-note').value = '';
+    const msgEl = document.getElementById('mcf-parse-msg'); if (msgEl) msgEl.classList.add('hidden');
+    saveState(); renderAll();
+    announce('已保存月现金流：' + category + ' ' + formatRM(val) + '。');
+  });
+
+  const btnMcfOpenList = document.getElementById('btn-mcf-open-list');
+  if (btnMcfOpenList) btnMcfOpenList.addEventListener('click', function () {
+    openCashView('monthly', 'write', 'write');
+  });
+
+  function updateManualMonthVisibility() {
+    const wrap = document.getElementById('general-manual-month-wrap');
+    const inp = document.getElementById('general-active-month-input');
+    if (!wrap || !inp) return;
+    const isEmpty = getActiveRecords().length === 0;
+    wrap.classList.toggle('hidden', !isEmpty);
+    if (isEmpty) inp.value = ensureActiveMonth();
+  }
+
+  const btnApplyManualMonth = document.getElementById('btn-apply-manual-month');
+  if (btnApplyManualMonth) btnApplyManualMonth.addEventListener('click', function () {
+    if (getActiveRecords().length > 0) { announce('当前月份仍有记录，请先清空或使用开启新月份。'); return; }
+    const val = (document.getElementById('general-active-month-input').value || '').trim();
+    if (!/^\d{4}-\d{2}$/.test(val)) { announce('请选择有效的工作月份。'); return; }
+    state.activeMonth = val;
+    recordsCursorDate = val + '-01';
+    saveState(); syncActiveMonthDateInputs(); renderAll(); updateManualMonthVisibility();
+    announce('已将当前工作月份设置为 ' + formatActiveMonthCN(val) + '。');
+  });
+
+  const _origRenderGeneralSettings = typeof renderGeneralSettings === 'function' ? renderGeneralSettings : null;
+  if (_origRenderGeneralSettings) {
+    renderGeneralSettings = function () { _origRenderGeneralSettings(); updateManualMonthVisibility(); };
+  }
+  updateManualMonthVisibility();
 
   document.getElementById('modal-cancel').addEventListener('click', closeModal);
   document.getElementById('modal-confirm').addEventListener('click', function () { const cb = modalConfirmCallback; closeModal(); if (cb) cb(); });
