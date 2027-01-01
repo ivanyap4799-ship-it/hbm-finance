@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>HBM 财务账本（v2.29）</title>
+<title>HBM 财务账本（v2.32）</title>
 <style>
 :root {
   --bg: #f5f6f8;
@@ -241,13 +241,15 @@ textarea { min-height: 112px; resize: vertical; }
 .btn-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  justify-content: center;
+  gap: 12px;
   margin-top: 8px;
 }
 
 .btn {
   min-height: 44px;
-  padding: 8px 14px;
+  min-width: 104px;
+  padding: 8px 20px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-alt);
@@ -256,7 +258,7 @@ textarea { min-height: 112px; resize: vertical; }
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
 }
 
 .btn-primary {
@@ -489,11 +491,41 @@ textarea { min-height: 112px; resize: vertical; }
 }
 
 /* Unified switch bar across Home 3-ledger, Weekly Pack 4-tab, and Payroll Pack 6-tab */
-.ledger-switch-bar {
+.sticky-top-group {
+  position: sticky;
+  top: 0;
+  z-index: 22;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.sticky-top-group .sticky-bar {
+  position: static;
+}
+
+.ledger-switch-bar,
+.ledger-tab-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
+}
+
+.sticky-top-group .ledger-switch-bar,
+.sticky-top-group .ledger-tab-bar {
+  position: static;
+  margin-bottom: 0;
 }
 
 .ledger-switch-bar .btn {
@@ -541,6 +573,7 @@ textarea { min-height: 112px; resize: vertical; }
 
     <!-- 工作量菜单 -->
     <div id="view-workload" class="hidden">
+      <div class="sticky-top-group">
       <div class="sticky-bar" data-zone="top">
         <button type="button" id="btn-workload-home" class="btn btn-icon-compact" aria-label="返回首页"><span aria-hidden="true">←</span></button>
       </div>
@@ -548,6 +581,7 @@ textarea { min-height: 112px; resize: vertical; }
         <button type="button" id="btn-biz-wl-workload" class="btn" data-biz-tab="workload" aria-current="true">工作量</button>
         <button type="button" id="btn-biz-wl-massage" class="btn" data-biz-tab="massage-menu">按摩类</button>
         <button type="button" id="btn-biz-wl-salary" class="btn" data-biz-tab="salary">工资</button>
+      </div>
       </div>
       <div class="panel">
         <h2 id="workload-heading" tabindex="-1">工作量总记录</h2>
@@ -561,6 +595,7 @@ textarea { min-height: 112px; resize: vertical; }
 
     <!-- 按摩类菜单（二级分类页） -->
     <div id="view-massage-menu" class="hidden">
+      <div class="sticky-top-group">
       <div class="sticky-bar" data-zone="top">
         <button type="button" id="btn-massage-back" class="btn btn-icon-compact" aria-label="返回首页"><span aria-hidden="true">←</span></button>
       </div>
@@ -568,6 +603,7 @@ textarea { min-height: 112px; resize: vertical; }
         <button type="button" id="btn-biz-ms-workload" class="btn" data-biz-tab="workload">工作量</button>
         <button type="button" id="btn-biz-ms-massage" class="btn" data-biz-tab="massage-menu" aria-current="true">按摩类</button>
         <button type="button" id="btn-biz-ms-salary" class="btn" data-biz-tab="salary">工资</button>
+      </div>
       </div>
       <div class="panel">
         <h2 id="massage-menu-heading" tabindex="-1">按摩类分类</h2>
@@ -791,7 +827,7 @@ textarea { min-height: 112px; resize: vertical; }
           <select id="acc12-vendor"></select>
           <div class="btn-row" style="margin-top: 6px;">
             <input type="text" id="acc12-new-vendor" placeholder="在本机新增商家或部门名称" style="flex: 2 1 160px;">
-            <button type="button" id="btn-acc12-add-vendor" class="btn" style="flex: 1 1 auto;">添加商家</button>
+            <button type="button" id="btn-acc12-add-vendor" class="btn">添加商家</button>
           </div>
         </div>
         <div id="acc12-manual-wrap" class="field-group hidden">
@@ -1222,6 +1258,7 @@ textarea { min-height: 112px; resize: vertical; }
 
     <!-- 工资菜单 -->
     <div id="view-salary" class="hidden">
+      <div class="sticky-top-group">
       <div class="sticky-bar" data-zone="top">
         <button type="button" id="btn-salary-home" class="btn btn-icon-compact" aria-label="返回首页"><span aria-hidden="true">←</span></button>
       </div>
@@ -1229,6 +1266,7 @@ textarea { min-height: 112px; resize: vertical; }
         <button type="button" id="btn-biz-sl-workload" class="btn" data-biz-tab="workload">工作量</button>
         <button type="button" id="btn-biz-sl-massage" class="btn" data-biz-tab="massage-menu">按摩类</button>
         <button type="button" id="btn-biz-sl-salary" class="btn" data-biz-tab="salary" aria-current="true">工资</button>
+      </div>
       </div>
       <div class="panel">
         <p id="salary-menu-summary" class="subtitle" tabindex="-1"></p>
@@ -1238,6 +1276,7 @@ textarea { min-height: 112px; resize: vertical; }
 
     <!-- 现金流 3 标签视图（月现金流 / 手上现金 / 总现金） -->
     <div id="view-cash" class="hidden">
+      <div class="sticky-top-group">
       <div class="sticky-bar" data-zone="top">
         <button type="button" id="btn-cash-back" class="btn btn-icon-compact" aria-label="返回首页"><span aria-hidden="true">←</span></button>
         <button type="button" id="btn-cash-report" class="btn btn-primary">生成报表</button>
@@ -1246,6 +1285,7 @@ textarea { min-height: 112px; resize: vertical; }
         <button type="button" id="btn-cash-tab-monthly" class="btn" role="tab" data-cash-tab="monthly" aria-current="false">月现金流</button>
         <button type="button" id="btn-cash-tab-hand" class="btn" role="tab" data-cash-tab="hand" aria-current="true">手上现金</button>
         <button type="button" id="btn-cash-tab-total" class="btn" role="tab" data-cash-tab="total" aria-current="false">总现金</button>
+      </div>
       </div>
       <div id="cash-monthly-panel" class="panel hidden">
         <ul id="cash-monthly-summary-list" class="list-stack" style="margin-bottom: 12px;"></ul>
@@ -1312,6 +1352,9 @@ textarea { min-height: 112px; resize: vertical; }
         <button type="button" id="btn-daily-step-date" class="row-btn" style="margin-bottom: 10px;">日期</button>
         <h2 id="daily-step-title" tabindex="-1">工作量</h2>
         <p id="daily-step-meta" class="subtitle"></p>
+        <div id="daily-step-raw-edit-wrap" class="btn-row hidden" style="margin: 10px 0 4px;">
+          <button type="button" id="btn-daily-step-edit-raw" class="btn">编辑原始日报</button>
+        </div>
         <ul id="daily-step-list" class="list-stack" style="margin-top: 12px;" aria-live="polite"></ul>
         <div class="btn-row" style="margin-top: 16px;">
           <button type="button" id="btn-daily-step-cancel" class="btn">取消</button>
@@ -1366,7 +1409,7 @@ textarea { min-height: 112px; resize: vertical; }
 (function () {
   const STORAGE_KEY = 'hbm_finance_vo_video_v3';
   const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
-  const APP_VERSION = 'v2.31';
+  const APP_VERSION = 'v2.32';
   const APP_BUILD_DATE = '2027年01月01日';
   const APP_CACHE_NAME = 'hbm-finance-shell-v2-30';
   const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
@@ -1644,6 +1687,7 @@ textarea { min-height: 112px; resize: vertical; }
   let currentRecordsCategory = '全部';
   let currentRecordsSubFilter = '全部';
   let currentRecordsPeriod = '月';
+  let currentRecordsPeriodLocked = false;
   let lastRecordsHeadingText = '';
   let recordsCursorDate = '';
   let currentRecordsReturnView = 'home';
@@ -2233,12 +2277,13 @@ textarea { min-height: 112px; resize: vertical; }
     syncActiveMonthDateInputs();
   }
 
-  function openFilteredRecords(ledger, category, returnView, returnTab, forcePeriod) {
+  function openFilteredRecords(ledger, category, returnView, returnTab, forcePeriod, lockPeriod) {
     currentRecordsLedger = ledger || '全部';
     currentRecordsCategory = category || '全部';
     currentRecordsSubFilter = '全部';
     currentRecordsReturnView = returnView || 'home';
     currentRecordsReturnTab = returnTab !== undefined ? returnTab : null;
+    currentRecordsPeriodLocked = !!lockPeriod;
     if (forcePeriod) currentRecordsPeriod = forcePeriod;
     else if (currentRecordsReturnView === 'home' || !currentRecordsPeriod || currentRecordsPeriod === '全部') {
       currentRecordsPeriod = ensurePrefs().defaultPeriod || '月';
@@ -2352,8 +2397,8 @@ textarea { min-height: 112px; resize: vertical; }
         { label: '实盘资金总计（现金加银行），' + formatRM(totalCashTotal), onClick: function () { openCashView('total', 'home', null); } },
         { label: '对照：HBM 账本净资产，' + formatRM(f08.latestNetAsset), onClick: openNetAsset08Report },
         { label: '月底对账差额（实盘减净资产），' + formatRM(diffCash), onClick: openNetAsset08Report },
-        { label: '周收入记录', onClick: function () { openFilteredRecords('收入', '全部', 'home', null, '周'); } },
-        { label: '周支出记录', onClick: function () { openFilteredRecords('支出', '全部', 'home', null, '周'); } }
+        { label: '周收入记录', onClick: function () { openFilteredRecords('收入', '全部', 'home', null, '周', true); } },
+        { label: '周支出记录', onClick: function () { openFilteredRecords('支出', '全部', 'home', null, '周', true); } }
       ];
     } else {
       items = [
@@ -2799,7 +2844,7 @@ textarea { min-height: 112px; resize: vertical; }
     } else {
       const backTxt = getViewBackLabel(currentRecordsReturnView);
       btnHome.setAttribute('aria-label', backTxt);
-      btnHome.classList.remove('hidden'); btnCat.classList.remove('hidden'); btnPeriod.classList.remove('hidden'); btnEdit.classList.remove('hidden');
+      btnHome.classList.remove('hidden'); btnCat.classList.remove('hidden'); btnPeriod.classList.toggle('hidden', !!currentRecordsPeriodLocked); btnEdit.classList.remove('hidden');
       btnSelAll.classList.add('hidden'); countEl.classList.add('hidden'); btnDone.classList.add('hidden');
       editBottom.classList.add('hidden'); mainBottom.classList.remove('hidden');
     }
@@ -3964,8 +4009,8 @@ textarea { min-height: 112px; resize: vertical; }
         openFilteredRecords('配套余额', '全部', 'more-menu', 'records');
         announce('07 配套余额：一共 ' + pkg.totalItems + ' 项，' + formatNum(pkg.totalHours) + ' 小时，取整总额 RM ' + pkg.totalFormatted + '。');
       }},
-      { label: '周收入记录', onClick: function () { openFilteredRecords('收入', '全部', 'more-menu', 'records', '周'); } },
-      { label: '周支出记录', onClick: function () { openFilteredRecords('支出', '全部', 'more-menu', 'records', '周'); } },
+      { label: '周收入记录', onClick: function () { openFilteredRecords('收入', '全部', 'more-menu', 'records', '周', true); } },
+      { label: '周支出记录', onClick: function () { openFilteredRecords('支出', '全部', 'more-menu', 'records', '周', true); } },
       { label: '存现操作菜单', onClick: function () { announce('存现操作菜单：待后续核对 01 文件夹后接入。'); } },
       { label: '月现流记录', onClick: function () { openFilteredRecords('收入', '全部', 'more-menu', 'records', '月'); } },
       { label: '公司日程记录', onClick: function () { announce('公司日程记录：待接入日历读写。'); } },
@@ -4038,9 +4083,6 @@ textarea { min-height: 112px; resize: vertical; }
     const writeItems = [
       { label: '速日记录统计', onClick: function () { openWritePanel('write-panel-quickstat'); } },
       { label: '速记工量按摩收入', onClick: function () { openWritePanel('write-panel-daily'); } },
-      { label: '写工作量', onClick: function () { openWritePanel('write-panel-manual', '写工作量', '员工台数', '其他'); } },
-      { label: '写按摩类', onClick: function () { openWritePanel('write-panel-manual', '写按摩类', '按摩类', '其他'); } },
-      { label: '写日收入', onClick: function () { openWritePanel('write-panel-manual', '写日收入', '收入', 'cash'); } },
       { label: '写额外收入', onClick: function () { openWritePanel('write-panel-manual', '写额外收入', '收入', 'bank'); } },
       { label: '收支会计快菜单', onClick: function () { openWritePanel('write-panel-acc11'); } },
       { label: '写现金支出', onClick: function () { openWritePanel('write-panel-manual', '写现金支出', '支出', '普通开销'); } },
@@ -4135,9 +4177,9 @@ textarea { min-height: 112px; resize: vertical; }
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       const up = line.toUpperCase();
-      if (line.indexOf('今天') !== -1 || line.indexOf('今日') !== -1) { dateIso = todayIso; dateFound = true; break; }
-      if (line.indexOf('昨天') !== -1 || line.indexOf('昨日') !== -1) { dateIso = addDaysIso(todayIso, -1); dateFound = true; break; }
-      if (line.indexOf('前天') !== -1) { dateIso = addDaysIso(todayIso, -2); dateFound = true; break; }
+      if (line.indexOf('今天') !== -1 || line.indexOf('今日') !== -1) { dateIso = todayIso; dateFound = (dateIso.slice(0, 7) === _mbParse.ym); break; }
+      if (line.indexOf('昨天') !== -1 || line.indexOf('昨日') !== -1) { dateIso = addDaysIso(todayIso, -1); dateFound = (dateIso.slice(0, 7) === _mbParse.ym); break; }
+      if (line.indexOf('前天') !== -1) { dateIso = addDaysIso(todayIso, -2); dateFound = (dateIso.slice(0, 7) === _mbParse.ym); break; }
       const ymd = line.match(/\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
       if (ymd) { dateIso = ymd[1] + '-' + String(ymd[2]).padStart(2, '0') + '-' + String(ymd[3]).padStart(2, '0'); dateFound = true; break; }
       const cnFull = line.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?/);
@@ -4321,8 +4363,8 @@ textarea { min-height: 112px; resize: vertical; }
     });
     const v = computeDailyValidation(result);
     return [
-      { title: '工作量，一共 ' + formatNum(result.workTotalHours) + ' 台', meta: '第 1 步，共 3 步', checkOk: null, rows: workRows.length ? workRows : ['无工作量记录'] },
-      { title: '按摩记录，一共 ' + formatNum(result.massageTotalCount) + ' 台', meta: '第 2 步，共 3 步', checkOk: null, rows: massageRows.length ? massageRows : ['无按摩记录'] },
+      { title: '工作量，一共 ' + formatNum(result.workTotalHours) + ' 台', meta: '第 1 步，共 3 步。' + v.summary, checkOk: v.ok, rows: workRows.length ? workRows : ['无工作量记录'] },
+      { title: '按摩记录，一共 ' + formatNum(result.massageTotalCount) + ' 台', meta: '第 2 步，共 3 步。' + v.summary, checkOk: v.ok, rows: massageRows.length ? massageRows : ['无按摩记录'] },
       { title: '收入，一共 ' + formatRM(result.incomeTotalAmount), meta: '第 3 步，共 3 步。' + v.summary, checkOk: v.ok, rows: payRows.length ? payRows : ['无收入记录'] }
     ];
   }
@@ -4337,6 +4379,10 @@ textarea { min-height: 112px; resize: vertical; }
     }
     document.getElementById('daily-step-title').textContent = step.title;
     document.getElementById('daily-step-meta').textContent = step.meta;
+    const rawEditWrap = document.getElementById('daily-step-raw-edit-wrap');
+    if (rawEditWrap) rawEditWrap.classList.toggle('hidden', step.checkOk !== false);
+    const nextBtn = document.getElementById('btn-daily-step-next');
+    if (nextBtn) nextBtn.textContent = (index < dailySteps.length - 1) ? '下一步' : '保存';
     const listEl = document.getElementById('daily-step-list');
     listEl.innerHTML = '';
     function recalcDailyTotals(p) {
@@ -5168,6 +5214,16 @@ textarea { min-height: 112px; resize: vertical; }
   });
 
   document.getElementById('btn-daily-step-cancel').addEventListener('click', function () { pendingDailyParse = null; dailySteps = []; dailyStepIndex = 0; showView('write', 'write'); });
+  const btnDailyEditRaw = document.getElementById('btn-daily-step-edit-raw');
+  if (btnDailyEditRaw) btnDailyEditRaw.addEventListener('click', function () {
+    openWritePanel('write-panel-daily');
+    const pb = document.getElementById('btn-parse-daily');
+    if (pb) pb.classList.remove('hidden');
+    showView('write', 'write');
+    const clip = document.getElementById('clipboard-input');
+    if (clip) { setTimeout(function () { clip.focus(); }, 60); }
+    announce('已返回原始日报输入框，请修改后点解析日报重新验证。');
+  });
   document.getElementById('btn-daily-step-date').addEventListener('click', function () {
     if (!pendingDailyParse) return;
     openDateListPicker('选择日报日期', '当前日报日期：' + formatShortDate(pendingDailyParse.date), pendingDailyParse.date, function (val) {
@@ -5399,6 +5455,12 @@ textarea { min-height: 112px; resize: vertical; }
     wrap.classList.toggle('hidden', !isEmpty);
     if (isEmpty) inp.value = ensureActiveMonth();
   }
+
+  const manualMonthInputEl = document.getElementById('general-active-month-input');
+  if (manualMonthInputEl) manualMonthInputEl.addEventListener('change', function () {
+    const val = (manualMonthInputEl.value || '').trim();
+    if (/^\d{4}-\d{2}$/.test(val)) announce('已选择 ' + formatActiveMonthCN(val) + '，请点应用月份按钮保存。');
+  });
 
   const btnApplyManualMonth = document.getElementById('btn-apply-manual-month');
   if (btnApplyManualMonth) btnApplyManualMonth.addEventListener('click', function () {
