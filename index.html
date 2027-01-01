@@ -411,6 +411,16 @@ textarea { min-height: 112px; resize: vertical; }
   padding: 6px 10px;
   font-size: 14px;
 }
+.btn-icon-compact {
+  min-width: 40px;
+  min-height: 38px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+}
 
 .period-pager {
   display: grid;
@@ -532,14 +542,18 @@ textarea { min-height: 112px; resize: vertical; }
     <!-- 工作量菜单 -->
     <div id="view-workload" class="hidden">
       <div class="sticky-bar" data-zone="top">
-        <button type="button" id="btn-workload-home" class="btn">返回首页</button>
-        <button type="button" id="btn-workload-massage" class="btn">查看按摩记录</button>
+        <button type="button" id="btn-workload-home" class="btn btn-icon-compact" aria-label="返回首页"><span aria-hidden="true">←</span></button>
+      </div>
+      <div class="ledger-switch-bar" data-zone="top">
+        <button type="button" id="btn-biz-wl-workload" class="btn" data-biz-tab="workload" aria-current="true">工作量</button>
+        <button type="button" id="btn-biz-wl-massage" class="btn" data-biz-tab="massage-menu">按摩类</button>
+        <button type="button" id="btn-biz-wl-salary" class="btn" data-biz-tab="salary">工资</button>
       </div>
       <div class="panel">
         <h2 id="workload-heading" tabindex="-1">工作量总记录</h2>
         <div class="reminder-line-box">
           <p id="workload-date-text"></p>
-          <button type="button" id="btn-workload-closed-days" class="btn">标记未营业或跳过</button>
+          <button type="button" id="btn-workload-closed-days" class="btn btn-icon-compact" aria-label="标记未营业或跳过"><span aria-hidden="true">⏭</span></button>
         </div>
         <ul id="workload-staff-list" class="list-stack"></ul>
       </div>
@@ -548,13 +562,18 @@ textarea { min-height: 112px; resize: vertical; }
     <!-- 按摩类菜单（二级分类页） -->
     <div id="view-massage-menu" class="hidden">
       <div class="sticky-bar" data-zone="top">
-        <button type="button" id="btn-massage-back" class="btn">返回首页</button>
+        <button type="button" id="btn-massage-back" class="btn btn-icon-compact" aria-label="返回首页"><span aria-hidden="true">←</span></button>
+      </div>
+      <div class="ledger-switch-bar" data-zone="top">
+        <button type="button" id="btn-biz-ms-workload" class="btn" data-biz-tab="workload">工作量</button>
+        <button type="button" id="btn-biz-ms-massage" class="btn" data-biz-tab="massage-menu" aria-current="true">按摩类</button>
+        <button type="button" id="btn-biz-ms-salary" class="btn" data-biz-tab="salary">工资</button>
       </div>
       <div class="panel">
         <h2 id="massage-menu-heading" tabindex="-1">按摩类分类</h2>
         <div class="reminder-line-box">
           <p id="massage-menu-date-text"></p>
-          <button type="button" id="btn-massage-closed-days" class="btn">标记未营业或跳过</button>
+          <button type="button" id="btn-massage-closed-days" class="btn btn-icon-compact" aria-label="标记未营业或跳过"><span aria-hidden="true">⏭</span></button>
         </div>
         <ul id="massage-menu-list" class="list-stack"></ul>
       </div>
@@ -563,7 +582,7 @@ textarea { min-height: 112px; resize: vertical; }
     <!-- 共用店休日（标记未营业或跳过）页面 -->
     <div id="view-closed-days" class="hidden">
       <div class="sticky-bar" data-zone="top">
-        <button type="button" id="btn-closed-days-back" class="btn">返回首页</button>
+        <button type="button" id="btn-closed-days-back" class="btn btn-icon-compact" aria-label="返回首页"><span aria-hidden="true">←</span></button>
       </div>
       <div class="panel">
         <h2 id="closed-days-heading" tabindex="-1">标记未营业或跳过日期</h2>
@@ -575,11 +594,12 @@ textarea { min-height: 112px; resize: vertical; }
     <!-- 员工明细 -->
     <div id="view-staff-detail" class="hidden">
       <div id="staff-action-bar" class="sticky-bar" data-zone="top">
-        <button type="button" id="btn-staff-back" class="btn">返回工作量菜单</button>
-        <button type="button" id="btn-staff-category" class="btn">分类：全部</button>
-        <button type="button" id="btn-staff-edit" class="btn">编辑</button>
-        <button type="button" id="btn-staff-edit-done" class="btn hidden">完成</button>
-        <button type="button" id="btn-staff-delete" class="btn btn-danger hidden" disabled>删除</button>
+        <button type="button" id="btn-staff-back" class="btn btn-icon-compact" aria-label="返回工作量菜单"><span aria-hidden="true">←</span></button>
+        <button type="button" id="btn-staff-category" class="btn btn-icon-compact" aria-label="分类：全部"><span aria-hidden="true">⏷</span></button>
+        <button type="button" id="btn-staff-edit" class="btn btn-icon-compact" aria-label="编辑"><span aria-hidden="true">✎</span></button>
+        <button type="button" id="btn-staff-select-all" class="btn btn-icon-compact hidden" aria-label="全选"><span aria-hidden="true">☑</span></button>
+        <span id="staff-edit-count" class="edit-status-text hidden">已选 0 项</span>
+        <button type="button" id="btn-staff-edit-done" class="btn btn-icon-compact hidden" aria-label="完成"><span aria-hidden="true">✓</span></button>
       </div>
       <div class="panel">
         <h2 id="staff-detail-heading" tabindex="-1">个人工作量记录</h2>
@@ -604,19 +624,19 @@ textarea { min-height: 112px; resize: vertical; }
     <!-- 记录明细 -->
     <div id="view-records" class="hidden">
       <div id="records-action-bar" class="sticky-bar" data-zone="top">
-        <button type="button" id="btn-records-home" class="btn" aria-label="返回首页">返回首页</button>
-        <button type="button" id="btn-records-category" class="btn" aria-label="分类：全部">分类</button>
-        <button type="button" id="btn-records-period" class="btn" aria-label="时段：全部">时段</button>
-        <button type="button" id="btn-records-edit" class="btn" aria-label="编辑">编辑</button>
-        <button type="button" id="btn-records-select-all" class="btn hidden">全选</button>
+        <button type="button" id="btn-records-home" class="btn btn-icon-compact" aria-label="返回首页"><span aria-hidden="true">←</span></button>
+        <button type="button" id="btn-records-category" class="btn btn-icon-compact" aria-label="分类：全部"><span aria-hidden="true">⏷</span></button>
+        <button type="button" id="btn-records-period" class="btn btn-icon-compact" aria-label="时段：全部"><span aria-hidden="true">📅</span></button>
+        <button type="button" id="btn-records-edit" class="btn btn-icon-compact" aria-label="编辑"><span aria-hidden="true">✎</span></button>
+        <button type="button" id="btn-records-select-all" class="btn btn-icon-compact hidden" aria-label="全选"><span aria-hidden="true">☑</span></button>
         <span id="records-edit-count" class="edit-status-text hidden">已选 0 项</span>
-        <button type="button" id="btn-records-edit-done" class="btn hidden">完成</button>
+        <button type="button" id="btn-records-edit-done" class="btn btn-icon-compact hidden" aria-label="完成"><span aria-hidden="true">✓</span></button>
       </div>
       <div class="panel">
                 <div id="records-period-pager" class="period-pager hidden">
-          <button type="button" id="btn-period-prev" class="btn">前一天</button>
+          <button type="button" id="btn-period-prev" class="btn btn-icon-compact" aria-label="前一天"><span aria-hidden="true">←</span></button>
           <button type="button" id="records-period-label" class="period-pager-label"></button>
-          <button type="button" id="btn-period-next" class="btn">后一天</button>
+          <button type="button" id="btn-period-next" class="btn btn-icon-compact" aria-label="后一天"><span aria-hidden="true">→</span></button>
         </div>
         <input type="date" id="records-day-picker-input" class="sr-only" tabindex="-1" aria-hidden="true">
         <ul id="records-list" class="list-stack"></ul>
@@ -652,7 +672,7 @@ textarea { min-height: 112px; resize: vertical; }
         <h2 id="reports-output-title" tabindex="-1">报表预览</h2>
         <div id="report-switch-bar" class="ledger-switch-bar hidden" data-zone="top"></div>
         <div class="btn-row">
-          <button type="button" id="btn-copy-report" class="btn">复制当前报表</button>
+          <button type="button" id="btn-copy-report" class="btn btn-icon-compact" aria-label="复制当前报表"><span aria-hidden="true">⧉</span></button>
           <button type="button" id="btn-send-wa" class="btn btn-primary">只发当前这段</button>
         </div>
         <div id="report-action-row" class="btn-row hidden">
@@ -682,7 +702,7 @@ textarea { min-height: 112px; resize: vertical; }
         </div>
         <div id="quickstat-result" class="parse-box hidden" aria-live="polite"></div>
         <div id="quickstat-actions" class="btn-row hidden">
-          <button type="button" id="btn-quickstat-copy" class="btn">复制统计文本</button>
+          <button type="button" id="btn-quickstat-copy" class="btn btn-icon-compact" aria-label="复制统计文本"><span aria-hidden="true">⧉</span></button>
           <button type="button" id="btn-quickstat-whatsapp" class="btn btn-primary">发往 WhatsApp</button>
         </div>
       </div>
@@ -854,7 +874,7 @@ textarea { min-height: 112px; resize: vertical; }
     <!-- 设置 -->
     <div id="view-settings" class="hidden">
       <div class="sticky-bar" data-zone="top">
-        <button type="button" id="btn-settings-home" class="btn">返回首页</button>
+        <button type="button" id="btn-settings-home" class="btn btn-icon-compact" aria-label="返回首页"><span aria-hidden="true">←</span></button>
       </div>
       <div class="panel">
         <h2 tabindex="-1">版本信息</h2>
@@ -866,7 +886,6 @@ textarea { min-height: 112px; resize: vertical; }
         </div>
       </div>
       <div class="panel">
-        <h2>设置分类</h2>
         <ul class="list-stack">
           <li><button type="button" id="btn-open-static-hub" class="row-btn">静态数据（员工、单价与基础配置）</button></li>
           <li><button type="button" id="btn-open-dynamic-hub" class="row-btn">动态数据（结转底数、备份与回收站）</button></li>
@@ -878,7 +897,7 @@ textarea { min-height: 112px; resize: vertical; }
     <!-- 参数编辑页 -->
     <div id="view-param-editor" class="hidden">
       <div class="sticky-bar" data-zone="top">
-        <button type="button" id="btn-param-back-settings" class="btn">返回设置</button>
+        <button type="button" id="btn-param-back-settings" class="btn btn-icon-compact" aria-label="返回设置"><span aria-hidden="true">←</span></button>
       </div>
 
       <div id="param-hub-static" class="panel hidden">
@@ -909,8 +928,8 @@ textarea { min-height: 112px; resize: vertical; }
         <div class="field-group">
           <p id="general-volume-status" class="subtitle" style="margin-bottom: 8px;">提示音音量：50%</p>
           <div class="btn-row">
-            <button type="button" id="btn-vol-down" class="btn" aria-label="音量减">－ 音量减</button>
-            <button type="button" id="btn-vol-up" class="btn" aria-label="音量加">＋ 音量加</button>
+            <button type="button" id="btn-vol-down" class="btn btn-icon-compact" aria-label="音量减"><span aria-hidden="true">－</span></button>
+            <button type="button" id="btn-vol-up" class="btn btn-icon-compact" aria-label="音量加"><span aria-hidden="true">＋</span></button>
           </div>
         </div>
         <div class="field-group" style="margin-top: 14px;">
@@ -985,28 +1004,36 @@ textarea { min-height: 112px; resize: vertical; }
           <input id="param-se-codes" type="text" placeholder="例如 A, B">
         </div>
         <div class="field-group">
-          <label for="param-sr-monthly">常规月份指标（小时）</label>
+          <label for="param-sr-monthly">常规月份指标（台）</label>
           <input id="param-sr-monthly" type="number" step="0.5" inputmode="decimal">
         </div>
         <div class="field-group">
-          <label for="param-sr-feb">2 月指标（小时）</label>
+          <label for="param-sr-feb">2 月指标（台）</label>
           <input id="param-sr-feb" type="number" step="0.5" inputmode="decimal">
         </div>
         <div class="field-group">
-          <label for="param-sr-n-base">未达标普通时薪（RM）</label>
+          <label for="param-sr-n-base">未达标其他单价（RM）</label>
           <input id="param-sr-n-base" type="number" step="0.01" inputmode="decimal">
         </div>
         <div class="field-group">
-          <label for="param-sr-n-over">达标普通时薪（RM）</label>
+          <label for="param-sr-n-over">达标其他单价（RM）</label>
           <input id="param-sr-n-over" type="number" step="0.01" inputmode="decimal">
         </div>
         <div class="field-group">
-          <label for="param-sr-fb-base">未达标脚底和身体时薪（RM）</label>
-          <input id="param-sr-fb-base" type="number" step="0.01" inputmode="decimal">
+          <label for="param-sr-f-base">未达标脚底单价（RM）</label>
+          <input id="param-sr-f-base" type="number" step="0.01" inputmode="decimal">
         </div>
         <div class="field-group">
-          <label for="param-sr-fb-over">达标脚底和身体时薪（RM）</label>
-          <input id="param-sr-fb-over" type="number" step="0.01" inputmode="decimal">
+          <label for="param-sr-f-over">达标脚底单价（RM）</label>
+          <input id="param-sr-f-over" type="number" step="0.01" inputmode="decimal">
+        </div>
+        <div class="field-group">
+          <label for="param-sr-b-base">未达标身体单价（RM）</label>
+          <input id="param-sr-b-base" type="number" step="0.01" inputmode="decimal">
+        </div>
+        <div class="field-group">
+          <label for="param-sr-b-over">达标身体单价（RM）</label>
+          <input id="param-sr-b-over" type="number" step="0.01" inputmode="decimal">
         </div>
         <div class="field-group">
           <label for="param-sr-deduct">已付或扣款调整（RM，负数代表扣除）</label>
@@ -1150,11 +1177,15 @@ textarea { min-height: 112px; resize: vertical; }
     <!-- 工资菜单 -->
     <div id="view-salary" class="hidden">
       <div class="sticky-bar" data-zone="top">
-        <button type="button" id="btn-salary-home" class="btn">返回首页</button>
+        <button type="button" id="btn-salary-home" class="btn btn-icon-compact" aria-label="返回首页"><span aria-hidden="true">←</span></button>
+      </div>
+      <div class="ledger-switch-bar" data-zone="top">
+        <button type="button" id="btn-biz-sl-workload" class="btn" data-biz-tab="workload">工作量</button>
+        <button type="button" id="btn-biz-sl-massage" class="btn" data-biz-tab="massage-menu">按摩类</button>
+        <button type="button" id="btn-biz-sl-salary" class="btn" data-biz-tab="salary" aria-current="true">工资</button>
       </div>
       <div class="panel">
-        <h2 id="salary-menu-title" tabindex="-1">工资菜单</h2>
-        <p id="salary-menu-summary" class="subtitle"></p>
+        <p id="salary-menu-summary" class="subtitle" tabindex="-1"></p>
         <ul id="salary-menu-list" class="list-stack" style="margin-top: 10px;"></ul>
       </div>
     </div>
@@ -1240,7 +1271,7 @@ textarea { min-height: 112px; resize: vertical; }
           <li><button type="button" id="btn-record-edit-category" class="row-btn">分类</button></li>
         </ul>
         <div class="field-block" style="margin-top: 12px;">
-          <label for="record-edit-value" id="record-edit-unit-label">数量（小时）</label>
+          <label for="record-edit-value" id="record-edit-unit-label">数量（台）</label>
           <input type="number" id="record-edit-value" step="0.1" min="0" inputmode="decimal" placeholder="请输入数字">
         </div>
         <div class="btn-row" style="margin-top: 16px;">
@@ -1252,6 +1283,11 @@ textarea { min-height: 112px; resize: vertical; }
     </div>
   </div>
 
+  <div id="staff-edit-bottom-bar" class="edit-bottom-bar hidden">
+    <div class="edit-bottom-inner">
+      <button type="button" id="btn-staff-delete" class="btn btn-danger" aria-label="删除" disabled>删除</button>
+    </div>
+  </div>
   <div id="records-edit-bottom-bar" class="edit-bottom-bar hidden">
     <button type="button" id="btn-records-delete" class="btn btn-danger" disabled>删除</button>
   </div>
@@ -1270,9 +1306,9 @@ textarea { min-height: 112px; resize: vertical; }
 (function () {
   const STORAGE_KEY = 'hbm_finance_vo_video_v3';
   const CONFIG_STORAGE_KEY = 'hbm_finance_local_config_v1';
-  const APP_VERSION = 'v2.29';
-  const APP_BUILD_DATE = '2026年12月31日';
-  const APP_CACHE_NAME = 'hbm-finance-shell-v2-29';
+  const APP_VERSION = 'v2.30';
+  const APP_BUILD_DATE = '2027年01月01日';
+  const APP_CACHE_NAME = 'hbm-finance-shell-v2-30';
   const SNAPSHOT_STORAGE_KEY = 'hbm_finance_pre_import_snapshot_v1';
   let DEFAULT_WA_PHONE = '';
   let waQueue = [];
@@ -1284,7 +1320,7 @@ textarea { min-height: 112px; resize: vertical; }
     '收入': ['cash', 'bank', 'e-pay', 'voucher', '业绩'],
     '支出': ['普通开销', '员工工资补贴', '其他支出', '员工预支工资'],
     '会计支出': ['现金支出', '银行支出', '老板薪'],
-    '员工台数': ['小时', '脚底', '身体'],
+    '员工台数': ['其他', '脚底', '身体'],
     '按摩类': ['配套', '精油', '身体', '脚底', '其他'],
     '配套余额': ['RM456', 'RM492', 'RM528', 'RM588', 'RM760', 'RM820', 'RM880', 'RM980']
   };
@@ -1300,6 +1336,10 @@ textarea { min-height: 112px; resize: vertical; }
   let SALARY_NORMAL_OVER_RATE = {};
   let SALARY_FOOT_BODY_BASE_RATE = {};
   let SALARY_FOOT_BODY_OVER_RATE = {};
+  let SALARY_FOOT_BASE_RATE = {};
+  let SALARY_FOOT_OVER_RATE = {};
+  let SALARY_BODY_BASE_RATE = {};
+  let SALARY_BODY_OVER_RATE = {};
   let SALARY_DEDUCT_MAP = {};
   let SALARY_EMP_MIN = 0;
   let STAFF_MAP = {};
@@ -1357,6 +1397,10 @@ textarea { min-height: 112px; resize: vertical; }
     SALARY_NORMAL_OVER_RATE = (cfg.normalOverRate && typeof cfg.normalOverRate === 'object') ? Object.assign({}, cfg.normalOverRate) : {};
     SALARY_FOOT_BODY_BASE_RATE = (cfg.footBodyBaseRate && typeof cfg.footBodyBaseRate === 'object') ? Object.assign({}, cfg.footBodyBaseRate) : {};
     SALARY_FOOT_BODY_OVER_RATE = (cfg.footBodyOverRate && typeof cfg.footBodyOverRate === 'object') ? Object.assign({}, cfg.footBodyOverRate) : {};
+    SALARY_FOOT_BASE_RATE = (cfg.footBaseRate && typeof cfg.footBaseRate === 'object') ? Object.assign({}, cfg.footBaseRate) : Object.assign({}, SALARY_FOOT_BODY_BASE_RATE);
+    SALARY_FOOT_OVER_RATE = (cfg.footOverRate && typeof cfg.footOverRate === 'object') ? Object.assign({}, cfg.footOverRate) : Object.assign({}, SALARY_FOOT_BODY_OVER_RATE);
+    SALARY_BODY_BASE_RATE = (cfg.bodyBaseRate && typeof cfg.bodyBaseRate === 'object') ? Object.assign({}, cfg.bodyBaseRate) : Object.assign({}, SALARY_FOOT_BODY_BASE_RATE);
+    SALARY_BODY_OVER_RATE = (cfg.bodyOverRate && typeof cfg.bodyOverRate === 'object') ? Object.assign({}, cfg.bodyOverRate) : Object.assign({}, SALARY_FOOT_BODY_OVER_RATE);
     SALARY_DEDUCT_MAP = (cfg.deductMap && typeof cfg.deductMap === 'object') ? Object.assign({}, cfg.deductMap) : {};
     SALARY_EMP_MIN = Number.isFinite(Number(cfg.empMinSalary)) ? Number(cfg.empMinSalary) : 0;
     STAFF_MAP = (cfg.staffMap && typeof cfg.staffMap === 'object') ? Object.assign({}, cfg.staffMap) : {};
@@ -1399,6 +1443,10 @@ textarea { min-height: 112px; resize: vertical; }
       febTarget: SALARY_FEB_TARGET,
       normalBaseRate: SALARY_NORMAL_BASE_RATE,
       normalOverRate: SALARY_NORMAL_OVER_RATE,
+      footBaseRate: SALARY_FOOT_BASE_RATE,
+      footOverRate: SALARY_FOOT_OVER_RATE,
+      bodyBaseRate: SALARY_BODY_BASE_RATE,
+      bodyOverRate: SALARY_BODY_OVER_RATE,
       footBodyBaseRate: SALARY_FOOT_BODY_BASE_RATE,
       footBodyOverRate: SALARY_FOOT_BODY_OVER_RATE,
       deductMap: SALARY_DEDUCT_MAP,
@@ -1535,6 +1583,7 @@ textarea { min-height: 112px; resize: vertical; }
   let currentRecordsCategory = '全部';
   let currentRecordsSubFilter = '全部';
   let currentRecordsPeriod = '月';
+  let lastRecordsHeadingText = '';
   let recordsCursorDate = '';
   let currentRecordsReturnView = 'home';
   let currentRecordsReturnTab = null;
@@ -1617,7 +1666,7 @@ textarea { min-height: 112px; resize: vertical; }
     return String(Math.round(safe * 10) / 10);
   }
 
-  function formatHours(num) { return formatNum(num) + ' 小时'; }
+  function formatHours(num) { return formatNum(num) + ' 台'; }
 
   function signedDaysFromToday(isoDate) {
     if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return NaN;
@@ -2058,10 +2107,12 @@ textarea { min-height: 112px; resize: vertical; }
 
   function showView(viewName, navTab) {
     currentViewName = viewName;
-    if (viewName !== 'records') {
+    if (viewName !== 'records' && viewName !== 'staff-detail') {
       const eb = document.getElementById('records-edit-bottom-bar');
+      const sb = document.getElementById('staff-edit-bottom-bar');
       const mb = document.getElementById('main-bottom-nav');
       if (eb) eb.classList.add('hidden');
+      if (sb) sb.classList.add('hidden');
       if (mb) mb.classList.remove('hidden');
     }
     currentNavTab = navTab;
@@ -2110,7 +2161,7 @@ textarea { min-height: 112px; resize: vertical; }
     const activeViewEl = document.getElementById('view-' + viewName);
     if (activeViewEl) {
       let focusTarget = null;
-      if (viewName === 'home') focusTarget = activeViewEl.querySelector('.ledger-switch-bar button[aria-current="true"]') || activeViewEl.querySelector('.ledger-switch-bar button');
+      if (viewName === 'home' || viewName === 'workload' || viewName === 'massage-menu' || viewName === 'salary') focusTarget = activeViewEl.querySelector('.ledger-switch-bar button[aria-current="true"]') || activeViewEl.querySelector('.ledger-switch-bar button');
       else if (viewName === 'records' || viewName === 'write' || viewName === 'reports' || viewName === 'more-menu') focusTarget = activeViewEl.querySelector('button:not(.hidden)');
       else focusTarget = activeViewEl.querySelector('h1, h2');
       if (focusTarget) {
@@ -2162,7 +2213,7 @@ textarea { min-height: 112px; resize: vertical; }
     const heading = document.getElementById('massage-menu-heading');
     if (heading) heading.textContent = '按摩类，' + formatHours(total);
     const backBtn = document.getElementById('btn-massage-back');
-    if (backBtn) backBtn.textContent = getViewBackLabel(currentMassageReturnView);
+    if (backBtn) backBtn.setAttribute('aria-label', getViewBackLabel(currentMassageReturnView));
     const missInfo = getMissingDatesSummary('按摩类');
     const dtEl = document.getElementById('massage-menu-date-text');
     if (dtEl) dtEl.textContent = missInfo.summaryText;
@@ -2386,8 +2437,10 @@ textarea { min-height: 112px; resize: vertical; }
     document.getElementById('param-sr-feb').value = SALARY_FEB_TARGET[name] !== undefined ? SALARY_FEB_TARGET[name] : '';
     document.getElementById('param-sr-n-base').value = SALARY_NORMAL_BASE_RATE[name] !== undefined ? SALARY_NORMAL_BASE_RATE[name] : '';
     document.getElementById('param-sr-n-over').value = SALARY_NORMAL_OVER_RATE[name] !== undefined ? SALARY_NORMAL_OVER_RATE[name] : '';
-    document.getElementById('param-sr-fb-base').value = SALARY_FOOT_BODY_BASE_RATE[name] !== undefined ? SALARY_FOOT_BODY_BASE_RATE[name] : '';
-    document.getElementById('param-sr-fb-over').value = SALARY_FOOT_BODY_OVER_RATE[name] !== undefined ? SALARY_FOOT_BODY_OVER_RATE[name] : '';
+    document.getElementById('param-sr-f-base').value = SALARY_FOOT_BASE_RATE[name] !== undefined ? SALARY_FOOT_BASE_RATE[name] : '';
+    document.getElementById('param-sr-f-over').value = SALARY_FOOT_OVER_RATE[name] !== undefined ? SALARY_FOOT_OVER_RATE[name] : '';
+    document.getElementById('param-sr-b-base').value = SALARY_BODY_BASE_RATE[name] !== undefined ? SALARY_BODY_BASE_RATE[name] : '';
+    document.getElementById('param-sr-b-over').value = SALARY_BODY_OVER_RATE[name] !== undefined ? SALARY_BODY_OVER_RATE[name] : '';
     document.getElementById('param-sr-deduct').value = SALARY_DEDUCT_MAP[name] !== undefined ? SALARY_DEDUCT_MAP[name] : '';
   }
 
@@ -2511,7 +2564,7 @@ textarea { min-height: 112px; resize: vertical; }
     const active = getActiveRecords().filter(function (r) { return r && r.date && r.date.slice(0, 7) === mb.ym; });
     const allW = active.filter(function (r) { return r.ledger === '员工台数'; });
     const tot = summarizeWorkloadRecords(allW);
-    document.getElementById('workload-heading').textContent = '总记录，' + formatNum(tot.hr) + ' 小时，加 ' + formatNum(tot.foot) + ' 台脚底，加 ' + formatNum(tot.body) + ' 台身体';
+    document.getElementById('workload-heading').textContent = '总记录，' + formatNum(tot.hr) + ' 台其他，加 ' + formatNum(tot.foot) + ' 台脚底，加 ' + formatNum(tot.body) + ' 台身体';
     document.getElementById('workload-date-text').textContent = getMissingDatesSummary('员工台数').summaryText;
 
     const list = document.getElementById('workload-staff-list');
@@ -2540,18 +2593,33 @@ textarea { min-height: 112px; resize: vertical; }
     const btnBack = document.getElementById('btn-staff-back');
     const btnCat = document.getElementById('btn-staff-category');
     const btnEdit = document.getElementById('btn-staff-edit');
+    const btnSelAll = document.getElementById('btn-staff-select-all');
+    const countEl = document.getElementById('staff-edit-count');
     const btnDone = document.getElementById('btn-staff-edit-done');
     const btnDel = document.getElementById('btn-staff-delete');
-    btnCat.textContent = '分类：' + currentStaffTab;
-    if (staffEditMode) {
+    const editBottom = document.getElementById('staff-edit-bottom-bar');
+    const mainBottom = document.getElementById('main-bottom-nav');
+    btnCat.setAttribute('aria-label', '分类：' + currentStaffTab);
+    if (staffEditMode && currentViewName === 'staff-detail') {
       btnBack.classList.add('hidden'); btnCat.classList.add('hidden'); btnEdit.classList.add('hidden');
-      btnDone.classList.remove('hidden'); btnDel.classList.remove('hidden');
+      if (btnSelAll) btnSelAll.classList.remove('hidden');
+      if (countEl) countEl.classList.remove('hidden');
+      btnDone.classList.remove('hidden');
+      if (mainBottom) mainBottom.classList.add('hidden');
+      if (editBottom) editBottom.classList.remove('hidden');
       const count = selectedStaffIds.size;
+      if (countEl) countEl.textContent = '已选 ' + count + ' 项';
       btnDel.disabled = count === 0;
-      btnDel.textContent = count > 0 ? '删除（' + count + '）' : '删除';
+      btnDel.textContent = count > 0 ? '删除（' + count + ' 项）' : '删除';
+      const totalVis = window.__lastVisibleStaffIds ? window.__lastVisibleStaffIds.length : 0;
+      if (btnSelAll) btnSelAll.setAttribute('aria-label', (totalVis > 0 && count >= totalVis) ? '取消全选' : '全选');
     } else {
       btnBack.classList.remove('hidden'); btnCat.classList.remove('hidden'); btnEdit.classList.remove('hidden');
-      btnDone.classList.add('hidden'); btnDel.classList.add('hidden');
+      if (btnSelAll) btnSelAll.classList.add('hidden');
+      if (countEl) countEl.classList.add('hidden');
+      btnDone.classList.add('hidden');
+      if (editBottom) editBottom.classList.add('hidden');
+      if (mainBottom && !recordsEditMode) mainBottom.classList.remove('hidden');
     }
   }
 
@@ -2561,7 +2629,7 @@ textarea { min-height: 112px; resize: vertical; }
       return r.ledger === '员工台数' && r.target === currentStaffDetail && r.date && r.date.slice(0, 7) === mb.ym;
     }).sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
     const st = summarizeWorkloadRecords(allStaffRecs);
-    document.getElementById('staff-detail-heading').textContent = currentStaffDetail + '，一共 ' + formatNum(st.hr) + ' 小时，加 ' + formatNum(st.foot) + ' 台脚底，加 ' + formatNum(st.body) + ' 台身体';
+    document.getElementById('staff-detail-heading').textContent = currentStaffDetail + '，一共 ' + formatNum(st.hr) + ' 台其他，加 ' + formatNum(st.foot) + ' 台脚底，加 ' + formatNum(st.body) + ' 台身体';
     const filtered = allStaffRecs.filter(function (r) {
       if (currentStaffTab === '全部') return true;
       if (currentStaffTab === '其他') return r.category === '小时' || r.category === '其他';
@@ -2571,13 +2639,14 @@ textarea { min-height: 112px; resize: vertical; }
     Array.from(selectedStaffIds).forEach(function (id) { if (!visibleIds.has(id)) selectedStaffIds.delete(id); });
     updateStaffActionBar();
 
+    window.__lastVisibleStaffIds = filtered.map(function (r) { return r.id; });
     const container = document.getElementById('staff-detail-list');
     container.innerHTML = '';
     if (!filtered.length) {
       const empty = document.createElement('li'); empty.className = 'row-btn'; empty.textContent = '当前条件下没有记录。'; container.appendChild(empty);
     } else {
       filtered.forEach(function (rec) {
-        const unitStr = (rec.category === '脚底' || rec.category === '身体') ? '台' : '小时';
+        const unitStr = '台';
         const catLabel = rec.category === '小时' ? '其他' : rec.category;
         const lineText = formatShortDate(rec.date) + '，' + rec.target + ' ' + catLabel + ' ' + formatNum(rec.value) + ' ' + unitStr;
         const li = document.createElement('li');
@@ -2652,9 +2721,7 @@ textarea { min-height: 112px; resize: vertical; }
 
     const shownCatDisp = getDisplayCategoryLabel(currentRecordsLedger, currentRecordsCategory);
     btnCat.setAttribute('aria-label', '分类：' + (shownCatDisp || currentRecordsCategory));
-    btnCat.textContent = currentRecordsCategory === '全部' ? '分类' : (shownCatDisp || currentRecordsCategory);
     btnPeriod.setAttribute('aria-label', '时段：' + currentRecordsPeriod);
-    btnPeriod.textContent = currentRecordsPeriod === '全部' ? '时段' : currentRecordsPeriod;
 
     if (recordsEditMode && currentViewName === 'records') {
       btnHome.classList.add('hidden'); btnCat.classList.add('hidden'); btnPeriod.classList.add('hidden'); btnEdit.classList.add('hidden');
@@ -2665,10 +2732,10 @@ textarea { min-height: 112px; resize: vertical; }
       btnDel.disabled = count === 0;
       btnDel.textContent = count > 0 ? '删除（' + count + ' 项）' : '删除';
       const totalVis = window.__lastVisibleRecordIds ? window.__lastVisibleRecordIds.length : 0;
-      btnSelAll.textContent = (totalVis > 0 && count >= totalVis) ? '取消全选' : '全选';
+      btnSelAll.setAttribute('aria-label', (totalVis > 0 && count >= totalVis) ? '取消全选' : '全选');
     } else {
       const backTxt = getViewBackLabel(currentRecordsReturnView);
-      btnHome.textContent = backTxt; btnHome.setAttribute('aria-label', backTxt);
+      btnHome.setAttribute('aria-label', backTxt);
       btnHome.classList.remove('hidden'); btnCat.classList.remove('hidden'); btnPeriod.classList.remove('hidden'); btnEdit.classList.remove('hidden');
       btnSelAll.classList.add('hidden'); countEl.classList.add('hidden'); btnDone.classList.add('hidden');
       editBottom.classList.add('hidden'); mainBottom.classList.remove('hidden');
@@ -2737,7 +2804,7 @@ textarea { min-height: 112px; resize: vertical; }
         recordsCursorDate = w.startIso;
         recordsEditMode = false; selectedRecordIds.clear();
         renderRecords(); showView('records', 'records');
-        announce('已切换到' + w.label + '。' + document.getElementById('records-heading').textContent);
+        announce('已切换到' + w.label + '。' + lastRecordsHeadingText);
       });
       li.appendChild(btn); list.appendChild(li);
     });
@@ -2821,7 +2888,7 @@ textarea { min-height: 112px; resize: vertical; }
       staffRow.classList.add('hidden');
     }
     let catLabel = recordEditState.category;
-    if (ledger === '员工台数' && catLabel === '其他') catLabel = '小时';
+    if (ledger === '员工台数' && catLabel === '小时') catLabel = '其他';
     if (ledger === '收入') {
       document.getElementById('btn-record-edit-category').textContent = '渠道：' + (INCOME_CHANNEL_LABELS[catLabel] || catLabel);
       document.getElementById('record-edit-unit-label').textContent = '金额（RM）';
@@ -2830,8 +2897,7 @@ textarea { min-height: 112px; resize: vertical; }
       document.getElementById('record-edit-unit-label').textContent = '数量（台）';
     } else {
       document.getElementById('btn-record-edit-category').textContent = '分类：' + catLabel;
-      const unit = (catLabel === '脚底' || catLabel === '身体') ? '台' : '小时';
-      document.getElementById('record-edit-unit-label').textContent = '数量（' + unit + '）';
+      document.getElementById('record-edit-unit-label').textContent = '数量（台）';
     }
     document.getElementById('record-edit-value').value = recordEditState.value !== null && recordEditState.value !== undefined && recordEditState.value !== '' ? String(recordEditState.value) : '';
     document.getElementById('btn-record-edit-save').textContent = isAnomaly ? '加入并继续' : '保存';
@@ -2841,8 +2907,8 @@ textarea { min-height: 112px; resize: vertical; }
 
   function openRecordEditDialog(rec, hintText, returnView) {
     const ledger = rec.ledger || '员工台数';
-    let initCat = rec.category || (ledger === '收入' ? '现金' : (ledger === '按摩类' ? '其他' : '小时'));
-    if (ledger === '员工台数' && initCat === '其他') initCat = '小时';
+    let initCat = rec.category || (ledger === '收入' ? 'cash' : '其他');
+    if (ledger === '员工台数' && initCat === '小时') initCat = '其他';
     recordEditState = {
       mode: 'edit',
       ledger: ledger,
@@ -2871,7 +2937,7 @@ textarea { min-height: 112px; resize: vertical; }
       rawLine: rawLine,
       date: defaultDate,
       staff: guessedStaff || ((state.staff || [])[0] || ''),
-      category: '小时',
+      category: '其他',
       value: '',
       hint: '速记原文：' + rawLine,
       returnView: 'daily-step',
@@ -2888,7 +2954,7 @@ textarea { min-height: 112px; resize: vertical; }
       ledger: ledger,
       date: opts.date,
       staff: opts.staff || ((state.staff || [])[0] || ''),
-      category: opts.category || (ledger === '收入' ? 'cash' : (ledger === '按摩类' ? '其他' : '小时')),
+      category: opts.category || (ledger === '收入' ? 'cash' : '其他'),
       value: opts.value !== undefined ? opts.value : '',
       hint: opts.hint || '',
       returnView: 'daily-step',
@@ -2991,14 +3057,15 @@ textarea { min-height: 112px; resize: vertical; }
     Array.from(selectedRecordIds).forEach(function (id) { if (!visibleIds.has(id)) selectedRecordIds.delete(id); });
 
     const rmSum = active.filter(function (r) { return r.unit === 'RM'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
-    const hrSum = active.filter(function (r) { return r.unit === '小时'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
+    const hrSum = active.filter(function (r) { return r.unit === '小时' || r.unit === '台'; }).reduce(function (a, r) { return a + Number(r.value || 0); }, 0);
     const baseName = currentRecordsLedger === '全部' ? '全部记录' : currentRecordsLedger;
     const catSuffix = currentRecordsCategory === '全部' ? '' : '，' + currentRecordsCategory;
     let totalSummary = '';
     if (rmSum > 0 && hrSum === 0) totalSummary = '，一共 ' + formatRM(rmSum);
     else if (hrSum > 0 && rmSum === 0) totalSummary = '，一共 ' + formatNum(hrSum) + ' 台';
     else totalSummary = '，共 ' + active.length + ' 条';
-    document.getElementById('records-heading').textContent = baseName + catSuffix + '，' + currentRecordsPeriod + totalSummary;
+    lastRecordsHeadingText = baseName + catSuffix + '，' + currentRecordsPeriod + totalSummary;
+    const _recHead = document.getElementById('records-heading'); if (_recHead) _recHead.textContent = lastRecordsHeadingText;
 
     updateRecordsActionBar();
     window.__lastVisibleRecordIds = active.map(function (r) { return r.id; });
@@ -3013,7 +3080,7 @@ textarea { min-height: 112px; resize: vertical; }
     active.forEach(function (rec) {
       const valStr = rec.unit === 'RM'
         ? ('Rm ' + Number(rec.value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
-        : (formatNum(rec.value) + ' ' + ((rec.category === '脚底' || rec.category === '身体') ? '台' : '小时'));
+        : (formatNum(rec.value) + ' 台');
       const slashDate = formatDayMonthSlash(rec.date);
       const dispCat = getDisplayCategoryLabel(rec.ledger, rec.category);
       const contentParts = [];
@@ -3111,15 +3178,16 @@ textarea { min-height: 112px; resize: vertical; }
       const target = targetMap[name] || 0;
       const hitTarget = totalUnits >= target;
       const normalRate = hitTarget ? (SALARY_NORMAL_OVER_RATE[name] || 0) : (SALARY_NORMAL_BASE_RATE[name] || 0);
-      const footBodyRate = hitTarget ? (SALARY_FOOT_BODY_OVER_RATE[name] || 0) : (SALARY_FOOT_BODY_BASE_RATE[name] || 0);
-      const grossPay = round2(round2(normalUnits * normalRate) + round2(footUnits * footBodyRate) + round2(bodyUnits * footBodyRate));
+      const footRate = hitTarget ? (SALARY_FOOT_OVER_RATE[name] || 0) : (SALARY_FOOT_BASE_RATE[name] || 0);
+      const bodyRate = hitTarget ? (SALARY_BODY_OVER_RATE[name] || 0) : (SALARY_BODY_BASE_RATE[name] || 0);
+      const grossPay = round2(round2(normalUnits * normalRate) + round2(footUnits * footRate) + round2(bodyUnits * bodyRate));
       const deduct = Number(SALARY_DEDUCT_MAP[name]) || 0;
       const isRegularEmp = SALARY_EMP_LIST.indexOf(name) !== -1;
       const subsidy = (isRegularEmp && SALARY_EMP_MIN > 0 && grossPay < SALARY_EMP_MIN) ? round2(SALARY_EMP_MIN - grossPay) : 0;
       const effectiveGross = round2(grossPay + subsidy);
       const advanceTotal = round2(activeRecords.filter(function (r) { return isSalaryAdvanceRecord(r) && r.target === name; }).reduce(function (acc, r) { return acc + (Number(r.value) || 0); }, 0));
       const netCash = round2(effectiveGross + deduct - advanceTotal);
-      return { name: name, totalUnits: totalUnits, normalUnits: normalUnits, footUnits: footUnits, bodyUnits: bodyUnits, hitTarget: hitTarget, normalRate: normalRate, footBodyRate: footBodyRate, grossPay: grossPay, subsidy: subsidy, effectiveGross: effectiveGross, advanceTotal: advanceTotal, deduct: deduct, netCash: netCash };
+      return { name: name, totalUnits: totalUnits, normalUnits: normalUnits, footUnits: footUnits, bodyUnits: bodyUnits, hitTarget: hitTarget, normalRate: normalRate, footRate: footRate, bodyRate: bodyRate, footBodyRate: footRate, grossPay: grossPay, subsidy: subsidy, effectiveGross: effectiveGross, advanceTotal: advanceTotal, deduct: deduct, netCash: netCash };
     });
     const byName = {};
     rows.forEach(function (item) { byName[item.name] = item; });
@@ -3303,9 +3371,9 @@ textarea { min-height: 112px; resize: vertical; }
     massageGroups.forEach(function (g) {
       const val = round2(sumLedger(monthRecs, '按摩类', g));
       massageTotal = round2(massageTotal + val);
-      massageLines.push(g + ' ' + formatNum(val) + '小时');
+      massageLines.push(g + ' ' + formatNum(val) + '台');
     });
-    massageLines.push('全部一共 ' + formatNum(massageTotal) + '小时');
+    massageLines.push('全部一共 ' + formatNum(massageTotal) + '台');
 
     const weekIncRecs = monthRecs.filter(function (r) { return r.ledger === '收入' && recordMatchesPeriod(r, '周', latest); });
     const weekExpRecs = monthRecs.filter(function (r) { return r.ledger === '支出' && recordMatchesPeriod(r, '周', latest); });
@@ -3564,9 +3632,9 @@ textarea { min-height: 112px; resize: vertical; }
       individualLines.push(lineText);
       const li = document.createElement('li');
       const b = document.createElement('button'); b.type = 'button'; b.className = 'row-btn';
-      b.innerHTML = '<span>' + lineText + '</span><span class="row-meta">共 ' + formatNum(row.totalUnits) + ' 小时，' + (row.hitTarget ? '已达标' : '未达标') + '（普通 ' + row.normalRate + '，脚底身体 ' + row.footBodyRate + '）</span>';
+      b.textContent = lineText;
       b.addEventListener('click', function () {
-        announce(row.name + '，' + formatRM(row.grossPay) + '，普通 ' + formatNum(row.normalUnits) + ' 小时，脚底 ' + formatNum(row.footUnits) + ' 小时，身体 ' + formatNum(row.bodyUnits) + ' 小时。');
+        announce(row.name + '，' + formatRM(row.grossPay) + '，' + (row.hitTarget ? '已达标' : '未达标') + '，其他 ' + formatNum(row.normalUnits) + ' 台（单价 ' + row.normalRate + '），脚底 ' + formatNum(row.footUnits) + ' 台（单价 ' + row.footRate + '），身体 ' + formatNum(row.bodyUnits) + ' 台（单价 ' + row.bodyRate + '）。');
       });
       li.appendChild(b); ul.appendChild(li);
     });
@@ -3757,7 +3825,7 @@ textarea { min-height: 112px; resize: vertical; }
     const writeItems = [
       { label: '速日记录统计', onClick: function () { openWritePanel('write-panel-quickstat'); } },
       { label: '速记工量按摩收入', onClick: function () { openWritePanel('write-panel-daily'); } },
-      { label: '写工作量', onClick: function () { openWritePanel('write-panel-manual', '写工作量', '员工台数', '小时'); } },
+      { label: '写工作量', onClick: function () { openWritePanel('write-panel-manual', '写工作量', '员工台数', '其他'); } },
       { label: '写按摩类', onClick: function () { openWritePanel('write-panel-manual', '写按摩类', '按摩类', '其他'); } },
       { label: '写日收入', onClick: function () { openWritePanel('write-panel-manual', '写日收入', '收入', 'cash'); } },
       { label: '写额外收入', onClick: function () { openWritePanel('write-panel-manual', '写额外收入', '收入', 'bank'); } },
@@ -3907,7 +3975,7 @@ textarea { min-height: 112px; resize: vertical; }
         const hours = hrMatch ? Number(hrMatch[1]) : 0;
         let lineMatchedAny = false;
         if (hours > 0 && knownStaff) {
-          workItems.push({ staff: staffName, category: '小时', value: hours, label: staffName + ' ' + formatHours(hours) });
+          workItems.push({ staff: staffName, category: '其他', value: hours, label: staffName + ' 其他 ' + formatNum(hours) + ' 台' });
           lineMatchedAny = true;
         }
         const trailingPart = safeLine.replace(/^[^-]+-\s*\d+(?:\.\d+)?/, '');
@@ -3986,32 +4054,62 @@ textarea { min-height: 112px; resize: vertical; }
 
     if (!inMatch && !ttlLineMatch && !paymentItems.length) return null;
     const workTotalHours = Math.round(workItems.reduce(function (acc, x) { return acc + x.value; }, 0) * 10) / 10;
-    return { date: dateIso, dateFound, truncatedDuplicate, workItems, skippedOff, anomalies, massageAnomalies, incomeAnomalies, workTotalHours, massageItems, massageGrouped, ttlExpectedCount, massageTotalCount, massageTotalAmount, paymentItems, incomeTotalAmount, raw };
+    return { date: dateIso, dateFound, truncatedDuplicate, workItems, skippedOff, anomalies, massageAnomalies, incomeAnomalies, workTotalHours, massageItems, massageGrouped, ttlExpectedCount, massageTotalCount, massageTotalAmount, paymentItems, incomeTotalAmount, expectedReportSum, raw };
   }
 
   let dailySteps = [];
   let dailyStepIndex = 0;
+
+  function computeDailyValidation(result) {
+    const workFoot = round2(result.workItems.filter(function (w) { return w.category === '脚底'; }).reduce(function (a, w) { return a + (Number(w.value) || 0); }, 0));
+    const workBody = round2(result.workItems.filter(function (w) { return w.category === '身体'; }).reduce(function (a, w) { return a + (Number(w.value) || 0); }, 0));
+    const workTotal = round2(result.workItems.reduce(function (a, w) { return a + (Number(w.value) || 0); }, 0));
+    const massageFoot = round2(Number(result.massageGrouped['脚底']) || 0);
+    const massageBody = round2(Number(result.massageGrouped['身体']) || 0);
+    const massageTotal = round2(Object.keys(result.massageGrouped).reduce(function (a, k) { return a + (Number(result.massageGrouped[k]) || 0); }, 0));
+    const incomeTotal = round2(result.paymentItems.reduce(function (a, p) { return a + (Number(p.amount) || 0); }, 0));
+    const massageAmount = round2(result.massageTotalAmount || 0);
+    const allPricesZero = Object.keys(MASSAGE_PRICE).every(function (k) { return !Number(MASSAGE_PRICE[k]); });
+    const anomalyCount = (Array.isArray(result.anomalies) ? result.anomalies.length : 0)
+      + (Array.isArray(result.massageAnomalies) ? result.massageAnomalies.length : 0)
+      + (Array.isArray(result.incomeAnomalies) ? result.incomeAnomalies.length : 0);
+
+    result.workTotalHours = workTotal;
+    result.massageTotalCount = massageTotal;
+    result.incomeTotalAmount = incomeTotal;
+
+    const issues = [];
+    if (result.truncatedDuplicate) issues.push('检测到重复粘贴两份日报，已自动截断');
+    if (anomalyCount > 0) issues.push('仍有 ' + anomalyCount + ' 条异常行待补全或忽略');
+    if (round2(workFoot - massageFoot) !== 0) issues.push('脚底台数不平（工作量 ' + formatNum(workFoot) + ' 台，按摩类 ' + formatNum(massageFoot) + ' 台）');
+    if (round2(workBody - massageBody) !== 0) issues.push('身体台数不平（工作量 ' + formatNum(workBody) + ' 台，按摩类 ' + formatNum(massageBody) + ' 台）');
+    if (round2(workTotal - massageTotal) !== 0) issues.push('总台数不平（工作量 ' + formatNum(workTotal) + ' 台，按摩类 ' + formatNum(massageTotal) + ' 台）');
+    if (result.ttlExpectedCount !== null && round2(massageTotal - result.ttlExpectedCount) !== 0) issues.push('与 TTL 总数不平（TTL ' + formatNum(result.ttlExpectedCount) + ' 台，按摩类 ' + formatNum(massageTotal) + ' 台）');
+    if (allPricesZero) {
+      issues.push('尚未载入本机按摩单价，暂无法核对应收总金额');
+    } else if (round2(incomeTotal - massageAmount) !== 0) {
+      issues.push('金额不平（应收 ' + formatRM(massageAmount) + '，收入渠道合计 ' + formatRM(incomeTotal) + '，差 ' + formatRM(Math.abs(round2(incomeTotal - massageAmount))) + '）');
+    }
+    if (result.expectedReportSum !== null && result.expectedReportSum !== undefined && round2(incomeTotal - result.expectedReportSum) !== 0) {
+      issues.push('收入合计与日报底部手写总和不平（手写 ' + formatRM(result.expectedReportSum) + '，实际 ' + formatRM(incomeTotal) + '）');
+    }
+    return { ok: issues.length === 0, issues: issues, summary: issues.length === 0 ? '全部 5 项总验证通过' : ('总验证待处理：' + issues.join('；')) };
+  }
 
   function buildDailySteps(result) {
     const shortDate = formatShortDate(result.date);
     const workRows = result.workItems.slice().reverse().map(function (w) { return shortDate + '，' + w.label; });
     const groupOrder = ['配套', '精油', '身体', '脚底', '其他'];
     const massageRows = [];
-    groupOrder.forEach(function (grp) { if (result.massageGrouped[grp]) massageRows.push(shortDate + '，' + grp + ' ' + formatNum(result.massageGrouped[grp]) + ' 小时'); });
+    groupOrder.forEach(function (grp) { if (result.massageGrouped[grp]) massageRows.push(shortDate + '，' + grp + ' ' + formatNum(result.massageGrouped[grp]) + ' 台'); });
     const payRows = result.paymentItems.slice().reverse().map(function (pay) {
       return shortDate + '，' + normalizePaymentName(pay.channel) + ' ' + formatRM(pay.amount);
     });
-    const diffWorkTtl = result.ttlExpectedCount !== null ? Math.round((result.workTotalHours - result.ttlExpectedCount) * 10) / 10 : 0;
-    const step1Ok = diffWorkTtl === 0;
-    const diffMassageWork = Math.round((result.massageTotalCount - result.workTotalHours) * 10) / 10;
-    const diffMassageTtl = result.ttlExpectedCount !== null ? Math.round((result.massageTotalCount - result.ttlExpectedCount) * 10) / 10 : 0;
-    const step2Ok = diffMassageWork === 0 && diffMassageTtl === 0;
-    const diffRm = round2(result.incomeTotalAmount - result.massageTotalAmount);
-    const step3Ok = diffRm === 0;
+    const v = computeDailyValidation(result);
     return [
-      { title: '工作量，一共 ' + formatNum(result.workTotalHours) + ' 台', meta: '第 1 步，共 3 步。' + (step1Ok ? '校验通过' : '校验提醒：差 ' + Math.abs(diffWorkTtl) + ' 台'), checkOk: step1Ok, rows: workRows.length ? workRows : ['无工作量记录'] },
-      { title: '按摩记录，一共 ' + formatNum(result.massageTotalCount) + ' 小时', meta: '第 2 步，共 3 步。' + (step2Ok ? '校验通过' : '校验提醒：与员工台数差 ' + Math.abs(diffMassageWork) + ' 台'), checkOk: step2Ok, rows: massageRows.length ? massageRows : ['无按摩记录'] },
-      { title: '月收入，一共 ' + formatRM(result.incomeTotalAmount), meta: '第 3 步，共 3 步。' + (step3Ok ? '校验通过' : '校验提醒：差 ' + formatRM(Math.abs(diffRm))), checkOk: step3Ok, rows: payRows.length ? payRows : ['无收入记录'] }
+      { title: '工作量，一共 ' + formatNum(result.workTotalHours) + ' 台', meta: '第 1 步，共 3 步', checkOk: null, rows: workRows.length ? workRows : ['无工作量记录'] },
+      { title: '按摩记录，一共 ' + formatNum(result.massageTotalCount) + ' 台', meta: '第 2 步，共 3 步', checkOk: null, rows: massageRows.length ? massageRows : ['无按摩记录'] },
+      { title: '收入，一共 ' + formatRM(result.incomeTotalAmount), meta: '第 3 步，共 3 步。' + v.summary, checkOk: v.ok, rows: payRows.length ? payRows : ['无收入记录'] }
     ];
   }
 
@@ -4047,8 +4145,8 @@ textarea { min-height: 112px; resize: vertical; }
               if (!pendingDailyParse) return;
               if (res === null) { pendingDailyParse.workItems.splice(entry.idx, 1); }
               else {
-                const u = (res.category === '脚底' || res.category === '身体') ? '台' : '小时';
-                pendingDailyParse.workItems[entry.idx] = { staff: res.staff, category: res.category, value: res.value, label: res.staff + ' ' + (u === '台' ? (res.category + ' ' + formatNum(res.value) + ' 台') : formatHours(res.value)) };
+                const normCat = res.category === '小时' ? '其他' : res.category;
+                pendingDailyParse.workItems[entry.idx] = { staff: res.staff, category: normCat, value: res.value, label: res.staff + ' ' + normCat + ' ' + formatNum(res.value) + ' 台' };
               }
               recalcDailyTotals(pendingDailyParse);
               dailySteps = buildDailySteps(pendingDailyParse);
@@ -4089,10 +4187,18 @@ textarea { min-height: 112px; resize: vertical; }
           const li = document.createElement('li');
           const btn = document.createElement('button');
           btn.type = 'button'; btn.className = 'row-btn';
-          btn.textContent = formatShortDate(pendingDailyParse.date) + '，' + grp + ' ' + formatNum(val) + ' 小时';
+          btn.textContent = formatShortDate(pendingDailyParse.date) + '，' + grp + ' ' + formatNum(val) + ' 台';
           btn.addEventListener('click', function () {
             openDailyInlineEdit('按摩类', { date: pendingDailyParse.date, staff: '', category: grp, value: val, hint: '核对中按摩类：' + grp }, function (res) {
               if (!pendingDailyParse) return;
+              const oldAmt = Number(val) > 0 ? round2((pendingDailyParse.massageTotalAmount || 0) * (0)) : 0;
+              const avgPriceByGrp = { '配套': Number(MASSAGE_PRICE.G) || 0, '精油': Number(MASSAGE_PRICE.R) || 0, '身体': Number(MASSAGE_PRICE.B) || 0, '脚底': Number(MASSAGE_PRICE.F) || 0, '其他': Number(MASSAGE_PRICE.P) || 0 };
+              if (res === null) {
+                pendingDailyParse.massageTotalAmount = round2(Math.max(0, (pendingDailyParse.massageTotalAmount || 0) - val * (avgPriceByGrp[grp] || 0)));
+              } else {
+                const delta = round2((res.value * (avgPriceByGrp[res.category] || 0)) - (val * (avgPriceByGrp[grp] || 0)));
+                pendingDailyParse.massageTotalAmount = round2(Math.max(0, (pendingDailyParse.massageTotalAmount || 0) + delta));
+              }
               delete pendingDailyParse.massageGrouped[grp];
               if (res !== null) pendingDailyParse.massageGrouped[res.category] = round2((pendingDailyParse.massageGrouped[res.category] || 0) + res.value);
               pendingDailyParse.massageTotalCount = Math.round(Object.keys(pendingDailyParse.massageGrouped).reduce(function (a, k) { return a + (Number(pendingDailyParse.massageGrouped[k]) || 0); }, 0) * 10) / 10;
@@ -4184,10 +4290,12 @@ textarea { min-height: 112px; resize: vertical; }
     const ts = Date.now();
     const groupId = 'g-daily-' + ts;
     let added = 0;
-    p.workItems.forEach(function (w, i) { const wUnit = (w.category === '脚底' || w.category === '身体') ? '台' : '小时'; state.records.push({ id: 'r-' + ts + '-w-' + i, groupId, date: p.date, ledger: '员工台数', category: w.category, target: w.staff, value: w.value, unit: wUnit, note: '日报拆分', deletedAt: null }); added++; });
-    Object.keys(p.massageGrouped).forEach(function (grp, i) { state.records.push({ id: 'r-' + ts + '-m-' + i, groupId, date: p.date, ledger: '按摩类', category: grp, target: '日报入库', value: p.massageGrouped[grp], unit: '小时', note: '日报汇总', deletedAt: null }); added++; });
+    p.workItems.forEach(function (w, i) { const wCat = w.category === '小时' ? '其他' : w.category; state.records.push({ id: 'r-' + ts + '-w-' + i, groupId, date: p.date, ledger: '员工台数', category: wCat, target: w.staff, value: w.value, unit: '台', note: '日报拆分', deletedAt: null }); added++; });
+    Object.keys(p.massageGrouped).forEach(function (grp, i) { state.records.push({ id: 'r-' + ts + '-m-' + i, groupId, date: p.date, ledger: '按摩类', category: grp, target: '日报入库', value: p.massageGrouped[grp], unit: '台', note: '日报汇总', deletedAt: null }); added++; });
     p.paymentItems.forEach(function (pay, i) { state.records.push({ id: 'r-' + ts + '-pA-' + i, groupId, date: p.date, ledger: '收入', category: pay.channel, target: '日报入库', value: pay.amount, unit: 'RM', note: 'HBM 账本', deletedAt: null }); added++; });
     pendingDailyParse = null; dailySteps = []; dailyStepIndex = 0;
+    const _clip = document.getElementById('clipboard-input'); if (_clip) _clip.value = '';
+    const _pb = document.getElementById('btn-parse-daily'); if (_pb) _pb.classList.add('hidden');
     document.getElementById('parse-result').classList.add('hidden');
     document.getElementById('parse-confirm-wrap').classList.add('hidden');
     saveState(); renderAll(); document.getElementById('write-panel-daily').classList.add('hidden');
@@ -4294,11 +4402,6 @@ textarea { min-height: 112px; resize: vertical; }
 
   document.getElementById('btn-more-home').addEventListener('click', function () { showView('home', null); });
   document.getElementById('btn-workload-home').addEventListener('click', function () { showView('home', null); });
-  document.getElementById('btn-workload-massage').addEventListener('click', function () {
-    currentMassageReturnView = 'workload';
-    renderMassageMenu();
-    showView('massage-menu', null);
-  });
   document.getElementById('btn-workload-closed-days').addEventListener('click', function () { openClosedDaysView('员工台数', 'workload'); });
   document.getElementById('btn-massage-back').addEventListener('click', function () { showView(currentMassageReturnView || 'home', null); });
   document.getElementById('btn-massage-closed-days').addEventListener('click', function () { openClosedDaysView('按摩类', 'massage-menu'); });
@@ -4385,7 +4488,7 @@ textarea { min-height: 112px; resize: vertical; }
     recordsCursorDate = val;
     recordsEditMode = false; selectedRecordIds.clear();
     renderRecords();
-    announce('已切换到' + formatDayHeadingCN(val) + '。' + document.getElementById('records-heading').textContent);
+    announce('已切换到' + formatDayHeadingCN(val) + '。' + lastRecordsHeadingText);
   });
 
   document.getElementById('btn-period-prev').addEventListener('click', function () {
@@ -4399,7 +4502,7 @@ textarea { min-height: 112px; resize: vertical; }
       recordsCursorDate = prevDay < mb.firstIso ? mb.firstIso : prevDay;
     }
     renderRecords();
-    announce(document.getElementById('records-period-label').textContent + '。' + document.getElementById('records-heading').textContent);
+    announce(document.getElementById('records-period-label').textContent + '。' + lastRecordsHeadingText);
   });
 
   document.getElementById('btn-period-next').addEventListener('click', function () {
@@ -4413,7 +4516,7 @@ textarea { min-height: 112px; resize: vertical; }
       recordsCursorDate = nextDay > mb.lastIso ? mb.lastIso : nextDay;
     }
     renderRecords();
-    announce(document.getElementById('records-period-label').textContent + '。' + document.getElementById('records-heading').textContent);
+    announce(document.getElementById('records-period-label').textContent + '。' + lastRecordsHeadingText);
   });
 
   document.getElementById('btn-records-category').addEventListener('click', openCategoryPicker);
@@ -4448,7 +4551,7 @@ textarea { min-height: 112px; resize: vertical; }
   document.getElementById('btn-record-edit-category').addEventListener('click', function () {
     if (!recordEditState) return;
     const ledger = recordEditState.ledger || '员工台数';
-    let opts = ['小时', '脚底', '身体'];
+    let opts = ['其他', '脚底', '身体'];
     let pickerTitle = '选择分类';
     if (ledger === '按摩类') {
       opts = ['配套', '精油', '身体', '脚底', '其他'];
@@ -4478,8 +4581,7 @@ textarea { min-height: 112px; resize: vertical; }
         targetRec.category = recordEditState.category;
         targetRec.value = round2(numVal);
         if (ledger === '收入') targetRec.unit = 'RM';
-        else if (ledger === '按摩类') targetRec.unit = '台';
-        else targetRec.unit = (recordEditState.category === '脚底' || recordEditState.category === '身体') ? '台' : '小时';
+        else targetRec.unit = '台';
         saveState(); renderAll();
       }
       const rv = recordEditState.returnView || 'staff-detail';
@@ -4493,12 +4595,12 @@ textarea { min-height: 112px; resize: vertical; }
       if (typeof cb === 'function') cb(item);
     } else if (recordEditState.mode === 'anomaly') {
       const st = recordEditState;
-      const unitStr = (st.category === '脚底' || st.category === '身体') ? '台' : '小时';
+      const normCat = st.category === '小时' ? '其他' : st.category;
       const newItem = {
         staff: st.staff,
-        category: st.category,
+        category: normCat,
         value: round2(numVal),
-        label: st.staff + ' ' + (st.category === '小时' ? formatHours(round2(numVal)) : st.category + ' ' + formatNum(round2(numVal)) + ' ' + unitStr)
+        label: st.staff + ' ' + normCat + ' ' + formatNum(round2(numVal)) + ' 台'
       };
       recordEditState = null;
       if (typeof st.onAnomalyDone === 'function') st.onAnomalyDone(newItem);
@@ -4558,9 +4660,29 @@ textarea { min-height: 112px; resize: vertical; }
       selectedRecordIds.clear(); recordsEditMode = false; saveState(); renderAll(); announce('已移入 30 天回收站。');
     });
   });
+  document.querySelectorAll('[data-biz-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const target = btn.getAttribute('data-biz-tab');
+      if (target === 'workload') { renderWorkload(); showView('workload', null); }
+      else if (target === 'massage-menu') { currentMassageReturnView = 'home'; renderMassageMenu(); showView('massage-menu', null); }
+      else if (target === 'salary') { renderSalaryMenu(); showView('salary', null); }
+    });
+  });
+
+  const _staffSelAll = document.getElementById('btn-staff-select-all');
+  if (_staffSelAll) {
+    _staffSelAll.addEventListener('click', function () {
+      const vis = window.__lastVisibleStaffIds || [];
+      if (vis.length > 0 && selectedStaffIds.size >= vis.length) selectedStaffIds.clear();
+      else vis.forEach(function (id) { selectedStaffIds.add(id); });
+      renderStaffDetail();
+      announce('已选 ' + selectedStaffIds.size + ' 项。');
+    });
+  }
+
   document.getElementById('btn-records-back-top').addEventListener('click', function () {
     const appMain = document.querySelector('.app-main'); if (appMain) appMain.scrollTop = 0;
-    document.getElementById('records-heading').focus();
+    const _topTarget = document.getElementById('records-heading') || document.querySelector('#view-records button:not(.hidden)'); if (_topTarget) _topTarget.focus();
   });
 
   /* 现金明细操作 */
@@ -4651,7 +4773,7 @@ textarea { min-height: 112px; resize: vertical; }
     if (!name) { announce('请先输入新员工姓名。'); return; }
     if (SALARY_STAFF_LIST.indexOf(name) !== -1) { announce('名单里已经有 ' + name + ' 了。'); return; }
     SALARY_STAFF_LIST.push(name); setStaffRole(name, role);
-    SALARY_MONTHLY_TARGET[name] = 0; SALARY_FEB_TARGET[name] = 0; SALARY_NORMAL_BASE_RATE[name] = 0; SALARY_NORMAL_OVER_RATE[name] = 0; SALARY_FOOT_BODY_BASE_RATE[name] = 0; SALARY_FOOT_BODY_OVER_RATE[name] = 0; SALARY_DEDUCT_MAP[name] = 0;
+    SALARY_MONTHLY_TARGET[name] = 0; SALARY_FEB_TARGET[name] = 0; SALARY_NORMAL_BASE_RATE[name] = 0; SALARY_NORMAL_OVER_RATE[name] = 0; SALARY_FOOT_BODY_BASE_RATE[name] = 0; SALARY_FOOT_BODY_OVER_RATE[name] = 0; SALARY_FOOT_BASE_RATE[name] = 0; SALARY_FOOT_OVER_RATE[name] = 0; SALARY_BODY_BASE_RATE[name] = 0; SALARY_BODY_OVER_RATE[name] = 0; SALARY_DEDUCT_MAP[name] = 0;
     syncDisplayStaffFromSalaryList(); nEl.value = ''; saveState(); saveLocalConfig(getCurrentConfigSnapshot()); renderParamStaffHub(); renderAll();
     announce('已添加新员工 ' + name + '。');
   });
@@ -4665,8 +4787,10 @@ textarea { min-height: 112px; resize: vertical; }
     SALARY_FEB_TARGET[name] = Number(document.getElementById('param-sr-feb').value) || 0;
     SALARY_NORMAL_BASE_RATE[name] = Number(document.getElementById('param-sr-n-base').value) || 0;
     SALARY_NORMAL_OVER_RATE[name] = Number(document.getElementById('param-sr-n-over').value) || 0;
-    SALARY_FOOT_BODY_BASE_RATE[name] = Number(document.getElementById('param-sr-fb-base').value) || 0;
-    SALARY_FOOT_BODY_OVER_RATE[name] = Number(document.getElementById('param-sr-fb-over').value) || 0;
+    SALARY_FOOT_BASE_RATE[name] = Number(document.getElementById('param-sr-f-base').value) || 0;
+    SALARY_FOOT_OVER_RATE[name] = Number(document.getElementById('param-sr-f-over').value) || 0;
+    SALARY_BODY_BASE_RATE[name] = Number(document.getElementById('param-sr-b-base').value) || 0;
+    SALARY_BODY_OVER_RATE[name] = Number(document.getElementById('param-sr-b-over').value) || 0;
     SALARY_DEDUCT_MAP[name] = Number(document.getElementById('param-sr-deduct').value) || 0;
     syncDisplayStaffFromSalaryList(); saveState(); saveLocalConfig(getCurrentConfigSnapshot()); renderAll();
     announce('已保存 ' + name + ' 的资料。');
